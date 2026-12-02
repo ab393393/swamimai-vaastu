@@ -26,6 +26,10 @@ for (const dropdown of document.querySelectorAll<HTMLDetailsElement>('.services-
   document.addEventListener('click', (event) => {
     if (dropdown.open && !dropdown.contains(event.target as Node)) dropdown.open = false;
   });
+  dropdown.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !dropdown.contains(event.relatedTarget))
+      dropdown.open = false;
+  });
 }
 const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
 if (menu) {
@@ -38,6 +42,9 @@ if (menu) {
   });
   document.addEventListener('click', (e) => {
     if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  menu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
   });
   menu.addEventListener('toggle', async () => {
     if (menu.open && !reduce.matches && !summary.matches(':focus-visible')) {
@@ -93,6 +100,7 @@ if (form) {
     const email = method.value === 'email';
     contact.type = email ? 'email' : 'tel';
     contact.autocomplete = email ? 'email' : 'tel';
+    contact.spellcheck = false;
     form.querySelector('#contact-label')!.textContent = email
       ? 'Email address *'
       : method.value === 'whatsapp'

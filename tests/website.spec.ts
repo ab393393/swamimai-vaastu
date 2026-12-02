@@ -374,3 +374,29 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
   await page.locator('#date').fill('2026-12-24');
   await expect(page.locator('[data-festival-message]')).toBeEmpty();
 });
+
+test('mobile navigation fits at 320px with enlarged text and dismisses when focus leaves', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const menu = page.locator('.mobile-menu');
+  const navButton = menu.locator(':scope > summary');
+  await navButton.focus();
+  await page.keyboard.press('Enter');
+  const services = menu.locator('.services-dropdown > summary');
+  await services.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu.getByRole('link', { name: 'All services' })).toBeVisible();
+  for (const locator of [page.locator('.nav-cta'), navButton, menu.locator('nav')]) {
+    const bounds = await locator.boundingBox();
+    expect(bounds?.x).toBeGreaterThanOrEqual(0);
+    expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);
+  }
+  await menu.getByRole('link', { name: 'Book a Consultation' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(menu).not.toHaveAttribute('open', '');
+});

@@ -36,6 +36,8 @@ h1 {
     400 clamp(3.8rem, 7.5vw, 6.8rem)/0.99 Georgia,
     serif;
   letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   margin: clamp(2rem, 6vh, 4.25rem) 0 1.25rem;
 }
 p {
@@ -74,7 +76,7 @@ figure {
 }
 @media (max-width: 680px) {
   .holding {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     gap: 1.75rem;
     min-height: 100svh;
@@ -85,6 +87,10 @@ figure {
   }
   h1 {
     margin: 1.45rem 0 0.8rem;
+  }
+  .maps {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   p {
     margin-bottom: 0.65rem;
