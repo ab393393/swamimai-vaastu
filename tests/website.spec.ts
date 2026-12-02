@@ -147,7 +147,7 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   await expect(desktopServices.getByRole('link')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  const menu = page.locator('.mobile-menu summary');
+  const menu = page.locator('.mobile-menu > summary');
   await menu.focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.mobile-menu nav')).toBeVisible();
