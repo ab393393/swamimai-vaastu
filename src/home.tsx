@@ -97,6 +97,12 @@ export function Home() {
             <p>Use your starting point to choose a reading or prepare for a session.</p>
           </div>
           <div className="decision-links">
+            <a data-reveal="" href="/services/vastu">
+              <span>
+                I’m planning the layout of a flat <strong>Vastu consultation</strong>
+              </span>
+              <Arrow diagonal />
+            </a>
             <a data-reveal="" href="/services/name-numerology">
               <span>
                 I’m comparing two name spellings <strong>Name numerology</strong>

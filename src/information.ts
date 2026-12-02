@@ -32,6 +32,10 @@ export const generalFaq: [string, string][] = [
     'Request the consultation you are interested in. The practice can confirm the fee, scope and format directly before you agree to a session.',
   ],
   [
+    'What should I ask when comparing consultation fees?',
+    'Ask what the fee covers, how long the session lasts, and whether a follow-up is included. For Vastu, clarify whether you are discussing one plan, comparing several plans or asking about a site visit. Confirm the format and total cost before agreeing to a session.',
+  ],
+  [
     'Can I ask about online or in-person appointments?',
     'Yes. Say which format you prefer when you enquire. The practice will confirm what is available for your chosen service before the appointment.',
   ],

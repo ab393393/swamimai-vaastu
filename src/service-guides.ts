@@ -87,12 +87,12 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'vedic indian numerology moolank mulank bhagyank destiny birth number',
   },
   vastu: {
-    title: 'Vastu consultation in Thane West for homes and workspaces',
+    title: 'Vastu consultant in Thane West',
     description:
-      'Ask about Vastu Shastra for a flat, rented home or workspace in Thane West. See what to mark on a floor plan and confirm the session format before arranging a visit.',
+      'Discuss Vastu Shastra for your flat, rental or office in Thane West. See what to mark on your floor plan and ask about options that fit your space.',
     question: 'What should I bring to a Vastu consultation for a flat?',
     answer:
-      'Bring a sketch or copy of your floor plan showing the entrance, rooms, windows and known directions. At Swamimai Vaastu in Thane West, you can ask how traditional Vastu Shastra approaches your home or workspace layout and which options fit your everyday needs.',
+      'Bring a sketch or copy of your floor plan showing the entrance, rooms, windows and any directions you can verify. Tell your Vastu consultant whether you are renting, comparing flats or planning an office layout. If you cannot renovate, mark fixed fittings and bring two options for arranging movable furniture.',
     checklist: [
       'Mark the entrance, kitchen and rooms relevant to your question.',
       'Add a north arrow if you know the orientation. Flag uncertain directions.',

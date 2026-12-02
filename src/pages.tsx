@@ -91,6 +91,27 @@ function Services() {
           </section>
         ))}
       </div>
+      <section className="wrap prose">
+        <h2>How to choose a consultation in Thane West</h2>
+        <p>
+          Bring the decision or question you want to discuss. For a leased flat, read our{' '}
+          <a href="/blog/vastu-for-rented-flats">Vastu guide for renters</a> and note what your landlord
+          lets you change. For a question about a flat number as well as its layout, explore{' '}
+          <a href="/services/numero-vastu">Numero Vastu</a>.
+        </p>
+        <p>
+          Choose a <a href="/services/numerology">full numerology reading</a> if you want to discuss your
+          name and birth date together. If you already have two spellings in mind, start with{' '}
+          <a href="/services/name-numerology">name numerology</a>. For a question about what to expect in
+          a session, see the <a href="/blog/first-tarot-reading">first tarot reading guide</a>.
+        </p>
+        <h2>What to confirm before you book</h2>
+        <p>
+          Tell the practice which service you are considering, what you want to discuss and when you
+          would prefer to meet. Swamimai Vaastu confirms the fee, available format and date directly.
+          Keep birth dates, floor plans and photographs for a private follow-up when requested.
+        </p>
+      </section>
       <EndNote />
     </>
   );
@@ -136,7 +157,7 @@ function offeringFaq(o: Offering): [string, string][] {
 function Detail({ o }: { o: Offering }) {
   const product = o.group === 'Objects';
   const guide = serviceGuides[o.slug];
-  const article = articles.find((a) => a.slug === guide.guide);
+  const relatedArticles = articles.filter((a) => a.slug === guide.guide || a.related === o.slug);
   const title = product ? o.name + ' in Thane West' : o.name;
   return (
     <>
@@ -198,11 +219,11 @@ function Detail({ o }: { o: Offering }) {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            {article && (
-              <p className="guide-link">
+            {relatedArticles.map((article) => (
+              <p className="guide-link" key={article.slug}>
                 <a href={'/blog/' + article.slug}>{article.name}</a>
               </p>
-            )}
+            ))}
           </section>
           <section id="questions">
             <h2>Common questions</h2>
@@ -591,7 +612,7 @@ export const pages: Page[] = [
     path: '/blog',
     title: 'Journal and consultation guides',
     label: 'Journal',
-    desc: 'Original guides to choosing a numerology reading, sketching a room for Vastu, framing a tarot question and comparing crystals and beads.',
+    desc: 'Read practical guides to Vastu for flats, Vedic numerology calculations, first tarot readings, crystals and Rudraksha beads.',
     body: <Journal />,
   },
   ...articles.map((a) => ({
