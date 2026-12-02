@@ -146,6 +146,14 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   await expect(page.locator('.mobile-menu nav')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
+  const dropdown = page.locator('.home-services');
+  const trigger = dropdown.locator('summary');
+  await expect(dropdown.getByRole('link')).toHaveCount(0);
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(dropdown.getByRole('link')).toHaveCount(12);
+  await dropdown.getByRole('link', { name: 'Vastu consultation', exact: true }).click();
+  await expect(page).toHaveURL(/\/services\/vastu$/);
   await page.goto('/services');
   await page.getByLabel('Find a consultation').fill('xyz');
   await expect(page.locator('[data-result]')).toContainText('No matching');

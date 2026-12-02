@@ -1663,3 +1663,44 @@ body[data-page='/'] .dock:not([data-show='true']) {
     }
   }
 }
+
+.home-services {
+  margin-bottom: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.home-services summary {
+  min-height: 48px;
+  padding: 0.75rem clamp(1rem, 2vw, 1.5rem);
+  color: var(--clay-dark);
+  cursor: pointer;
+  font-weight: 600;
+}
+.home-services-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding: 1rem clamp(1rem, 2vw, 1.5rem);
+}
+.home-services-groups h3 {
+  font-size: 1.3rem;
+  color: var(--clay-dark);
+}
+.home-services-groups ul {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+}
+.home-services-groups a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 650px) {
+  .home-services-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

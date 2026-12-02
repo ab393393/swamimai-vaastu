@@ -3,6 +3,7 @@ import { Arrow, Button, Picture, Faq, Icon } from './components';
 import { generalFaq } from './information';
 import { profile } from './profile';
 import { articles } from './journal';
+import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
@@ -18,7 +19,7 @@ export function HomeHero() {
           </p>
           <div className="actions" data-primary-enquiry="">
             <Button href="/appointment">Request a consultation</Button>
-            <Button href="/services" secondary>
+            <Button href="#offerings" secondary>
               Explore consultations
             </Button>
           </div>
@@ -55,6 +56,9 @@ const groups = [
     copy: 'Explore tarot card readings, Reiki, face reading, Lal Kitab and other traditional practices.',
   },
 ] as const;
+const consultations = offerings.filter((offering) => offering.group !== 'Objects');
+const consultationGroups = [...new Set(consultations.map((offering) => offering.group))];
+
 export function Home() {
   return (
     <>
@@ -66,6 +70,25 @@ export function Home() {
             All consultations
           </Button>
         </div>
+        <details className="home-services">
+          <summary>Browse all services</summary>
+          <div className="home-services-groups">
+            {consultationGroups.map((group) => (
+              <div key={group}>
+                <h3>{group}</h3>
+                <ul>
+                  {consultations
+                    .filter((offering) => offering.group === group)
+                    .map((offering) => (
+                      <li key={offering.slug}>
+                        <a href={servicePath(offering)}>{offering.name}</a>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
         <div className="service-tiles">
           {groups.map((g) => (
             <a className="service-tile feature-tile" data-reveal="" key={g.name} href={g.href}>
