@@ -6,6 +6,8 @@ Swamimai Vaastu is a consultation practice in Thane West. The site covers twelve
 
 [Review the full website on workers.dev](https://swamimai-vaastu.abhishek-bhole123.workers.dev/). The custom domain [swamimaivaastu.com](https://swamimaivaastu.com/) shows a branded coming-soon page. The preview form is available for testing with sample details and writes to its own private test register. The public domain accepts no enquiries while held.
 
+Changes pushed to the `staging` branch build on a [separate Cloudflare preview](https://staging-swamimai-vaastu.abhishek-bhole123.workers.dev/). Cloudflare Access asks reviewers to sign in there. The review link above opens the current full-site snapshot without a sign-in.
+
 The release is controlled by `PUBLIC_LAUNCH` in `wrangler.jsonc`. Keep it at `coming-soon` while reviewing the site. When the practice approves publication, promote the reviewed revision and set the production value to `live` in one release. Verify the custom domain after that deployment.
 
 ## Run locally

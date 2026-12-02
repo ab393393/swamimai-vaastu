@@ -94,7 +94,14 @@ export function Booking({
               max={tomorrowLimit}
               defaultValue={values.date}
             />
-            <span data-festival="" role="status" className="festival"></span>
+            <div className="festival" data-festival="">
+              <span data-festival-message="" role="status"></span>
+              <span className="festival-effects" aria-hidden="true">
+                {Array.from({ length: 6 }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </span>
+            </div>
           </div>
           <div>
             <label htmlFor="time">Preferred time (IST)</label>
@@ -108,6 +115,23 @@ export function Booking({
             </select>
           </div>
         </div>
+        <details className="appointment-calendar" data-calendar="" hidden>
+          <summary>Browse the calendar</summary>
+          <div className="calendar-header">
+            <button type="button" data-calendar-prev="" aria-label="Previous month">
+              ‹
+            </button>
+            <p data-calendar-month="" aria-live="polite"></p>
+            <button type="button" data-calendar-next="" aria-label="Next month">
+              ›
+            </button>
+          </div>
+          <div
+            className="calendar-grid"
+            data-calendar-days=""
+            aria-label="Choose a preferred date"
+          ></div>
+        </details>
         <p className="field-help">The practice confirms availability before booking a session.</p>
         <label htmlFor="message">Anything you’d like to ask?</label>
         <textarea id="message" name="message" rows={3} maxLength={800} defaultValue={values.message} />

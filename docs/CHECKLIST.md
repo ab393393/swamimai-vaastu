@@ -94,6 +94,21 @@ References: [upstream advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9q
 | Field performance, exhaustive screen-reader conformance, email and third-party tracking verification | Pending | These require real user data, real account settings or additional manual testing. |
 | GitHub release and production Worker | Passed | GitHub commit 969e331 deployed successfully as Worker version 3efca163-194b-4a7c-a41d-cc4f42f459ae. Public home, Vastu, crystals and journal pages returned 200. An unknown page returned 404. A labelled production test returned 201, the matching retry returned 200 with duplicate set, and the receipt displayed the original reference. |
 | Production domain and preview-first release | Passed | Commit 48045d4 connected the apex via Cloudflare. The apex served the new homepage, services, products, booking, sitemap and real 404. The subsequent owner decision enables a coming-soon page on the main domain and uses the stable workers.dev hostname for review. Live launch is intentionally held. |
-| Non-production Git branch build | Pending | Earlier branch build 48045d4 failed. The staging branch now declares a Cloudflare Preview and its isolated enquiry binding. The stable workers.dev URL is already available for review. |
+| Non-production Git branch build | Passed | Staging commit bf04cd2 triggered Cloudflare build 851ab006, which succeeded and created the staging Preview. An anonymous request to its workers.dev hostname reached Cloudflare Access. The stable workers.dev address serves the full site for public review. |
+| Public holding page and isolated test enquiry | Passed | The apex, www and a direct service link all displayed Coming soon. The public enquiry endpoint returned 503 and the robots response disallowed crawling. The stable preview served the full site, its appointment notice and a real 404. A sample enquiry was marked as a test, returned 201 and produced the matching test receipt. A retry returned 200 with the same reference. All six local browser tests passed in each of Chromium, Firefox and WebKit after the holding-page change. |
 
 [Complete changed-file list](FILES.md) · [Operations and rollback](OPERATIONS.md) · [Marketing playbook](MARKETING.md)
+
+## Search content and design revision
+
+| Item | Status | Verification |
+| --- | --- | --- |
+| Master Google Doc, design references and local competitor research | Passed | Reviewed the source checklist and the public pages of VastuKimaya, Abhiraaj Numerology, Inner Insights and Sansthaan. The marketing playbook maps observations to the actual Swamimai pages and records which metrics need field data. |
+| Expanded service and product content | Passed | Fourteen prerendered pages now include a direct answer, practical preparation and natural-language questions. Seven journal guides link back to specific services or collections. The words used in the consultation finder support natural search variants. |
+| Crawlable HTML, metadata, social imagery, accessibility and schema | Passed | The static build rendered 37 routes. Browser tests checked canonical tags, H1s, internal links, anchors and representative FAQ markup against visible text. Preview routes return noindex. The ten-template Chromium axe checks passed. |
+| Responsive design, motion and appointment calendar | Passed | Reviewed homepage layouts at 390, 768 and 1440 CSS pixels. Browser coverage confirms the homepage outline animation, reduced-motion behavior, keyboard access, month controls, valid date selection and exact Christmas feedback. |
+| Performance | Passed | Paired mobile Lighthouse lab runs held at 95 performance and 100 for accessibility, best practices and SEO. LCP measured about 2.93 seconds in both; TBT changed from 0 to 54 ms, and CLS changed from 0.0026 to 0.0003. Field data is pending. |
+| Dependency and security regression checks | Passed | The dependency lockfile is unchanged. npm audit reported zero known advisories. Tests continued to pass for endpoint method, origin, body size, duplicate requests, private receipts and blocking public enquiries while held. |
+| Public launch, search indexing, Search Console, verified phone, street address and practitioner credentials | Requires Configuration | The main domain is on the coming-soon page while this candidate is reviewed. Publish verified business details and configure account-side search measurement for launch. |
+
+[Revised desktop homepage](evidence/seo-desktop.webp) · [Revised mobile homepage](evidence/seo-mobile.webp)

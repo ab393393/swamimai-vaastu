@@ -4,7 +4,7 @@ import { pages } from '../src/pages';
 import { randomUUID } from 'node:crypto';
 const base = 'http://127.0.0.1:8791';
 const receipt = 'SV-';
-test('35 routes, internal links, fragments, canonical metadata and security headers', async ({
+test('prerendered routes, internal links, fragments, canonical metadata and security headers', async ({
   page,
   request,
 }) => {
@@ -85,6 +85,9 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   await page.goto('/services');
   await page.getByLabel('Find a consultation').fill('xyz');
   await expect(page.locator('[data-result]')).toContainText('No matching');
+  await page.getByLabel('Find a consultation').fill('phone number');
+  await expect(page.locator('.offer-row:visible')).toHaveCount(1);
+  await expect(page.locator('.offer-row:visible')).toContainText('Mobile numerology');
   await page.getByLabel('Find a consultation').fill('Tarot');
   await expect(page.locator('.offer-row:visible')).toHaveCount(1);
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -208,4 +211,60 @@ test('stored requests remain retrievable on retry when the local rate limit is r
   const retry = await request.post('/api/enquiries', { headers, data: first });
   expect(retry.status()).toBe(200);
   expect((await retry.json()).duplicate).toBe(true);
+});
+
+test('answer-first copy and visible FAQ details match structured data', async ({ page, request }) => {
+  for (const cfg of pages.filter((p) => /^\/(services|products)\//.test(p.path))) {
+    const response = await request.get(cfg.path);
+    expect(response.headers()['x-robots-tag']).toContain('noindex');
+    expect(await response.text()).toContain('id="quick-answer"');
+  }
+  await page.goto('/services/vastu');
+  await expect(
+    page.getByRole('heading', { name: 'What should I bring to a Vastu consultation for a flat?' }),
+  ).toBeVisible();
+  const question = 'Can I ask about a floor plan before buying a flat in Thane?';
+  await page.getByText(question, { exact: true }).click();
+  const answer = page.locator('#questions details[open] p');
+  await expect(answer).toContainText('comparing or considering a property');
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  expect(
+    graph['@graph'].find((x: { '@type': string }) => x['@type'] === 'FAQPage').mainEntity,
+  ).toContainEqual({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: await answer.textContent() },
+  });
+});
+
+test('homepage motion uses a reduced-motion fallback and calendar selects a real festival date', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  expect(
+    await page.locator('.hero-frame').evaluate((e) => getComputedStyle(e, '::before').animationName),
+  ).toBe('outline-arrive');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  expect(
+    await page.locator('.hero-frame').evaluate((e) => getComputedStyle(e, '::before').animationName),
+  ).toBe('none');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
+  await page.goto('/appointment');
+  await page.getByText('Browse the calendar', { exact: true }).click();
+  await expect(page.locator('[data-calendar-month]')).toHaveText('December 2026');
+  await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(page.locator('[data-calendar-month]')).toHaveText('January 2027');
+  await page.getByRole('button', { name: 'Previous month' }).click();
+  await page.getByRole('button', { name: /25 December 2026/ }).click();
+  await expect(page.locator('#date')).toHaveValue('2026-12-25');
+  await expect(page.locator('#date')).toBeFocused();
+  await expect(page.locator('[data-festival-message]')).toHaveText('Christmas on your selected date.');
+  await expect(page.locator('.festival-effects i').first()).toBeHidden();
+  await page.locator('#date').fill('2026-12-24');
+  await expect(page.locator('[data-festival-message]')).toBeEmpty();
 });

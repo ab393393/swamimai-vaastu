@@ -986,7 +986,7 @@ details[open] > summary .plus::after {
   ::view-transition-new(root) {
     animation-duration: 0.16s;
   }
-  .festival:not(:empty) {
+  .festival[data-kind]:not([data-kind='']) {
     animation: rise 0.28s var(--ease);
   }
   .festival[data-kind='Diwali']::after,
@@ -1384,5 +1384,352 @@ body[data-page='/'] .dock:not([data-show='true']) {
 @media (max-width: 365px) {
   .hero-phrase {
     white-space: normal;
+  }
+}
+
+/* The photography and the content remain visible before motion enhancements load. */
+.hero-shell {
+  background: radial-gradient(ellipse at 93% 17%, #ecddc4 0%, transparent 59%), var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.hero-shell .hero {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: clamp(470px, 49vw, 690px);
+  padding-block: clamp(2rem, 5vw, 5.4rem);
+  gap: clamp(2rem, 5vw, 5.4rem);
+}
+.hero-shell .hero h1 {
+  font-size: clamp(3.4rem, 6.05vw, 6.35rem);
+  max-width: 12ch;
+  line-height: 0.91;
+  text-wrap: balance;
+}
+.hero-shell h1 em {
+  display: block;
+  color: var(--clay);
+  font-weight: 500;
+}
+.hero-shell .hero-location {
+  margin: 0 0 1.2rem;
+}
+.hero-shell .hero-intro {
+  max-width: 43ch;
+  margin: 1.3rem 0 1.65rem;
+}
+.hero-shell .hero-frame::before {
+  inset: -1rem -0.85rem 0.8rem 1.05rem;
+  border-radius: 48% 48% 5px 5px / 27% 27% 5px 5px;
+}
+.hero-shell .hero-photo {
+  aspect-ratio: 1.24;
+  border-radius: 48% 48% 5px 5px / 27% 27% 5px 5px;
+}
+.hero-shell .hero-photo img {
+  object-position: 57% 53%;
+}
+.hero-shell + .first-section {
+  border-top: 0;
+  padding-top: clamp(3.1rem, 6vw, 6.7rem);
+}
+.feature-tile {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding-bottom: 1.3rem;
+}
+.feature-tile .tile-img {
+  border-radius: 5px 5px 0 0;
+}
+.feature-tile .tile-img img {
+  aspect-ratio: 1.48;
+}
+.feature-tile .tile-caption,
+.feature-tile > p {
+  margin-inline: 1.1rem;
+}
+.feature-tile .tile-caption svg,
+.decision-links svg {
+  flex: none;
+}
+.decision-band {
+  background: #ebdfcb;
+  padding-block: clamp(2.4rem, 5.6vw, 5rem);
+}
+.decision-content {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.6rem, 6vw, 6rem);
+}
+.decision-content h2 {
+  max-width: 17ch;
+  margin-bottom: 1rem;
+}
+.decision-links > a {
+  display: flex;
+  min-height: 66px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0.2rem;
+  border-bottom: 1px solid var(--edge);
+  text-decoration: none;
+}
+.decision-links > a:first-child {
+  border-top: 1px solid var(--edge);
+}
+.decision-links strong {
+  display: block;
+  color: var(--clay-dark);
+}
+.decision-links a:hover strong {
+  text-decoration: underline;
+}
+.detail-location {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  color: var(--clay-dark);
+  font-size: 0.9rem;
+}
+.detail-location svg {
+  width: 17px;
+}
+.detail-hero figure {
+  background: #ecdfcb;
+  padding: 0.7rem 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.answer-panel {
+  background: var(--paper2);
+  border-left: 3px solid var(--gold);
+  padding: clamp(1rem, 3vw, 2.15rem);
+  border-radius: 0 5px 5px 0;
+}
+.answer-panel h2 {
+  max-width: 25ch;
+}
+.editorial .prep-list li + li {
+  margin-top: 0.36rem;
+}
+.editorial .guide-link {
+  margin-top: 0.85rem;
+  color: var(--clay-dark);
+}
+@media (min-width: 821px) {
+  .editorial .editorial-index {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+@media (max-width: 760px) {
+  .hero-shell .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 1.5rem;
+  }
+  .hero-shell .hero h1 {
+    font-size: clamp(3.25rem, 10vw, 5rem);
+  }
+  .hero-shell .hero-intro {
+    margin: 0.9rem 0 1.1rem;
+  }
+  .hero-shell .hero-location {
+    margin-bottom: 0.8rem;
+  }
+  .hero-shell .hero-photo {
+    aspect-ratio: 1.48;
+  }
+  .decision-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-shell .hero-frame::before {
+    animation: outline-arrive 780ms var(--ease) both;
+  }
+  .hero-shell .hero-art figcaption {
+    animation: caption-arrive 500ms 180ms var(--ease) both;
+  }
+  .decision-links svg,
+  .feature-tile svg {
+    transition: transform 170ms var(--ease);
+  }
+  .decision-links a:hover svg,
+  .feature-tile:hover svg {
+    transform: translate(3px, -3px);
+  }
+  .button,
+  .outline {
+    transition:
+      transform 130ms var(--ease),
+      background-color 150ms ease;
+  }
+  @keyframes outline-arrive {
+    from {
+      transform: translate(-14px, 12px);
+      opacity: 0.24;
+    }
+  }
+  @keyframes caption-arrive {
+    from {
+      transform: translateY(7px);
+      opacity: 0;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (pointer: fine) {
+  @supports (animation-timeline: view()) and (animation-range: exit 0% exit 100%) {
+    .hero-shell .hero-photo img {
+      animation: still-life-drift linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes still-life-drift {
+      from {
+        transform: scale(1.04);
+      }
+      to {
+        transform: translateY(4%) scale(1.14);
+      }
+    }
+  }
+}
+
+.appointment-calendar {
+  max-width: 420px;
+  margin-block: 0.7rem 1rem;
+}
+.appointment-calendar summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 0.55rem 0;
+  color: var(--clay-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block: 0.4rem 0.65rem;
+}
+.calendar-header p {
+  font-weight: 600;
+}
+.calendar-header button,
+.calendar-grid button {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  min-height: 34px;
+  padding: 0.1rem;
+}
+.calendar-header button {
+  width: 44px;
+  min-height: 44px;
+  font-size: 1.25rem;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+  font-size: 0.86rem;
+}
+.calendar-grid abbr {
+  text-decoration: none;
+}
+.calendar-grid button[aria-pressed='true'],
+.calendar-grid button:hover:not(:disabled) {
+  background: var(--clay);
+  color: var(--on-dark);
+}
+.calendar-header button:disabled,
+.calendar-grid button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.festival {
+  position: relative;
+  width: fit-content;
+}
+.festival-effects {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.festival-effects i {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .festival:is([data-kind='Christmas'], [data-kind='Diwali']) .festival-effects i {
+    display: block;
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    top: 0.5rem;
+    left: 60%;
+    background: #95692e;
+    opacity: 0;
+    transform: translateY(-7px);
+    animation: festival-spark 650ms var(--ease) var(--spark-delay, 0ms) backwards;
+  }
+  .festival[data-kind='Christmas'] .festival-effects i {
+    left: calc(100% - 1.8rem);
+    background: #88a8ad;
+    animation-name: festival-snow;
+  }
+  .festival-effects i:nth-child(1) {
+    --spark-x: -28px;
+    --spark-y: -15px;
+  }
+  .festival-effects i:nth-child(2) {
+    --spark-x: -15px;
+    --spark-y: -22px;
+    --spark-delay: 45ms;
+  }
+  .festival-effects i:nth-child(3) {
+    --spark-x: -5px;
+    --spark-y: -27px;
+    --spark-delay: 90ms;
+  }
+  .festival-effects i:nth-child(4) {
+    --spark-x: 7px;
+    --spark-y: -27px;
+    --spark-delay: 125ms;
+  }
+  .festival-effects i:nth-child(5) {
+    --spark-x: 16px;
+    --spark-y: -20px;
+    --spark-delay: 180ms;
+  }
+  .festival-effects i:nth-child(6) {
+    --spark-x: 25px;
+    --spark-y: -11px;
+    --spark-delay: 220ms;
+  }
+  @keyframes festival-spark {
+    20% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--spark-x), var(--spark-y)) scale(0.35);
+    }
+  }
+  @keyframes festival-snow {
+    from {
+      transform: translate(var(--spark-x), -14px);
+    }
+    25% {
+      opacity: 0.8;
+    }
+    to {
+      transform: translate(var(--spark-x), 15px);
+    }
   }
 }

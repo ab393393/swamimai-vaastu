@@ -8,6 +8,7 @@ export type Article = {
   category: string;
   sections: Section[];
   related: string;
+  compare?: string;
 };
 export const articles: Article[] = [
   {
@@ -142,6 +143,54 @@ export const articles: Article[] = [
       [
         'Keep the purchase identifiable',
         'Save the description and photo you agreed on with the final price. Ask how availability is confirmed and what happens if the piece is damaged in transit. These are ordinary questions about an object you plan to keep. Its personal or traditional significance is a separate conversation.',
+      ],
+    ],
+  },
+  {
+    slug: 'vastu-or-house-number-numerology',
+    name: 'Vastu or house number numerology for a Thane flat?',
+    description:
+      'Decide whether to bring a floor plan, a house-number question or both when you enquire about Vastu or Numero Vastu in Thane.',
+    photo: 'space',
+    category: 'Vastu',
+    related: 'vastu',
+    compare: 'numero-vastu',
+    sections: [
+      [
+        'Start with the type of question',
+        'If you want to talk about where rooms sit, how the entrance is oriented or how furniture affects daily use, start with Vastu. If your question also concerns the traditional interpretation of your flat or house number, ask about Numero Vastu. You can choose the scope before deciding whether to arrange a session.',
+      ],
+      [
+        'Before committing to a flat',
+        'If you are looking at several flats, label each plan with a neutral letter and note which direction is confirmed. Check that you are comparing plans on the same basis. A brochure and the layout you see at possession may differ. Ask your builder or architect about measurements, specifications and building approvals.',
+      ],
+      [
+        'For a rented or occupied home',
+        'Start with a room you use often and note what your lease or furniture layout lets you change. Put practical issues such as light, safety, storage and walking routes on the sketch alongside your traditional questions. Keep exact addresses and documents out of the online enquiry.',
+      ],
+    ],
+  },
+  {
+    slug: 'name-or-mobile-number-numerology',
+    name: 'Name numerology or mobile number numerology?',
+    description:
+      'Compare a reading about spellings with a reading about phone digits, and prepare a shortlist without sharing private data in your first enquiry.',
+    photo: 'numbers',
+    category: 'Numerology',
+    related: 'name-numerology',
+    compare: 'mobile-numerology',
+    sections: [
+      [
+        'Use the question to choose the reading',
+        'Name numerology focuses on spelling. It suits a comparison between versions of a personal name or the names on a small business shortlist. Mobile numerology focuses on phone digits. It suits a question about a current number or several candidates you are considering.',
+      ],
+      [
+        'Ask what the method compares',
+        'Ask how the practitioner arrives at an interpretation and whether they discuss a total, the patterns in a sequence or both. Methods can vary. If the answer depends on an exact spelling or on how a mobile number is written, ask how the practitioner handles those details before the session.',
+      ],
+      [
+        'Think through a change before you make it',
+        'Business names may already be in use. A new number may affect logins and contacts. List the practical steps first, confirm availability independently, and use the consultation to discuss the interpretation. Enter only your reply contact into the enquiry form. Keep candidate numbers and any identity details for private discussion.',
       ],
     ],
   },

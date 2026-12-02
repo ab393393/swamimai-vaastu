@@ -1,9 +1,10 @@
 import React from 'react';
-import { profile, type Photo } from './profile';
+import { photos, profile, type Photo } from './profile';
 import { offerings, servicePath, findOffering, type Offering } from './offerings';
 import { articles, type Article } from './journal';
 import { generalFaq, policies } from './information';
 import { Home } from './home';
+import { serviceGuides } from './service-guides';
 import { Booking } from './booking';
 import {
   Arrow,
@@ -24,6 +25,7 @@ export type Page = {
   path: string;
   title: string;
   desc: string;
+  photo?: Photo;
   label: string;
   body: React.ReactNode;
   parents?: [string, string][];
@@ -66,8 +68,8 @@ function Services() {
   return (
     <>
       <PageTop
-        title="Consultations"
-        intro="Start with the question you want to explore. Each reading explains its focus, what to prepare and how to ask about a session."
+        title="Consultations in Thane West"
+        intro="Compare full, name, mobile and Vedic numerology, Vastu Shastra for your space, and personal readings including tarot and Reiki. Choose the page that answers your question."
       />
       <div className="wrap finder" data-finder="">
         <nav className="topic-nav" aria-label="Browse consultations">
@@ -97,8 +99,8 @@ function Products() {
   return (
     <>
       <PageTop
-        title="Crystals & Rudraksha"
-        intro="Explore two kinds of objects for your personal practice. Ask about the actual piece, its measurements, availability and price."
+        title="Crystals & Rudraksha in Thane West"
+        intro="Ask Swamimai Vaastu about current crystal and Rudraksha availability. Compare a crystal’s size and finish, or request clear photographs of a bead’s mukhi markings before you decide."
       />
       <div className="wrap collection-grid">
         {offerings
@@ -127,8 +129,15 @@ function Products() {
     </>
   );
 }
+function offeringFaq(o: Offering): [string, string][] {
+  const existing = ['face-reading', 'healing-codes'].includes(o.slug) ? o.faq.slice(0, 1) : o.faq;
+  return [...existing, serviceGuides[o.slug].faq];
+}
 function Detail({ o }: { o: Offering }) {
   const product = o.group === 'Objects';
+  const guide = serviceGuides[o.slug];
+  const article = articles.find((a) => a.slug === guide.guide);
+  const title = product ? o.name + ' in Thane West' : o.name;
   return (
     <>
       <section className="wrap detail-hero">
@@ -138,8 +147,13 @@ function Detail({ o }: { o: Offering }) {
               {product ? 'Crystals & Rudraksha' : o.group}
             </a>
           </p>
-          <h1>{o.name}</h1>
+          <h1>{title}</h1>
           <p>{o.summary}</p>
+          {!product && (
+            <a className="detail-location" href="/contact">
+              <Icon kind="pin" /> Thane West, Maharashtra
+            </a>
+          )}
           <Button href={requestPath(o)}>
             {product ? 'Ask about ' + o.name : 'Enquire about this session'}
           </Button>
@@ -150,14 +164,19 @@ function Detail({ o }: { o: Offering }) {
         </figure>
       </section>
       <div className="wrap editorial">
-        <aside>
+        <aside className="editorial-index">
           <h2>On this page</h2>
+          <a href="#quick-answer">Quick answer</a>
           <a href="#fit">{product ? 'Choosing a piece' : 'Who it suits'}</a>
           <a href="#expect">{product ? 'What to ask' : 'What to expect'}</a>
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
         </aside>
         <div>
+          <section className="answer-panel" id="quick-answer" data-reveal="">
+            <h2>{guide.question}</h2>
+            <p>{guide.answer}</p>
+          </section>
           <section id="fit">
             <h2>{product ? 'Choosing a piece' : 'Who it suits'}</h2>
             <p>{o.audience}</p>
@@ -174,10 +193,20 @@ function Detail({ o }: { o: Offering }) {
           <section id="prepare">
             <h2>Before you enquire</h2>
             <p>{o.prepare}</p>
+            <ul className="prep-list">
+              {guide.checklist.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {article && (
+              <p className="guide-link">
+                <a href={'/blog/' + article.slug}>{article.name}</a>
+              </p>
+            )}
           </section>
           <section id="questions">
             <h2>Common questions</h2>
-            <Faq entries={o.faq} />
+            <Faq entries={offeringFaq(o)} />
           </section>
           <section>
             <h2>Explore related offerings</h2>
@@ -220,13 +249,16 @@ function Journal() {
   );
 }
 function Story({ a }: { a: Article }) {
+  const compare = a.compare ? findOffering(a.compare) : undefined;
   return (
     <article className="wrap story">
       <header>
         <p className="meta">{a.category}</p>
         <h1>{a.name}</h1>
         <p>{a.description}</p>
-        <p className="byline">Swamimai Vaastu / 2 December 2026</p>
+        <p className="byline">
+          Swamimai Vaastu / <time dateTime="2026-12-02">2 December 2026</time>
+        </p>
       </header>
       <Picture name={a.photo} priority />
       <div className="prose">
@@ -236,9 +268,16 @@ function Story({ a }: { a: Article }) {
             <p>{p}</p>
           </section>
         ))}
-        <Button href={servicePath(findOffering(a.related)!)}>
-          Explore {findOffering(a.related)!.name.toLowerCase()}
-        </Button>
+        <div className="actions">
+          <Button href={servicePath(findOffering(a.related)!)}>
+            Explore {findOffering(a.related)!.name.toLowerCase()}
+          </Button>
+          {compare && (
+            <Button secondary href={servicePath(compare)}>
+              {compare.name}
+            </Button>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -447,23 +486,27 @@ function Policy({ id }: { id: string }) {
 }
 const sp: Page[] = offerings.map((o) => ({
   path: servicePath(o),
-  title:
-    o.group === 'Objects' ? o.name + ' enquiries in Thane West' : o.name + ' consultation in Thane West',
-  desc: o.summary,
+  title: serviceGuides[o.slug].title,
+  desc: serviceGuides[o.slug].description,
+  photo: o.photo,
   label: o.name,
   parents: [
     o.group === 'Objects' ? ['Crystals & Rudraksha', '/products'] : ['Consultations', '/services'],
   ],
   body: <Detail o={o} />,
-  faq: o.faq,
+  faq: offeringFaq(o),
   schema:
     o.group === 'Objects'
-      ? { '@type': 'CollectionPage', name: o.name, description: o.summary }
+      ? { '@type': 'CollectionPage', name: o.name, description: serviceGuides[o.slug].description }
       : {
           '@type': 'Service',
           name: o.name,
-          serviceType: o.group,
-          description: o.summary,
+          serviceType: o.name,
+          description: serviceGuides[o.slug].description,
+          availableChannel: {
+            '@type': 'ServiceChannel',
+            serviceUrl: profile.origin + requestPath(o),
+          },
           provider: { '@id': bizId },
         },
 }));
@@ -477,14 +520,14 @@ export const pages: Page[] = [
   },
   {
     path: '/services',
-    title: 'Consultations and traditional readings',
+    title: 'Numerology, Vastu & personal readings in Thane West',
     label: 'Consultations',
     desc: 'Compare all twelve consultations, from name numerology to Vastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
     body: <Services />,
   },
   {
     path: '/products',
-    title: 'Crystals & Rudraksha collections',
+    title: 'Crystals & Rudraksha in Thane West',
     label: 'Crystals & Rudraksha',
     desc: 'Browse crystal and Rudraksha categories, see what to ask about and request current availability directly from Swamimai Vaastu.',
     body: <Products />,
@@ -506,7 +549,7 @@ export const pages: Page[] = [
   },
   {
     path: '/contact',
-    title: 'Contact and visiting information',
+    title: 'Contact and directions in Thane West',
     label: 'Contact',
     desc: 'Find the Thane West practice, check published hours and contact Swamimai Vaastu about a consultation, crystal or Rudraksha bead.',
     body: <Contact />,
@@ -556,6 +599,7 @@ export const pages: Page[] = [
     title: a.name,
     label: a.name,
     desc: a.description,
+    photo: a.photo,
     parents: [['Journal', '/blog']] as [string, string][],
     body: <Story a={a} />,
     schema: {
@@ -564,7 +608,7 @@ export const pages: Page[] = [
       description: a.description,
       datePublished: '2026-12-02',
       author: { '@id': bizId },
-      image: profile.origin + '/images/social.jpg',
+      image: socialImage(a.photo).url,
     },
   })),
   ...Object.entries(policies).map(([id, p]) => ({
@@ -657,4 +701,20 @@ export function graph(p: Page) {
       })),
     });
   return { '@context': 'https://schema.org', '@graph': list };
+}
+
+export function socialImage(photo?: Photo) {
+  if (photo && photo !== 'still-life')
+    return {
+      url: profile.origin + '/images/' + photo + '-760.webp',
+      width: 760,
+      height: 506,
+      alt: photos[photo],
+    };
+  return {
+    url: profile.origin + '/images/social.jpg',
+    width: 1200,
+    height: 630,
+    alt: 'Editorial still life of quartz and Rudraksha',
+  };
 }

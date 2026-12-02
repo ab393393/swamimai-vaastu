@@ -23,6 +23,18 @@ export const generalFaq: [string, string][] = [
     'Can I read feedback from visitors?',
     'The reviews page links to the practice’s Google Business Profile, where visitors can read and leave feedback.',
   ],
+  [
+    'How do I find Swamimai Vaastu in Thane West?',
+    'Use the directions link on the contact page to open our Google Business Profile. The published hours are 11 AM to 10 PM IST daily. Confirm the meeting location and time directly before visiting.',
+  ],
+  [
+    'How much does a numerology, Vastu or tarot consultation cost?',
+    'Request the consultation you are interested in. The practice can confirm the fee, scope and format directly before you agree to a session.',
+  ],
+  [
+    'Can I ask about online or in-person appointments?',
+    'Yes. Say which format you prefer when you enquire. The practice will confirm what is available for your chosen service before the appointment.',
+  ],
 ];
 export const policies: Record<string, { title: string; intro: string; sections: [string, string][] }> = {
   privacy: {

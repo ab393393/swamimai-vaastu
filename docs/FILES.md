@@ -15,6 +15,8 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Added | [docs/MARKETING.md](../docs/MARKETING.md) |
 | Added | [docs/OPERATIONS.md](../docs/OPERATIONS.md) |
 | Added | [docs/evidence/desktop.webp](../docs/evidence/desktop.webp) |
+| Added | [docs/evidence/seo-desktop.webp](evidence/seo-desktop.webp) |
+| Added | [docs/evidence/seo-mobile.webp](evidence/seo-mobile.webp) |
 | Added | [docs/evidence/mobile.webp](../docs/evidence/mobile.webp) |
 | Added | [docs/evidence/tablet.webp](../docs/evidence/tablet.webp) |
 | Added | [eslint.config.mjs](../eslint.config.mjs) |
@@ -41,6 +43,7 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Removed | `public/index.html` |
 | Added | [scripts/prerender.tsx](../scripts/prerender.tsx) |
 | Added | [src/booking.tsx](../src/booking.tsx) |
+| Added | [src/calendar.ts](../src/calendar.ts) |
 | Added | [src/client.ts](../src/client.ts) |
 | Added | [src/components.tsx](../src/components.tsx) |
 | Added | [src/enquiry.ts](../src/enquiry.ts) |
@@ -54,6 +57,8 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Added | [src/offerings.ts](../src/offerings.ts) |
 | Added | [src/pages.tsx](../src/pages.tsx) |
 | Added | [src/profile.ts](../src/profile.ts) |
+| Added | [src/reveal.ts](../src/reveal.ts) |
+| Added | [src/service-guides.ts](../src/service-guides.ts) |
 | Added | [src/styles.css](../src/styles.css) |
 | Added | [tests/holding.test.ts](../tests/holding.test.ts) |
 | Added | [tests/sheets.test.ts](../tests/sheets.test.ts) |

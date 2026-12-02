@@ -1,22 +1,40 @@
 # Swamimai Vaastu marketing playbook
 
+## Local competitor analysis
+
+Reviewed on 2 December 2026. The comparison covers the public landing pages and what a visitor can do there. It does not estimate search volumes, positions, traffic, pricing or conversion rates.
+
+| Competitor | What the page does | Applied to Swamimai Vaastu |
+| --- | --- | --- |
+| VastuKimaya | Its Thane page covers new flats, rented and existing homes, property comparisons and site-visit preparation. | The Vastu page answers what to mark on a floor plan and explains when to choose Numero Vastu. A journal guide separates layout and flat-number questions. [VastuKimaya](https://vastukimaya.com/vastu-consultant-thane/) |
+| Abhiraaj Numerology | Groups name correction, mobile-number selection and house numbers as separate intents and links to booking. | Name, mobile and Numero Vastu each have a dedicated answer, preparation checklist and preselected enquiry. A comparison guide explains what information each reading uses. [Abhiraaj Numerology](https://abhiraajnumerology.com/numerology-services) |
+| Inner Insights | Its Thane landing page groups several readings and services under one location. | The homepage now gives three question-led links that route visitors directly to a relevant service. [Inner Insights](https://www.innerinsights.net/locations/thane) |
+| Sansthaan | Its contact page answers how and where to arrange a consultation. | The contact and FAQ pages explain how to find the Thane West practice and confirm meeting format, availability and fees. [Sansthaan](https://www.sansthaan.com/contact/) |
+
 ## Search intent and destinations
 
-| Intent or query family | Visitor's question | Destination and next action |
+| Destination | Primary query family | Supporting intent and answer |
 | --- | --- | --- |
-| Numerology consultation Thane West | What happens in a full reading? | /services/numerology → enquire with the topic selected |
-| Name numerology, mobile numerology, Vedic numerology | Which comparison fits my question? | Separate name, mobile and Vedic pages → read preparation and FAQ |
-| Vastu consultation Thane, house number numerology | Should I bring a floor plan or a house number? | /services/vastu, /services/numero-vastu → prepare then request a session |
-| Tarot reading Thane West, face reading | How do I frame my question or discuss a photograph? | /services/tarot-reading, /services/face-reading → request privately |
-| Reiki, Lal Kitab, switchwords, healing codes | What does this practice involve? | Dedicated pages explain their reflective use and limits |
-| Crystals and Rudraksha in Thane | Can I see the actual piece and its price? | /products/crystals, /products/rudraksha → request details |
-| Swamimai Vaastu reviews, contact, hours, appointment | How do I visit or contact the business? | /reviews, /contact, /appointment → Google profile, directions or enquiry |
+| / and /services | numerology and Vastu consultations Thane West | Which reading or consultation fits a question about a name, date, space or decision? |
+| /services/numerology | full numerology reading Thane | What can a session cover about birth numbers, dates and names? |
+| /services/name-numerology | name numerology, name spelling correction Thane | Compare exact personal or business name spellings. |
+| /services/mobile-numerology | mobile number numerology Thane | Compare current or proposed phone numbers and learn what to share privately. |
+| /services/vedic-numerology | Vedic numerology Thane | Ask about Moolank, Bhagyank and calculation methods. |
+| /services/vastu | Vastu consultant Thane West, Vastu for flats | Prepare a sketch for a home, rental or workspace. |
+| /services/numero-vastu | house number numerology, flat number Vastu | Distinguish a house-number question from a floor-plan question. |
+| /services/tarot-reading | tarot card reading Thane West | Bring an open question about a decision or situation. |
+| /services/reiki | Reiki sessions Thane West | Confirm format, participation and personal boundaries. |
+| /services/lal-kitab | Lal Kitab remedies consultation Thane | Ask about a traditional remedy’s meaning, time and materials. |
+| /services/switchwords | Switchwords consultation | Ask about words and phrases as prompts for reflection. |
+| /services/healing-codes | Healing Codes consultation | Understand symbolic sequences and the scope of the traditional service. |
+| /services/face-reading | traditional face reading Thane | Understand the session format and image privacy. |
+| /products/crystals | crystals in Thane West, quartz enquiries | Ask for current stock, material, dimensions and photos. |
+| /products/rudraksha | Rudraksha beads Thane, mukhi bead enquiries | Ask about markings, dimensions and the exact piece available. |
+| /contact, /reviews, /appointment | Swamimai Vaastu contact, directions, reviews and appointments | Confirm hours, open the Google listing and request a session. |
 
-These are editorial intent hypotheses. Search volume, competitor rankings, advertising cost, reviews and conversion rates need account or field data. The five journal guides answer practical preparation and selection questions, and link readers back to the matching service. Natural-language FAQs and structured data use the same visible answers.
+The seven journal guides form content clusters around numerology selection, Vastu preparation, tarot questions and both product categories. Service pages lead with a direct answer in static HTML and link to relevant guides and related offerings. The consultation finder includes practical search variants. Titles, descriptions and visible answers use natural wording and verified location terms. The public address and telephone can be completed once the practice confirms what to publish.
 
-## Local comparison
-
-Inner Insights has a dedicated Thane page describing consultation formats. Sansthaan explains its booking process, local coverage and contact channels. Swamimai Vaastu uses a distinct page for each offered consultation and an enquiry that carries the chosen service into the form. Check live search results and Search Console queries monthly before changing the page map. [Inner Insights](https://www.innerinsights.net/locations/thane) · [Sansthaan](https://www.sansthaan.com/contact/)
+Structured data describes the visible offer and content. Product schema requires an identifiable item with real commercial details. FAQ content serves visitors regardless of eligibility for Google’s FAQ rich results. Standard crawlability, clear page structure and helpfully written answers also support discovery in AI features. The experimental llms.txt provides a directory of canonical URLs. [Google AI features guidance](https://developers.google.com/search/docs/appearance/ai-features) and [Google FAQ rich result guidance](https://developers.google.com/search/blog/2023/08/howto-faq-changes).
 
 ## Google Business Profile
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { serviceGuides } from './service-guides';
 import { profile, photos, type Photo } from './profile';
 import { offerings, servicePath, type Offering } from './offerings';
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
@@ -177,7 +178,12 @@ export function OfferingList({ items = offerings }: { items?: Offering[] }) {
   return (
     <div className="offering-list">
       {items.map((o) => (
-        <a className="offer-row" key={o.slug} href={servicePath(o)}>
+        <a
+          className="offer-row"
+          key={o.slug}
+          href={servicePath(o)}
+          data-search={serviceGuides[o.slug].search}
+        >
           <span>
             <strong>{o.name}</strong>
             <span>{o.summary}</span>

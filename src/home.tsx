@@ -5,40 +5,42 @@ import { profile } from './profile';
 import { articles } from './journal';
 export function HomeHero() {
   return (
-    <section className="hero wrap">
-      <div className="hero-copy">
-        <h1>
-          Numerology, Vastu &amp; <span className="hero-phrase">personal readings.</span>
-        </h1>
-        <p>
-          A consultation for your questions, guidance for your space, and meaningful objects for everyday
-          practice.
-        </p>
-        <div className="actions">
-          <Button href="/appointment">Enquire about a consultation</Button>
-          <Button href="/products" secondary>
-            Explore crystals &amp; Rudraksha
-          </Button>
-        </div>
-        <div className="hero-location">
-          <Icon kind="pin" />
-          <a href="/contact">Thane West, Maharashtra</a>
-        </div>
-      </div>
-      <figure className="hero-art">
-        <div className="hero-frame">
-          <div className="hero-photo">
-            <Picture
-              name="still-life"
-              priority
-              sizes="(max-width: 760px) 90vw, (min-width: 1440px) 600px, 45vw"
-            />
+    <section className="hero-shell">
+      <div className="hero wrap">
+        <div className="hero-copy">
+          <p className="hero-location">
+            <Icon kind="pin" />
+            <a href="/contact">Thane West, Maharashtra</a>
+          </p>
+          <h1>
+            Numerology &amp; Vastu <em>consultations.</em>
+          </h1>
+          <p className="hero-intro">
+            Explore your name, birth date or space through numerology, Vastu Shastra and personal
+            readings, including tarot.
+          </p>
+          <div className="actions">
+            <Button href="/appointment">Request a consultation</Button>
+            <Button href="/services" secondary>
+              Find a reading
+            </Button>
           </div>
         </div>
-        <figcaption>
-          Quartz &amp; Rudraksha <span>Illustrated still life</span>
-        </figcaption>
-      </figure>
+        <figure className="hero-art">
+          <div className="hero-frame">
+            <div className="hero-photo">
+              <Picture
+                name="still-life"
+                priority
+                sizes="(max-width: 760px) 90vw, (min-width: 1440px) 660px, 47vw"
+              />
+            </div>
+          </div>
+          <figcaption>
+            Quartz &amp; Rudraksha <span>Editorial illustration</span>
+          </figcaption>
+        </figure>
+      </div>
     </section>
   );
 }
@@ -46,20 +48,20 @@ const groups = [
   {
     name: 'Numerology',
     image: 'numbers',
-    href: '/services#numerology',
-    copy: 'Full, name, mobile and Vedic numerology readings.',
+    href: '/services/numerology',
+    copy: 'Start with a full reading, or compare your name, birth date and mobile number across focused sessions.',
   },
   {
-    name: 'Vastu for your space',
+    name: 'Vastu for homes & workspaces',
     image: 'space',
-    href: '/services#vastu',
-    copy: 'Consultations for your layout, orientation and house number.',
+    href: '/services/vastu',
+    copy: 'Bring a floor plan or ask how Vastu Shastra looks at a flat, room or workspace.',
   },
   {
-    name: 'Readings & practices',
+    name: 'Tarot & personal readings',
     image: 'cards',
     href: '/services#practices',
-    copy: 'Tarot, Reiki, face reading and other traditional practices.',
+    copy: 'Explore tarot card readings, Reiki, face reading, Lal Kitab and other traditional practices.',
   },
 ] as const;
 export function Home() {
@@ -68,14 +70,14 @@ export function Home() {
       <HomeHero />
       <section id="offerings" className="section wrap first-section">
         <div className="section-head">
-          <h2>Explore consultations</h2>
+          <h2>Find a consultation</h2>
           <Button secondary href="/services">
             All consultations
           </Button>
         </div>
         <div className="service-tiles">
           {groups.map((g) => (
-            <a className="service-tile" key={g.name} href={g.href}>
+            <a className="service-tile feature-tile" data-reveal="" key={g.name} href={g.href}>
               <div className="tile-img">
                 <Picture name={g.image} sizes="(max-width: 650px) 94vw, 30vw" />
               </div>
@@ -88,9 +90,37 @@ export function Home() {
           ))}
         </div>
       </section>
+      <section className="decision-band">
+        <div className="wrap decision-content">
+          <div data-reveal="">
+            <h2>Which consultation fits my question?</h2>
+            <p>Use your starting point to choose a reading or prepare for a session.</p>
+          </div>
+          <div className="decision-links">
+            <a data-reveal="" href="/services/name-numerology">
+              <span>
+                I’m comparing two name spellings <strong>Name numerology</strong>
+              </span>
+              <Arrow diagonal />
+            </a>
+            <a data-reveal="" href="/services/numero-vastu">
+              <span>
+                I have a layout and a house-number question <strong>Numero Vastu</strong>
+              </span>
+              <Arrow diagonal />
+            </a>
+            <a data-reveal="" href="/services/tarot-reading">
+              <span>
+                I want to reflect on a decision <strong>Tarot card reading</strong>
+              </span>
+              <Arrow diagonal />
+            </a>
+          </div>
+        </div>
+      </section>
       <section className="objects-band">
         <div className="wrap band-content">
-          <figure>
+          <figure data-reveal="">
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
             <figcaption>Rudraksha and quartz · Illustrated still life</figcaption>
           </figure>
@@ -108,7 +138,7 @@ export function Home() {
       </section>
       <section className="section wrap journal-home">
         <div className="section-head">
-          <h2>From the journal</h2>
+          <h2>Consultation guides</h2>
           <Button secondary href="/blog">
             All guides
           </Button>

@@ -1,6 +1,9 @@
 import { dateInIndia, occasion, validDay } from './profile';
 import { initMetrics, emit } from './metrics';
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const reveals = document.querySelectorAll('[data-reveal]');
+if (!reduce.matches && reveals.length)
+  void import('./reveal').then(({ reveal }) => reveal(reveals, reduce));
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
 initMetrics();
@@ -47,7 +50,8 @@ if (finder) {
     finder.querySelectorAll<HTMLElement>('[data-group]').forEach((section) => {
       let n = 0;
       section.querySelectorAll<HTMLAnchorElement>('.offer-row').forEach((a) => {
-        a.hidden = !a.textContent?.toLowerCase().includes(q);
+        const searchable = (a.textContent + ' ' + a.dataset.search).toLowerCase();
+        a.hidden = !q.split(/\s+/).every((word) => searchable.includes(word));
         if (!a.hidden) n++;
       });
       section.hidden = n === 0;
@@ -96,10 +100,14 @@ if (form) {
     const msg = occasion(date.value);
     const el = form.querySelector<HTMLElement>('[data-festival]')!;
     el.dataset.kind = msg;
-    el.textContent = msg ? msg + ' on your selected date.' : '';
+    el.querySelector('[data-festival-message]')!.textContent = msg
+      ? msg + ' on your selected date.'
+      : '';
   };
   date.addEventListener('input', syncDate);
   syncDate();
+  const calendar = form.querySelector<HTMLDetailsElement>('[data-calendar]');
+  if (calendar) void import('./calendar').then(({ initCalendar }) => initCalendar(calendar, date));
   form.addEventListener('focusin', () => emit('form_start'), { once: true });
   let busy = false;
   form.addEventListener('submit', async (e) => {

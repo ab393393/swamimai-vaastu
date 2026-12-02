@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { pages, content, graph, type Page } from '../src/pages';
+import { pages, content, graph, socialImage, type Page } from '../src/pages';
 import { profile } from '../src/profile';
 import { HoldingPage } from '../src/holding';
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
@@ -16,6 +16,7 @@ function write(name: string, body: string) {
 function document(p: Page) {
   const url = profile.origin + p.path;
   const title = p.title + ' | ' + profile.name;
+  const image = socialImage(p.photo);
   return (
     '<!doctype html>' +
     renderToStaticMarkup(
@@ -37,11 +38,13 @@ function document(p: Page) {
           <meta property="og:title" content={title} />
           <meta property="og:description" content={p.desc} />
           <meta property="og:url" content={url} />
-          <meta property="og:image" content={profile.origin + '/images/social.jpg'} />
-          <meta property="og:image:width" content="1200" />
-          <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content="Editorial still life of quartz and Rudraksha" />
+          <meta property="og:image" content={image.url} />
+          <meta property="og:image:width" content={String(image.width)} />
+          <meta property="og:image:height" content={String(image.height)} />
+          <meta property="og:image:alt" content={image.alt} />
           <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:image" content={image.url} />
+          <meta name="twitter:image:alt" content={image.alt} />
           <link rel="stylesheet" href={style} />
           <script
             type="application/ld+json"
