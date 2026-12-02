@@ -1664,43 +1664,66 @@ body[data-page='/'] .dock:not([data-show='true']) {
   }
 }
 
-.home-services {
-  margin-bottom: clamp(1.2rem, 3vw, 2rem);
-  border: 1px solid var(--line);
+.services-dropdown {
+  position: relative;
+}
+.services-dropdown > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  min-height: 44px;
+  padding-block: 0.65rem;
+  cursor: pointer;
+  font-size: 0.94rem;
+}
+.services-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+.services-dropdown > summary::after {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.services-dropdown[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.services-dropdown > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0.35rem 0.85rem;
   background: var(--card);
 }
-.home-services summary {
-  min-height: 48px;
-  padding: 0.75rem clamp(1rem, 2vw, 1.5rem);
-  color: var(--clay-dark);
-  cursor: pointer;
-  font-weight: 600;
-}
-.home-services-groups {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  border-top: 1px solid var(--line);
-  padding: 1rem clamp(1rem, 2vw, 1.5rem);
-}
-.home-services-groups h3 {
-  font-size: 1.3rem;
-  color: var(--clay-dark);
-}
-.home-services-groups ul {
-  list-style: none;
-  margin: 0.3rem 0 0;
-  padding: 0;
-}
-.home-services-groups a {
+.services-dropdown a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  width: fit-content;
-  text-underline-offset: 0.2em;
 }
-@media (max-width: 650px) {
-  .home-services-groups {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.services-dropdown li:first-child {
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.wide-nav .services-dropdown > ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 220px;
+  max-height: min(65vh, 500px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.mobile-menu nav {
+  max-height: 70vh;
+  overflow: auto;
+}
+.mobile-menu .services-dropdown > summary {
+  border-bottom: 1px solid var(--line);
+}
+.mobile-menu .services-dropdown a {
+  font-size: 0.9rem;
+  min-height: 44px;
 }

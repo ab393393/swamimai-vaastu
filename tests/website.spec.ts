@@ -138,6 +138,13 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
       ).toBeTruthy();
     }
   }
+  await page.goto('/');
+  const desktopServices = page.locator('.wide-nav .services-dropdown');
+  await expect(page.locator('.wide-nav .services-dropdown + a')).toHaveText('Crystals & Rudraksha');
+  await desktopServices.locator('summary').click();
+  await expect(desktopServices.getByRole('link')).toHaveCount(13);
+  await page.keyboard.press('Escape');
+  await expect(desktopServices.getByRole('link')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const menu = page.locator('.mobile-menu summary');
@@ -146,12 +153,17 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   await expect(page.locator('.mobile-menu nav')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toBeFocused();
-  const dropdown = page.locator('.home-services');
+  await page.keyboard.press('Enter');
+  const dropdown = page.locator('.mobile-menu .services-dropdown');
   const trigger = dropdown.locator('summary');
   await expect(dropdown.getByRole('link')).toHaveCount(0);
   await trigger.focus();
   await page.keyboard.press('Enter');
-  await expect(dropdown.getByRole('link')).toHaveCount(12);
+  await expect(dropdown.getByRole('link')).toHaveCount(13);
+  await expect(dropdown.getByRole('link', { name: 'All services' })).toHaveAttribute(
+    'href',
+    '/services',
+  );
   await dropdown.getByRole('link', { name: 'Vastu consultation', exact: true }).click();
   await expect(page).toHaveURL(/\/services\/vastu$/);
   await page.goto('/services');

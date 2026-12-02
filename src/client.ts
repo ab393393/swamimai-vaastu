@@ -15,6 +15,18 @@ if (homeAction && dock && 'IntersectionObserver' in window) {
   });
   observer.observe(homeAction);
 }
+for (const dropdown of document.querySelectorAll<HTMLDetailsElement>('.services-dropdown')) {
+  dropdown.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && dropdown.open) {
+      event.stopPropagation();
+      dropdown.open = false;
+      dropdown.querySelector('summary')?.focus();
+    }
+  });
+  document.addEventListener('click', (event) => {
+    if (dropdown.open && !dropdown.contains(event.target as Node)) dropdown.open = false;
+  });
+}
 const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
 if (menu) {
   const summary = menu.querySelector('summary')!;

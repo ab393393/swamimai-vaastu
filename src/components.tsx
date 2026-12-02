@@ -52,13 +52,39 @@ export function Brand() {
   );
 }
 const primaryNav = [
-  ['Consultations', '/services'],
   ['Crystals & Rudraksha', '/products'],
   ['Journal', '/blog'],
   ['About', '/about'],
   ['Contact', '/contact'],
 ];
 const active = (path: string, href: string) => path === href || path.startsWith(href + '/');
+const consultations = offerings.filter((offering) => offering.group !== 'Objects');
+
+function ServicesDropdown({ path }: { path: string }) {
+  return (
+    <details className="services-dropdown">
+      <summary>Services</summary>
+      <ul>
+        <li>
+          <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>
+            All services
+          </a>
+        </li>
+        {consultations.map((offering) => {
+          const href = servicePath(offering);
+          return (
+            <li key={href}>
+              <a href={href} aria-current={path === href ? 'page' : undefined}>
+                {offering.name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 export function Header({ path }: { path: string }) {
   return (
     <>
@@ -69,6 +95,7 @@ export function Header({ path }: { path: string }) {
         <div className="wrap mast-inner">
           <Brand />
           <nav className="wide-nav" aria-label="Main navigation">
+            <ServicesDropdown path={path} />
             {primaryNav.map(([n, h]) => (
               <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
                 {n}
@@ -85,6 +112,7 @@ export function Header({ path }: { path: string }) {
             </summary>
             <nav aria-label="Mobile navigation">
               <a href="/">Home</a>
+              <ServicesDropdown path={path} />
               {primaryNav.map(([n, h]) => (
                 <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
                   {n}
