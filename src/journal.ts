@@ -40,11 +40,11 @@ export const articles: Article[] = [
   },
   {
     slug: 'prepare-for-a-vastu-consultation',
-    name: 'A simple floor plan for your first Vastu conversation',
+    name: 'A simple floor plan for your first Vaastu conversation',
     description:
       'Make a readable sketch of your room and identify the layout questions that matter in everyday use.',
     photo: 'space',
-    category: 'Vastu',
+    category: 'Vaastu',
     related: 'vastu',
     sections: [
       [
@@ -156,17 +156,17 @@ export const articles: Article[] = [
   },
   {
     slug: 'vastu-or-house-number-numerology',
-    name: 'Vastu or house number numerology for a Thane flat?',
+    name: 'Vaastu or house number numerology for a Thane flat?',
     description:
-      'Decide whether to bring a floor plan, a house-number question or both when you enquire about Vastu or Numero Vastu in Thane.',
+      'Decide whether to bring a floor plan, a house-number question or both when you enquire about Vaastu or Numero Vaastu in Thane.',
     photo: 'space',
-    category: 'Vastu',
+    category: 'Vaastu',
     related: 'vastu',
     compare: 'numero-vastu',
     sections: [
       [
         'Start with the type of question',
-        'If you want to talk about where rooms sit, how the entrance is oriented or how furniture affects daily use, start with Vastu. If your question also concerns the traditional interpretation of your flat or house number, ask about Numero Vastu. You can choose the scope before deciding whether to arrange a session.',
+        'If you want to talk about where rooms sit, how the entrance is oriented or how furniture affects daily use, start with Vaastu. If your question also concerns the traditional interpretation of your flat or house number, ask about Numero Vaastu. You can choose the scope before deciding whether to arrange a session.',
       ],
       [
         'Before committing to a flat',
@@ -204,17 +204,17 @@ export const articles: Article[] = [
   },
   {
     slug: 'vastu-for-rented-flats',
-    name: 'Vastu for a rented flat in Thane',
+    name: 'Vaastu for a rented flat in Thane',
     description:
-      'Prepare for a Vastu consultation in a rented flat. Learn what to mark on your plan and how to discuss changes without renovation.',
+      'Prepare for a Vaastu consultation in a rented flat. Learn what to mark on your plan and how to discuss changes without renovation.',
     photo: 'space',
-    category: 'Vastu',
+    category: 'Vaastu',
     related: 'vastu',
     compare: 'numero-vastu',
     sections: [
       [
-        'Can you discuss Vastu without demolition?',
-        'Yes. Tell the practitioner you rent and want to focus on changes you can reverse. A Vastu discussion can cover the way you use a room and the placement of movable furniture. For example, bring the position of a freestanding desk and mark a built-in wardrobe as fixed.',
+        'Can you discuss Vaastu without demolition?',
+        'Yes. Tell the practitioner you rent and want to focus on changes you can reverse. A Vaastu discussion can cover the way you use a room and the placement of movable furniture. For example, bring the position of a freestanding desk and mark a built-in wardrobe as fixed.',
       ],
       [
         'What should go on the plan?',
@@ -230,7 +230,7 @@ export const articles: Article[] = [
       ],
       [
         'When should you involve the landlord?',
-        'Check the lease and contact the landlord before any permanent alteration. For example, a suggestion to shift a light fitting may require permission and a qualified electrician. You can ask for a discussion limited to room use and reversible changes when you send your Vastu enquiry.',
+        'Check the lease and contact the landlord before any permanent alteration. For example, a suggestion to shift a light fitting may require permission and a qualified electrician. You can ask for a discussion limited to room use and reversible changes when you send your Vaastu enquiry.',
       ],
     ],
   },

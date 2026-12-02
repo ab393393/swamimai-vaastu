@@ -42,7 +42,7 @@ export const org = {
   url: profile.origin,
   logo: profile.origin + '/images/wordmark.webp',
   image: profile.origin + '/images/social.jpg',
-  description: 'Numerology, Vastu and traditional consultations, crystals and Rudraksha in Thane West.',
+  description: 'Numerology, Vaastu and traditional consultations, crystals and Rudraksha in Thane West.',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Thane West',
@@ -62,7 +62,7 @@ export const org = {
 };
 const finderGroups = [
   ['Numerology', 'numerology'],
-  ['Vastu', 'vastu'],
+  ['Vaastu', 'vastu'],
   ['Readings & practices', 'practices'],
 ];
 function Services() {
@@ -70,7 +70,7 @@ function Services() {
     <>
       <PageTop
         title="Consultations in Thane West"
-        intro="Compare full, name, mobile and Vedic numerology, Vastu Shastra for your space, and personal readings including tarot and Reiki. Choose the page that answers your question."
+        intro="Compare full, name, mobile and Vedic numerology, Vaastu Shastra for your space, and personal readings including tarot and Reiki. Choose the page that answers your question."
       />
       <div className="wrap finder practice-directory" data-finder="">
         <nav className="topic-nav" aria-label="Browse consultations">
@@ -96,9 +96,9 @@ function Services() {
         <h2>How to choose a consultation in Thane West</h2>
         <p>
           Bring the decision or question you want to discuss. For a leased flat, read our{' '}
-          <a href="/blog/vastu-for-rented-flats">Vastu guide for renters</a> and note what your landlord
+          <a href="/blog/vastu-for-rented-flats">Vaastu guide for renters</a> and note what your landlord
           lets you change. For a question about a flat number as well as its layout, explore{' '}
-          <a href="/services/numero-vastu">Numero Vastu</a>.
+          <a href="/services/numero-vastu">Numero Vaastu</a>.
         </p>
         <p>
           Choose a <a href="/services/numerology">full numerology reading</a> if you want to discuss your
@@ -440,8 +440,8 @@ function About() {
         <div>
           <h1>About the practice</h1>
           <p>
-            Swamimai Vaastu brings numerology, Vastu and traditional readings together in Thane West. The
-            practice also welcomes enquiries about crystals and Rudraksha.
+            Swamimai Vaastu brings numerology, Vaastu and traditional readings together in Thane West.
+            The practice also welcomes enquiries about crystals and Rudraksha.
           </p>
           <Button href="/services">Find a consultation</Button>
         </div>
@@ -600,7 +600,7 @@ const sp: Page[] = offerings.map((o) => ({
 export const pages: Page[] = [
   {
     path: '/',
-    title: 'Vaastu consultations for homes and workplaces in Thane West',
+    title: 'Vaastu Consultations in Thane West',
     label: 'Home',
     photo: 'architecture',
     desc: 'Request residential or commercial Vaastu consultations in Thane West. Discuss a floor plan, property selection or practical changes to an occupied space.',
@@ -608,9 +608,9 @@ export const pages: Page[] = [
   },
   {
     path: '/services',
-    title: 'Numerology, Vastu & personal readings in Thane West',
+    title: 'Numerology, Vaastu & personal readings in Thane West',
     label: 'Consultations',
-    desc: 'Compare all twelve consultations, from name numerology to Vastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
+    desc: 'Compare all twelve consultations, from name numerology to Vaastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
     body: <Services />,
   },
   {
@@ -626,7 +626,7 @@ export const pages: Page[] = [
     path: '/gallery',
     title: 'Gallery of readings, spaces and objects',
     label: 'Gallery',
-    desc: 'Explore illustrative studies of numerology, Vastu, tarot, crystals and Rudraksha with an optional interactive crystal model.',
+    desc: 'Explore illustrative studies of numerology, Vaastu, tarot, crystals and Rudraksha with an optional interactive crystal model.',
     body: <Gallery />,
   },
   {
@@ -681,7 +681,7 @@ export const pages: Page[] = [
     path: '/blog',
     title: 'Journal and consultation guides',
     label: 'Journal',
-    desc: 'Read practical guides to Vastu for flats, Vedic numerology calculations, first tarot readings, crystals and Rudraksha beads.',
+    desc: 'Read practical guides to Vaastu for flats, Vedic numerology calculations, first tarot readings, crystals and Rudraksha beads.',
     body: <Journal />,
   },
   ...articles.map((a) => ({
@@ -824,6 +824,6 @@ export function socialImage(photo?: Photo) {
     type: 'image/jpeg',
     width: 1200,
     height: 630,
-    alt: 'Editorial still life of quartz and Rudraksha',
+    alt: photos['still-life'],
   };
 }

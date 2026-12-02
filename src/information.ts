@@ -1,7 +1,7 @@
 export const generalFaq: [string, string][] = [
   [
     'How do I choose a consultation?',
-    'Start with the topic you want to explore. Choose full numerology for a broad reading, Vastu for a space, or tarot for a question you would like to reflect on. Each service page explains what to bring.',
+    'Start with the topic you want to explore. Choose full numerology for a broad reading, Vaastu for a space, or tarot for a question you would like to reflect on. Each service page explains what to bring.',
   ],
   [
     'Is my preferred date a confirmed appointment?',
@@ -28,12 +28,12 @@ export const generalFaq: [string, string][] = [
     'Use the directions link on the contact page to open our Google Business Profile. The published hours are 11 AM to 10 PM IST daily. Confirm the meeting location and time directly before visiting.',
   ],
   [
-    'How much does a numerology, Vastu or tarot consultation cost?',
+    'How much does a numerology, Vaastu or tarot consultation cost?',
     'Request the consultation you are interested in. The practice can confirm the fee, scope and format directly before you agree to a session.',
   ],
   [
     'What should I ask when comparing consultation fees?',
-    'Ask what the fee covers, how long the session lasts, and whether a follow-up is included. For Vastu, clarify whether you are discussing one plan, comparing several plans or asking about a site visit. Confirm the format and total cost before agreeing to a session.',
+    'Ask what the fee covers, how long the session lasts, and whether a follow-up is included. For Vaastu, clarify whether you are discussing one plan, comparing several plans or asking about a site visit. Confirm the format and total cost before agreeing to a session.',
   ],
   [
     'Can I ask about online or in-person appointments?',
@@ -113,7 +113,7 @@ export const policies: Record<string, { title: string; intro: string; sections: 
     sections: [
       [
         'Consultations',
-        'Numerology, Vastu, Reiki, tarot and the other practices offered here reflect traditional or personal interpretations. They do not guarantee particular health, career, financial or relationship outcomes.',
+        'Numerology, Vaastu, Reiki, tarot and the other practices offered here reflect traditional or personal interpretations. They do not guarantee particular health, career, financial or relationship outcomes.',
       ],
       [
         'Professional advice',

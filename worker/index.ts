@@ -1,6 +1,6 @@
 import { profile, dateInIndia } from '../src/profile';
 import { offerings } from '../src/offerings';
-import { reference, validId, validate, type Enquiry } from '../src/enquiry';
+import { EnquiryFieldError, reference, validId, validate, type Enquiry } from '../src/enquiry';
 import type { Env } from './types';
 import { closedCrawlResponse, holdingResponse } from './holding';
 export { EnquiryRegister } from './register';
@@ -106,7 +106,13 @@ async function tokenCheck(secret: string, token: unknown, id: string, host: stri
   const x = (await r.json()) as { success: boolean; hostname: string; action: string };
   return x.success && x.hostname === host && x.action === 'enquiry';
 }
-function secureForm(response: Response, env: Env, data: Record<string, unknown> = {}, message = '') {
+function secureForm(
+  response: Response,
+  env: Env,
+  data: Record<string, unknown> = {},
+  message = '',
+  invalidField?: string,
+) {
   const transform = new HTMLRewriter();
   const now = Date.now();
   const defaults: Record<string, string> = { requestId: crypto.randomUUID() };
@@ -156,6 +162,19 @@ function secureForm(response: Response, env: Env, data: Record<string, unknown> 
         e.setInnerContent(message);
       },
     });
+  if (invalidField) {
+    const statusId =
+      data.source === 'property' ? 'property-enquiry-status' : 'appointment-enquiry-status';
+    transform.on('.enquiry-form [name="' + invalidField + '"]', {
+      element(e) {
+        if (e.getAttribute('type') === 'hidden') return;
+        e.setAttribute('aria-invalid', 'true');
+        e.setAttribute('autofocus', '');
+        const descriptions = e.getAttribute('aria-describedby');
+        e.setAttribute('aria-describedby', descriptions ? descriptions + ' ' + statusId : statusId);
+      },
+    });
+  }
   if (env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && /^[\w-]+$/.test(env.TURNSTILE_SITE_KEY)) {
     transform
       .on('#turnstile', {
@@ -183,7 +202,7 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(request.url),
     html = !request.headers.get('accept')?.includes('application/json');
   let fields: Record<string, unknown> = {};
-  async function fail(code: number, reason = errors[code]) {
+  async function fail(code: number, reason = errors[code], field?: string) {
     if (html && ![403, 405, 413, 415].includes(code)) {
       const page = secureForm(
         await pageAsset(
@@ -194,13 +213,14 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
         env,
         fields,
         reason,
+        field,
       );
       const r = new Response(page.body, { status: code, headers: page.headers });
       r.headers.set('Cache-Control', 'no-store');
       return r;
     }
     return Response.json(
-      { accepted: false, error: reason },
+      { accepted: false, error: reason, field },
       {
         status: code,
         headers: {
@@ -225,7 +245,7 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   try {
     data = validate(fields);
   } catch (e) {
-    return fail(400, (e as Error).message);
+    return fail(400, (e as Error).message, e instanceof EnquiryFieldError ? e.field : undefined);
   }
   try {
     if (Boolean(env.TURNSTILE_SITE_KEY) !== Boolean(env.TURNSTILE_SECRET)) return fail(503);
@@ -324,15 +344,6 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
         },
       });
     if (path === '/appointment' || path === '/') {
-      if (!acceptsLiveEnquiries(env, url.hostname))
-        trans.on(path === '/' ? '#property-enquiry h3' : '#enquiry h2', {
-          element(e) {
-            e.after(
-              '<p class="preview-note">Preview form. Use sample contact details. Test requests stay separate from the practice’s enquiries.</p>',
-              { html: true },
-            );
-          },
-        });
       const topic = url.searchParams.get('topic') || '';
       r = secureForm(
         r,

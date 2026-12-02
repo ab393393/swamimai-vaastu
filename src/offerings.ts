@@ -1,5 +1,5 @@
 import type { Photo } from './profile';
-export type Group = 'Numerology' | 'Vastu' | 'Readings & practices' | 'Objects';
+export type Group = 'Numerology' | 'Vaastu' | 'Readings & practices' | 'Objects';
 export type Offering = {
   slug: string;
   name: string;
@@ -114,14 +114,14 @@ export const offerings: Offering[] = [
   },
   {
     slug: 'vastu',
-    name: 'Vastu consultation',
-    group: 'Vastu',
+    name: 'Vaastu consultation',
+    group: 'Vaastu',
     photo: 'space',
     summary: 'Discuss the layout, orientation and everyday use of a home or workspace.',
     audience:
-      'Vastu may suit someone planning a move, arranging a room or considering how a space feels in daily use.',
+      'Vaastu may suit someone planning a move, arranging a room or considering how a space feels in daily use.',
     session:
-      'Start with the room and its purpose. The practitioner can explain how Vastu traditions read its layout, while you decide which suggestions fit your space and constraints.',
+      'Start with the room and its purpose. The practitioner can explain how Vaastu traditions read its layout, while you decide which suggestions fit your space and constraints.',
     prepare:
       'A simple sketch with the entrance, doors and windows is a useful starting point. Remove any exact address or private details from a plan.',
     prompts: ['A room with several uses', 'Preparing a simple floor plan'],
@@ -139,12 +139,12 @@ export const offerings: Offering[] = [
   },
   {
     slug: 'numero-vastu',
-    name: 'Numero Vastu',
-    group: 'Vastu',
+    name: 'Numero Vaastu',
+    group: 'Vaastu',
     photo: 'space',
     summary: 'Bring a number-related question and a question about a space to one conversation.',
     audience:
-      'This suits someone interested in both numerology and Vastu, for example a number associated with a home and the way the home is arranged.',
+      'This suits someone interested in both numerology and Vaastu, for example a number associated with a home and the way the home is arranged.',
     session:
       'Frame one question about the place and one about its numbering. Discuss how the practitioner combines the two approaches and what can reasonably be covered.',
     prepare:
@@ -152,8 +152,8 @@ export const offerings: Offering[] = [
     prompts: ['House numbers in context', 'Combining a layout and number question'],
     faq: [
       [
-        'When would I choose Vastu alone?',
-        'Choose Vastu when the layout is your main concern. Choose Numero Vastu when you would like a number interpretation alongside it.',
+        'When would I choose Vaastu alone?',
+        'Choose Vaastu when the layout is your main concern. Choose Numero Vaastu when you would like a number interpretation alongside it.',
       ],
       [
         'Can I start with a single room?',

@@ -25,7 +25,7 @@ export function HoldingPage() {
               <img src="/images/wordmark.webp" width="320" height="203" alt="Swamimai Vaastu" />
             </a>
             <h1>Coming soon</h1>
-            <p>Our new website for numerology, Vastu and personal readings is on its way.</p>
+            <p>Our new website for numerology, Vaastu and personal readings is on its way.</p>
             <a className="maps" href={profile.map}>
               Find us in Thane West <span aria-hidden="true">↗</span>
             </a>

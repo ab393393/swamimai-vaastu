@@ -28,7 +28,7 @@ export function Booking({
             <option value="" disabled>
               Select a consultation or product
             </option>
-            {['Numerology', 'Vastu', 'Readings & practices', 'Objects'].map((g) => (
+            {['Numerology', 'Vaastu', 'Readings & practices', 'Objects'].map((g) => (
               <optgroup key={g} label={g}>
                 {offerings
                   .filter((o) => o.group === g)
@@ -138,7 +138,7 @@ export function Booking({
             We use your details to reply to this request. <a href="/privacy">Read our privacy policy</a>.
           </p>
           <EnquirySubmit />
-          <p className="form-status" role="status" aria-live="polite" tabIndex={-1}>
+          <p id="appointment-enquiry-status" className="form-status" role="status" tabIndex={-1}>
             {error}
           </p>
         </form>

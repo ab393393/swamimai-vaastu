@@ -881,6 +881,9 @@ details[open] > summary .plus::after {
 .enquiry-form textarea {
   resize: vertical;
 }
+.enquiry-form :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--error);
+}
 .field-help {
   margin: 0.35rem 0 0.65rem;
 }
@@ -1267,6 +1270,7 @@ body[data-page='/'] .dock:not([data-show='true']) {
   padding-top: 0.45rem;
   color: var(--light-muted);
   font-size: 0.78rem;
+  line-height: 1.4;
 }
 .visit-inner > .button {
   flex: 0 1 auto;
@@ -1474,7 +1478,8 @@ a[data-track='whatsapp']:active,
   border: 1px solid var(--caption-rule);
   background: var(--caption-bg);
   color: var(--caption-text);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 .practice-hero + .first-section {
   border-top: 0;
@@ -1687,7 +1692,9 @@ a[data-track='whatsapp']:active,
   border-radius: 2px;
 }
 .practice-hero-figure figcaption {
-  inset: auto 1.8rem 0.9rem auto;
+  inset-block-end: 0.75rem;
+  inset-inline: auto 0.75rem;
+  max-inline-size: calc(100% - 1.5rem);
 }
 .practice-process {
   background: var(--paper2);
@@ -1948,6 +1955,9 @@ a[data-track='whatsapp']:active,
 .property-fields select {
   min-height: 44px;
   margin-top: 0.3rem;
+}
+.property-fields .field-help {
+  margin-bottom: 0;
 }
 .detail-scopes > div {
   padding-block: 0.7rem;

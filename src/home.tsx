@@ -2,7 +2,7 @@ import React from 'react';
 import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink, EnquirySubmit } from './components';
 import { generalFaq } from './information';
 import { articles } from './journal';
-import { propertyTypes } from './enquiry';
+import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
@@ -24,7 +24,7 @@ export function HomeHero() {
             priority
             sizes="(max-width: 760px) 90vw, (min-width: 1460px) 625px, 44vw"
           />
-          <figcaption>Editorial illustration</figcaption>
+          <figcaption>Illustrated interior</figcaption>
         </figure>
       </div>
     </section>
@@ -85,16 +85,31 @@ function PropertyEnquiry() {
         >
           <h3>Request a Vaastu consultation</h3>
           <div className="property-fields">
-            <label>
-              Your name <input name="name" autoComplete="name" maxLength={80} required />
-            </label>
-            <label>
-              Phone or WhatsApp number{' '}
-              <input name="contact" type="tel" autoComplete="tel" maxLength={22} required />
-            </label>
-            <label>
-              Property type
-              <select name="propertyType" defaultValue="" required>
+            <div>
+              <label htmlFor="property-name">Your name</label>
+              <input id="property-name" name="name" autoComplete="name" maxLength={80} required />
+            </div>
+            <div>
+              <label htmlFor="property-contact">Phone or WhatsApp number</label>
+              <input
+                id="property-contact"
+                name="contact"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={22}
+                pattern={phonePattern}
+                title={phoneValidationMessage}
+                aria-describedby="property-contact-help"
+                required
+              />
+              <p className="field-help" id="property-contact-help">
+                For numbers outside India, include the country code.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="property-type">Property type</label>
+              <select id="property-type" name="propertyType" defaultValue="" required>
                 <option value="" disabled>
                   Select a property type
                 </option>
@@ -104,27 +119,32 @@ function PropertyEnquiry() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label>
-              City or locality{' '}
-              <input name="locality" autoComplete="address-level2" maxLength={100} required />
-            </label>
+            </div>
+            <div>
+              <label htmlFor="property-locality">City or locality</label>
+              <input
+                id="property-locality"
+                name="locality"
+                autoComplete="address-level2"
+                maxLength={100}
+                required
+              />
+            </div>
           </div>
           <input type="hidden" name="source" value="property" />
           <input type="hidden" name="topic" value="vastu" />
           <input type="hidden" name="method" value="phone" />
           <input type="hidden" name="requestId" defaultValue="" />
           <div hidden aria-hidden="true">
-            <label>
-              Website <input name="website" tabIndex={-1} autoComplete="off" />
-            </label>
+            <label htmlFor="property-website">Website</label>
+            <input id="property-website" name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <div id="turnstile" data-turnstile="" />
           <p className="small">
             We use these details to reply. <a href="/privacy">Read our privacy policy</a>.
           </p>
           <EnquirySubmit />
-          <p className="form-status" role="status" aria-live="polite" tabIndex={-1} />
+          <p id="property-enquiry-status" className="form-status" role="status" tabIndex={-1} />
         </form>
       </div>
     </section>
@@ -202,7 +222,7 @@ export function Home() {
         <div className="wrap band-content">
           <figure data-reveal="">
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
-            <figcaption>Editorial illustration of Rudraksha and quartz</figcaption>
+            <figcaption>Illustrated product study</figcaption>
           </figure>
           <div>
             <h2>

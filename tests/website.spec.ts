@@ -164,7 +164,7 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
     'href',
     '/services',
   );
-  await dropdown.getByRole('link', { name: 'Vastu consultation', exact: true }).click();
+  await dropdown.getByRole('link', { name: 'Vaastu consultation', exact: true }).click();
   await expect(page).toHaveURL(/\/services\/vastu$/);
   await page.goto('/services');
   await page.getByLabel('Find a consultation').fill('xyz');
@@ -239,6 +239,8 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   await native.locator('#time').selectOption('1 PM–4 PM');
   await native.locator('[type=submit]').click();
   await expect(native.locator('.form-status')).toContainText('valid email');
+  await expect(native.locator('#contact')).toHaveAttribute('aria-invalid', 'true');
+  await expect(native.locator('#contact')).toHaveAccessibleDescription('Enter a valid email address.');
   await expect(native.locator('#name')).toHaveValue('Synthetic native QA');
   await expect(native.locator('#time')).toHaveValue('1 PM–4 PM');
   await native.locator('#contact').fill('native@example.invalid');
@@ -290,17 +292,32 @@ test('API enforces origin, type, method, idempotency and size limits', async ({ 
 test('homepage property enquiries validate, preserve context and return a receipt', async ({ page }) => {
   await page.goto('/');
   const inquiry = page.locator('#property-enquiry');
+  const phone = inquiry.getByLabel('Phone or WhatsApp number');
+  await expect(inquiry.getByText('Preview form.', { exact: false })).toHaveCount(0);
+  await expect(inquiry).toHaveAttribute('action', '/api/enquiries');
+  for (const id of ['property-name', 'property-contact', 'property-type', 'property-locality']) {
+    await expect(inquiry.locator(`label[for="${id}"]`)).toHaveCount(1);
+    await expect(inquiry.locator(`#${id}`)).toHaveAttribute('required');
+  }
+  await expect(phone).toHaveAttribute('type', 'tel');
+  await expect(phone).toHaveAttribute('inputmode', 'tel');
   await inquiry.getByLabel('Your name').fill('Sample Home');
-  await inquiry.getByLabel('Phone or WhatsApp number').fill('1234');
+  await phone.fill('1234');
   await inquiry.getByLabel('Property type').selectOption('Home or flat');
   await inquiry.getByLabel('City or locality').fill('Thane West');
   await inquiry.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(inquiry.getByRole('status')).toContainText('Enter a valid mobile number');
+  await expect(phone).toHaveAttribute('aria-invalid', 'true');
+  await expect(phone).toHaveAccessibleDescription(/Enter a valid mobile number/);
   await expect(inquiry.getByLabel('City or locality')).toHaveValue('Thane West');
-  await inquiry.getByLabel('Phone or WhatsApp number').fill('+91 9999900000');
+  await phone.fill('+44 7700 900123');
+  expect(await phone.evaluate((element: HTMLInputElement) => element.validity.valid)).toBe(true);
+  await phone.fill('+91 9999900000');
+  await expect(phone).not.toHaveAttribute('aria-invalid');
   await inquiry.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(page).toHaveURL(/\/thank-you$/);
   await expect(page.locator('#receipt-ref')).toContainText('SV-');
+  await expect(page.locator('#receipt-copy')).toContainText('Your preview enquiry was saved');
 });
 
 test('stored requests remain retrievable on retry when the local rate limit is reached', async ({
@@ -334,7 +351,7 @@ test('answer-first copy and visible FAQ details match structured data', async ({
   }
   await page.goto('/services/vastu');
   await expect(
-    page.getByRole('heading', { name: 'What should I bring to a Vastu consultation for a flat?' }),
+    page.getByRole('heading', { name: 'What should I bring to a Vaastu consultation for a flat?' }),
   ).toBeVisible();
   const question = 'Can I ask about a floor plan before buying a flat in Thane?';
   await page.getByText(question, { exact: true }).click();
@@ -362,7 +379,18 @@ test('hero is static and the calendar displays a static festival message', async
   expect(
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle('Vaastu Consultations in Thane West | Swamimai Vaastu');
+  await expect(page.locator('h1')).toHaveText('Vaastu for homes and workplaces.');
+  for (const name of [
+    'Vaastu consultations',
+    'How we review your space',
+    'Advice grounded in how you live and work',
+    'Crystals & Rudraksha',
+    'Consultation guides',
+    'Before you enquire',
+    'Tell us about your property',
+  ])
+    await expect(page.getByRole('heading', { name, level: 2, exact: true })).toBeVisible();
   await expect(
     page.locator('.scope-grid').getByRole('link', { name: 'Residential Vaastu' }),
   ).toHaveAttribute('href', '/services/vastu#residential');

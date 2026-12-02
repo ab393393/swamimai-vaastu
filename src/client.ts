@@ -1,4 +1,5 @@
 import { dateInIndia, occasion, validDay } from './profile';
+import { phonePattern, phoneValidationMessage } from './enquiry';
 import { initMetrics, emit } from './metrics';
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 const reveals = document.querySelectorAll('[data-reveal]');
@@ -155,7 +156,11 @@ if (form) {
   const syncContact = () => {
     const email = method.value === 'email';
     contact.type = email ? 'email' : 'tel';
+    contact.inputMode = email ? 'email' : 'tel';
     contact.autocomplete = email ? 'email' : 'tel';
+    contact.maxLength = email ? 180 : 22;
+    if (email) contact.removeAttribute('pattern');
+    else contact.pattern = phonePattern;
     contact.spellcheck = false;
     form.querySelector('#contact-label')!.textContent = email
       ? 'Email address *'
@@ -179,10 +184,54 @@ if (form) {
   const calendar = form.querySelector<HTMLDetailsElement>('[data-calendar]');
   if (calendar) void import('./calendar').then(({ initCalendar }) => initCalendar(calendar, date));
 }
+function isFormControl(
+  control: unknown,
+): control is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  return (
+    control instanceof HTMLInputElement ||
+    control instanceof HTMLSelectElement ||
+    control instanceof HTMLTextAreaElement
+  );
+}
 for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #property-enquiry')) {
   const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
   const status = form.querySelector<HTMLElement>('.form-status')!;
   const id = form.elements.namedItem('requestId') as HTMLInputElement;
+  const markInvalid = (control: HTMLElement) => {
+    control.setAttribute('aria-invalid', 'true');
+    const descriptions = new Set(
+      (control.getAttribute('aria-describedby') || '').split(' ').filter(Boolean),
+    );
+    descriptions.add(status.id);
+    control.setAttribute('aria-describedby', [...descriptions].join(' '));
+  };
+  form.addEventListener(
+    'invalid',
+    ({ target }) => {
+      if (!isFormControl(target)) return;
+      if (
+        target instanceof HTMLInputElement &&
+        target.type === 'tel' &&
+        target.validity.patternMismatch
+      ) {
+        status.textContent = phoneValidationMessage;
+        markInvalid(target);
+      } else {
+        target.setAttribute('aria-invalid', 'true');
+      }
+    },
+    true,
+  );
+  form.addEventListener('input', ({ target }) => {
+    if (!isFormControl(target) || !target.hasAttribute('aria-invalid')) return;
+    target.removeAttribute('aria-invalid');
+    const descriptions = (target.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+    if (!descriptions.includes(status.id)) return;
+    const remaining = descriptions.filter((id) => id !== status.id);
+    if (remaining.length) target.setAttribute('aria-describedby', remaining.join(' '));
+    else target.removeAttribute('aria-describedby');
+    status.textContent = '';
+  });
   if (!id.value) id.value = crypto.randomUUID();
   form.addEventListener('focusin', () => emit('form_start'), { once: true });
   let busy = false;
@@ -194,6 +243,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
     status.textContent = 'Sending your enquiry…';
+    let feedbackTarget: HTMLElement = status;
     try {
       const r = await fetch(form.action, {
         method: 'POST',
@@ -204,11 +254,18 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
       const b = (await r.json()) as {
         accepted?: boolean;
         error?: string;
+        field?: string;
         duplicate?: boolean;
         test?: boolean;
       };
-      if (!r.ok || !b.accepted)
+      if (!r.ok || !b.accepted) {
+        const control = b.field ? form.elements.namedItem(b.field) : null;
+        if (isFormControl(control) && control.willValidate) {
+          markInvalid(control);
+          feedbackTarget = control;
+        }
         throw new Error(b.error || 'Your enquiry could not be confirmed. Please try again.');
+      }
       status.textContent = 'Your enquiry was received.';
       const service = String(data.topic);
       if (!b.duplicate && !b.test)
@@ -228,7 +285,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
       submit.disabled = false;
       submit.removeAttribute('aria-busy');
       if (widget) widget.reset();
-      status.focus();
+      feedbackTarget.focus();
     }
   });
 }

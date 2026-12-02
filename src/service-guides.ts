@@ -87,12 +87,12 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'vedic indian numerology moolank mulank bhagyank destiny birth number',
   },
   vastu: {
-    title: 'Vastu consultant in Thane West',
+    title: 'Vaastu consultant in Thane West',
     description:
-      'Discuss Vastu Shastra for your flat, rental or office in Thane West. See what to mark on your floor plan and ask about options that fit your space.',
-    question: 'What should I bring to a Vastu consultation for a flat?',
+      'Discuss Vaastu Shastra for your flat, rental or office in Thane West. See what to mark on your floor plan and ask about options that fit your space.',
+    question: 'What should I bring to a Vaastu consultation for a flat?',
     answer:
-      'Bring a sketch or copy of your floor plan showing the entrance, rooms, windows and any directions you can verify. Tell your Vastu consultant whether you are renting, comparing flats or planning an office layout. If you cannot renovate, mark fixed fittings and bring two options for arranging movable furniture.',
+      'Bring a sketch or copy of your floor plan showing the entrance, rooms, windows and any directions you can verify. Tell your Vaastu consultant whether you are renting, comparing flats or planning an office layout. If you cannot renovate, mark fixed fittings and bring two options for arranging movable furniture.',
     checklist: [
       'Mark the entrance, kitchen and rooms relevant to your question.',
       'Add a north arrow if you know the orientation. Flag uncertain directions.',
@@ -106,12 +106,12 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'vaastu vastu shastra vastu consultant flat apartment home office floor plan rented home',
   },
   'numero-vastu': {
-    title: 'Numero Vastu and house number numerology in Thane',
+    title: 'Numero Vaastu and house number numerology in Thane',
     description:
-      'Compare Numero Vastu with layout-focused Vastu. Prepare a question about your house or flat number and your floor plan for a consultation in Thane West.',
-    question: 'How is Numero Vastu different from a Vastu consultation?',
+      'Compare Numero Vaastu with layout-focused Vaastu. Prepare a question about your house or flat number and your floor plan for a consultation in Thane West.',
+    question: 'How is Numero Vaastu different from a Vaastu consultation?',
     answer:
-      'Numero Vastu brings a traditional house-number interpretation into a discussion about the layout of a space. A Vastu consultation is the better fit when your question is mainly about room layout, orientation or how you use the space.',
+      'Numero Vaastu brings a traditional house-number interpretation into a discussion about the layout of a space. A Vaastu consultation is the better fit when your question is mainly about room layout, orientation or how you use the space.',
     checklist: [
       'Write your layout question and your house-number question separately.',
       'Bring a sketch of the relevant rooms with a known north direction if available.',
