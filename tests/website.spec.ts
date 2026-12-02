@@ -308,14 +308,22 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   expect(
-    await page.locator('.hero-frame').evaluate((e) => getComputedStyle(e, '::before').animationName),
-  ).toBe('outline-arrive');
+    await page
+      .locator('.consultation-medallion')
+      .evaluate((e) => getComputedStyle(e, '::before').animationName),
+  ).toBe('medallion-arrive');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   expect(
-    await page.locator('.hero-frame').evaluate((e) => getComputedStyle(e, '::before').animationName),
+    await page
+      .locator('.consultation-medallion')
+      .evaluate((e) => getComputedStyle(e, '::before').animationName),
   ).toBe('none');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'My home or workspace' })).toHaveAttribute(
+    'href',
+    '/services/vastu',
+  );
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await page.goto('/appointment');
   await page.getByText('Browse the calendar', { exact: true }).click();

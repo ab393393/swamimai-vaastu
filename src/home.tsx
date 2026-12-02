@@ -3,43 +3,52 @@ import { Arrow, Button, Picture, Faq, Icon } from './components';
 import { generalFaq } from './information';
 import { profile } from './profile';
 import { articles } from './journal';
+const startingPoints = [
+  ['My name or birth date', '/services/numerology'],
+  ['My home or workspace', '/services/vastu'],
+  ['A question I’m reflecting on', '/services/tarot-reading'],
+] as const;
+
 export function HomeHero() {
   return (
-    <section className="hero-shell">
-      <div className="hero wrap">
-        <div className="hero-copy">
-          <p className="hero-location">
-            <Icon kind="pin" />
-            <a href="/contact">Thane West, Maharashtra</a>
-          </p>
-          <h1>
-            Numerology &amp; Vastu <em>consultations.</em>
-          </h1>
-          <p className="hero-intro">
-            Explore your name, birth date or space through numerology, Vastu Shastra and personal
-            readings, including tarot.
-          </p>
-          <div className="actions">
-            <Button href="/appointment">Request a consultation</Button>
-            <Button href="/services" secondary>
-              Find a reading
-            </Button>
-          </div>
+    <section className="consultation-hero" aria-labelledby="consultation-title">
+      <div className="wrap">
+        <div className="consultation-intro">
+          <h1 id="consultation-title">Numerology &amp; Vastu consultations</h1>
+          <p>Explore your name, birth date or space through numerology, Vastu Shastra and tarot.</p>
         </div>
-        <figure className="hero-art">
-          <div className="hero-frame">
-            <div className="hero-photo">
-              <Picture
-                name="still-life"
-                priority
-                sizes="(max-width: 760px) 90vw, (min-width: 1440px) 660px, 47vw"
-              />
+        <div className="consultation-panel">
+          <div className="consultation-choices">
+            <h2>What brings you here?</h2>
+            <ul>
+              {startingPoints.map(([label, href]) => (
+                <li key={href}>
+                  <a href={href}>
+                    {label} <Arrow diagonal />
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="actions" data-primary-enquiry="">
+              <Button href="/appointment">Request a consultation</Button>
             </div>
+            <a className="consultation-location" href="/contact">
+              <Icon kind="pin" /> Thane West, Maharashtra
+            </a>
           </div>
-          <figcaption>
-            Quartz &amp; Rudraksha <span>Editorial illustration</span>
-          </figcaption>
-        </figure>
+          <figure className="consultation-figure">
+            <div className="consultation-medallion">
+              <div className="consultation-image">
+                <Picture
+                  name="still-life"
+                  priority
+                  sizes="(max-width: 720px) 65vw, (max-width: 1150px) 28vw, 314px"
+                />
+              </div>
+            </div>
+            <figcaption>Illustrated study of quartz and Rudraksha</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   );

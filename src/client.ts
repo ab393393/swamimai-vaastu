@@ -7,7 +7,7 @@ if (!reduce.matches && reveals.length)
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
 initMetrics();
-const homeAction = document.querySelector('.hero .actions');
+const homeAction = document.querySelector('[data-primary-enquiry]');
 const dock = document.querySelector<HTMLElement>('.dock');
 if (homeAction && dock && 'IntersectionObserver' in window) {
   const observer = new IntersectionObserver(([entry]) => {
