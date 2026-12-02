@@ -15,15 +15,12 @@ export type Enquiry = {
 export const validId = (s: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
 export const reference = (id: string) => 'SV-' + id.toUpperCase();
+// eslint-disable-next-line no-control-regex -- reject control bytes but permit line breaks in notes.
+const controlCharacters = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
 export function validate(input: Record<string, unknown>, now = new Date()): Enquiry {
-  // eslint-disable-next-line no-control-regex -- reject control bytes but permit line breaks in notes.
   const field = (k: string, max: number, required = false) => {
     const v = input[k] ?? '';
-    if (
-      typeof v !== 'string' ||
-      v.length > max ||
-      /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(v)
-    )
+    if (typeof v !== 'string' || v.length > max || controlCharacters.test(v))
       throw Error('Check the ' + k + ' field.');
     const s = v.trim();
     if (required && !s) throw Error('Complete the ' + k + ' field.');

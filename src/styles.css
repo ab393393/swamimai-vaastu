@@ -1366,6 +1366,8 @@ body[data-page='/'] .dock:not([data-show='true']) {
   color: var(--muted);
 }
 .field-advice summary {
+  min-height: 44px;
+  padding-block: 10px;
   width: fit-content;
   text-decoration: underline;
   text-underline-offset: 0.2em;
