@@ -11,15 +11,17 @@ export function HomeHero() {
           <a className="practice-location" href="/contact">
             <Icon kind="pin" /> Thane West, Maharashtra
           </a>
-          <h1 id="consultation-title">Numerology &amp; Vastu consultations</h1>
+          <h1 id="consultation-title">
+            Numerology &amp; Vastu <em>consultations.</em>
+          </h1>
           <p>
             Bring a question about your name, birth date, home or a decision you’re working through.
             We’ll help you find a consultation that fits.
           </p>
           <div className="actions" data-primary-enquiry="">
             <Button href="/appointment">Request a consultation</Button>
-            <Button href="/services" secondary>
-              Explore consultations
+            <Button href="#offerings" secondary>
+              Find my consultation
             </Button>
           </div>
         </div>
@@ -35,84 +37,89 @@ export function HomeHero() {
     </section>
   );
 }
-const groups = [
+const startingPoints = [
   {
-    name: 'Numerology',
-    image: 'numbers',
-    href: '/services/numerology',
-    copy: 'Start with a full reading, or compare your name, birth date and mobile number across focused sessions.',
+    title: 'A name or a birth date',
+    description:
+      'Explore the numbers associated with a name or birth date, or compare spellings you’re considering.',
+    links: [
+      ['Full numerology', '/services/numerology'],
+      ['Name numerology', '/services/name-numerology'],
+    ],
   },
   {
-    name: 'Vastu for homes & workspaces',
-    image: 'space',
-    href: '/services/vastu',
-    copy: 'Bring a floor plan or ask how Vastu Shastra looks at a flat, room or workspace.',
+    title: 'My home or workspace',
+    description:
+      'Bring a floor plan, a question about room layout, or the number of a flat you’re considering.',
+    links: [
+      ['Vastu consultation', '/services/vastu'],
+      ['Numero Vastu', '/services/numero-vastu'],
+    ],
   },
   {
-    name: 'Tarot & personal readings',
-    image: 'cards',
-    href: '/services#practices',
-    copy: 'Explore tarot card readings, Reiki, face reading, Lal Kitab and other traditional practices.',
+    title: 'A decision I’m working through',
+    description:
+      'Bring an open question to a tarot reading, or explore the other traditional readings available.',
+    links: [
+      ['Tarot card reading', '/services/tarot-reading'],
+      ['Other readings', '/services#practices'],
+    ],
   },
 ] as const;
+
 export function Home() {
   return (
     <>
       <HomeHero />
       <section id="offerings" className="section wrap first-section">
         <div className="section-head">
-          <h2>Find the right consultation</h2>
+          <h2>What would you like to explore?</h2>
           <Button secondary href="/services">
             All consultations
           </Button>
         </div>
-        <div className="service-tiles">
-          {groups.map((g) => (
-            <a className="service-tile feature-tile" data-reveal="" key={g.name} href={g.href}>
-              <div className="tile-img">
-                <Picture name={g.image} sizes="(max-width: 650px) 94vw, 30vw" />
-              </div>
-              <div className="tile-caption">
-                <h3>{g.name}</h3>
-                <Arrow diagonal />
-              </div>
-              <p>{g.copy}</p>
-            </a>
-          ))}
+        <div className="practice-chooser">
+          <div>
+            {startingPoints.map(({ title, description, links }) => (
+              <details className="practice-choice" key={title}>
+                <summary>
+                  {title}
+                  <span className="plus" aria-hidden="true" />
+                </summary>
+                <p>{description}</p>
+                <div className="actions">
+                  {links.map(([label, href]) => (
+                    <Button key={href} href={href} secondary>
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
+          <figure>
+            <Picture name="numbers" sizes="(max-width: 760px) 90vw, 40vw" />
+            <figcaption>Editorial illustration of a numerology journal</figcaption>
+          </figure>
         </div>
       </section>
-      <section className="decision-band">
-        <div className="wrap decision-content">
-          <div data-reveal="">
-            <h2>Which consultation fits my question?</h2>
-            <p>Use your starting point to choose a reading or prepare for a session.</p>
-          </div>
-          <div className="decision-links">
-            <a data-reveal="" href="/services/vastu">
-              <span>
-                My home or workspace <strong>Vastu consultation</strong>
-              </span>
-              <Arrow diagonal />
-            </a>
-            <a data-reveal="" href="/services/name-numerology">
-              <span>
-                I’m comparing two name spellings <strong>Name numerology</strong>
-              </span>
-              <Arrow diagonal />
-            </a>
-            <a data-reveal="" href="/services/numero-vastu">
-              <span>
-                I have a layout and a house-number question <strong>Numero Vastu</strong>
-              </span>
-              <Arrow diagonal />
-            </a>
-            <a data-reveal="" href="/services/tarot-reading">
-              <span>
-                I want to reflect on a decision <strong>Tarot card reading</strong>
-              </span>
-              <Arrow diagonal />
-            </a>
-          </div>
+      <section className="practice-process">
+        <div className="wrap">
+          <h2>How a consultation works</h2>
+          <ol>
+            <li>
+              <h3>Choose a topic</h3>
+              <p>Start with the question you want to discuss.</p>
+            </li>
+            <li>
+              <h3>Send a request</h3>
+              <p>Tell us how to reach you and, if you prefer, when you can meet.</p>
+            </li>
+            <li>
+              <h3>Confirm the details</h3>
+              <p>We’ll reply with availability, the format and the fee for your consultation.</p>
+            </li>
+          </ol>
         </div>
       </section>
       <section className="objects-band">

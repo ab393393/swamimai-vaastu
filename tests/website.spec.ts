@@ -336,10 +336,12 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: /My home or workspace/ })).toHaveAttribute(
-    'href',
-    '/services/vastu',
-  );
+  const choice = page.getByText('My home or workspace', { exact: true });
+  await choice.focus();
+  await page.keyboard.press('Enter');
+  const vastuLink = page.locator('.practice-choice').getByRole('link', { name: 'Vastu consultation' });
+  await expect(vastuLink).toBeVisible();
+  await expect(vastuLink).toHaveAttribute('href', '/services/vastu');
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await page.goto('/appointment');
   await page.getByText('Browse the calendar', { exact: true }).click();

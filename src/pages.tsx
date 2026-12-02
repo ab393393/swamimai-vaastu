@@ -80,7 +80,7 @@ function Services() {
             </a>
           ))}
         </nav>
-        <div className="search-box" hidden data-search-box="">
+        <div className="search-box directory-search" hidden data-search-box="">
           <label htmlFor="search-services">Find a consultation</label>
           <input type="search" id="search-services" autoComplete="off" />
         </div>
@@ -192,6 +192,27 @@ function Detail({ o }: { o: Offering }) {
           </figure>
         </div>
       </section>
+      <aside className="wrap offering-overview" aria-label="At a glance">
+        <h2>At a glance</h2>
+        <dl>
+          <div>
+            <dt>{product ? 'What to ask about' : 'What we’ll discuss'}</dt>
+            <dd>{o.prompts[0]}</dd>
+          </div>
+          <div>
+            <dt>Before you enquire</dt>
+            <dd>{guide.checklist[0]}</dd>
+          </div>
+          <div>
+            <dt>What we confirm</dt>
+            <dd>
+              {product
+                ? 'Availability, current photos and the price for the piece.'
+                : 'Availability, format and fee for your consultation.'}
+            </dd>
+          </div>
+        </dl>
+      </aside>
       <div className="wrap editorial">
         <nav className="editorial-index" aria-label="On this page">
           <h2>On this page</h2>
@@ -200,6 +221,9 @@ function Detail({ o }: { o: Offering }) {
           <a href="#expect">{product ? 'What to ask' : 'What to expect'}</a>
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
+          <a className="editorial-request" href={requestPath(o)}>
+            {product ? 'Ask about this item' : 'Request this consultation'}
+          </a>
         </nav>
         <div>
           <section className="answer-panel" id="quick-answer" data-reveal="">

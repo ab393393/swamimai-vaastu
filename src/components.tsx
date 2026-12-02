@@ -225,10 +225,12 @@ export function OfferingList({ items = offerings }: { items?: Offering[] }) {
 }
 export function PageTop({ title, intro }: { title: string; intro: string }) {
   return (
-    <div className="wrap page-top">
-      <h1>{title}</h1>
-      <p>{intro}</p>
-    </div>
+    <header className="page-intro">
+      <div className="wrap page-top">
+        <h1>{title}</h1>
+        <p>{intro}</p>
+      </div>
+    </header>
   );
 }
 export function EndNote({
