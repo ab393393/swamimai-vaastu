@@ -2,6 +2,7 @@ import { profile, dateInIndia } from '../src/profile';
 import { offerings } from '../src/offerings';
 import { reference, validId, validate, type Enquiry } from '../src/enquiry';
 import type { Env } from './types';
+import { holdingResponse } from './holding';
 export { EnquiryRegister } from './register';
 const aliases: Record<string, string> = {
   '/home': '/',
@@ -48,10 +49,11 @@ function common(r: Response, indexable: boolean, https = true) {
   if (!indexable) resp.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return resp;
 }
+function acceptsLiveEnquiries(env: Env, host: string) {
+  return env.PUBLIC_LAUNCH === 'live' && env.SITE_ENV === 'production' && host === origin.hostname;
+}
 function registry(env: Env, host: string) {
-  return env.ENQUIRIES.getByName(
-    production(host) && env.SITE_ENV !== 'staging' ? 'enquiries' : 'preview:' + host,
-  );
+  return env.ENQUIRIES.getByName(acceptsLiveEnquiries(env, host) ? 'enquiries' : 'preview:' + host);
 }
 function redirect(url: URL, path: string, status = 301) {
   const next = new URL(url);
@@ -213,10 +215,12 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
       ))
     )
       return fail(400, 'Verification expired. Complete it again and resubmit.');
+    const testPreview = !acceptsLiveEnquiries(env, url.hostname);
+    if (testPreview) data.test = true;
     const box = registry(env, url.hostname);
-    const saved = await box.save(data, request.headers.get('CF-Connecting-IP') || 'local');
+    const saved = await box.save(data, request.headers.get('CF-Connecting-IP') || 'local', testPreview);
     if (saved.code >= 400) return fail(saved.code);
-    if (env.SHEETS_SECRET && env.SHEETS_WEBHOOK && !saved.duplicate)
+    if (!testPreview && env.SHEETS_SECRET && env.SHEETS_WEBHOOK && !saved.duplicate)
       ctx.waitUntil(box.flush().catch(() => {}));
     const ref = reference(data.requestId);
     const cookie =
@@ -248,6 +252,9 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
     url.protocol = 'https:';
     if (url.hostname === 'www.' + origin.hostname) url.hostname = origin.hostname;
     return Response.redirect(url.href, 301);
+  }
+  if (canonical && (env.PUBLIC_LAUNCH !== 'live' || env.SITE_ENV !== 'production')) {
+    return common(await holdingResponse(request, env), false);
   }
   if (path === '/api/enquiries')
     return common(await submit(request, env, ctx), false, url.protocol === 'https:');
@@ -292,6 +299,15 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
         },
       });
     if (path === '/appointment') {
+      if (!acceptsLiveEnquiries(env, url.hostname))
+        trans.on('#enquiry h2', {
+          element(e) {
+            e.after(
+              '<p class="preview-note">Preview form. Use sample contact details. Test requests stay separate from the practice’s enquiries.</p>',
+              { html: true },
+            );
+          },
+        });
       const topic = url.searchParams.get('topic') || '';
       r = secureForm(r, env, offerings.some((o) => o.slug === topic) ? { topic } : {});
     }
@@ -307,7 +323,9 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
           .on('#receipt-copy', {
             element(e) {
               e.setInnerContent(
-                'Your enquiry is saved. The practice will review your request. An appointment or order is confirmed separately.',
+                acceptsLiveEnquiries(env, url.hostname)
+                  ? 'Your enquiry is saved. The practice will review your request. An appointment or order is confirmed separately.'
+                  : 'Your preview enquiry was saved in the test register. No appointment or message was sent to the practice.',
               );
             },
           })

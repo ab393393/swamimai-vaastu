@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pages, content, graph, type Page } from '../src/pages';
 import { profile } from '../src/profile';
+import { HoldingPage } from '../src/holding';
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
 const script = '/' + manifest['src/client.ts'].file;
 const style = '/' + manifest['src/styles.css'].file;
@@ -94,5 +95,6 @@ write(
     icons: [{ src: '/images/favicon.png', sizes: '128x128', type: 'image/png' }],
   }),
 );
+write('coming-soon.html', '<!doctype html>' + renderToStaticMarkup(<HoldingPage />));
 rmSync('dist/.vite', { recursive: true });
 console.log('Rendered ' + pages.length + ' routes with crawlable HTML.');

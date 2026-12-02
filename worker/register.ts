@@ -30,7 +30,7 @@ export class EnquiryRegister extends DurableObject<Env> {
       'CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY, timestamp INTEGER NOT NULL, count INTEGER NOT NULL)',
     );
   }
-  async save(enquiry: Enquiry, ip: string) {
+  async save(enquiry: Enquiry, ip: string, preview = false) {
     const now = Date.now(),
       payload = JSON.stringify(enquiry);
     const stored = this.sql
@@ -70,7 +70,7 @@ export class EnquiryRegister extends DurableObject<Env> {
         now,
         payload,
         enquiry.test ? 'Closed' : 'New',
-        this.env.SHEETS_WEBHOOK && this.env.SHEETS_SECRET ? 'Pending' : 'Register only',
+        !preview && this.env.SHEETS_WEBHOOK && this.env.SHEETS_SECRET ? 'Pending' : 'Register only',
         now,
       );
       return { code: 201, duplicate: false };

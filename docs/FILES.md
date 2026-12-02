@@ -22,6 +22,7 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Added | [package-lock.json](../package-lock.json) |
 | Added | [package.json](../package.json) |
 | Added | [playwright.config.ts](../playwright.config.ts) |
+| Added | [public/coming-soon.css](../public/coming-soon.css) |
 | Added | [public/favicon.ico](../public/favicon.ico) |
 | Added | [public/images/beads-420.webp](../public/images/beads-420.webp) |
 | Added | [public/images/beads-760.webp](../public/images/beads-760.webp) |
@@ -44,6 +45,7 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Added | [src/components.tsx](../src/components.tsx) |
 | Added | [src/enquiry.ts](../src/enquiry.ts) |
 | Added | [src/gallery.ts](../src/gallery.ts) |
+| Added | [src/holding.tsx](../src/holding.tsx) |
 | Added | [src/home.tsx](../src/home.tsx) |
 | Added | [src/information.ts](../src/information.ts) |
 | Added | [src/journal.ts](../src/journal.ts) |
@@ -53,10 +55,13 @@ Compared with starter commit 5f197b8. Generated dist files and build caches are 
 | Added | [src/pages.tsx](../src/pages.tsx) |
 | Added | [src/profile.ts](../src/profile.ts) |
 | Added | [src/styles.css](../src/styles.css) |
+| Added | [tests/holding.test.ts](../tests/holding.test.ts) |
+| Added | [tests/sheets.test.ts](../tests/sheets.test.ts) |
 | Added | [tests/validation.test.ts](../tests/validation.test.ts) |
 | Added | [tests/website.spec.ts](../tests/website.spec.ts) |
 | Added | [tsconfig.json](../tsconfig.json) |
 | Added | [vite.config.ts](../vite.config.ts) |
+| Added | [worker/holding.ts](../worker/holding.ts) |
 | Added | [worker/index.ts](../worker/index.ts) |
 | Added | [worker/register.ts](../worker/register.ts) |
 | Added | [worker/types.ts](../worker/types.ts) |

@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { holdingResponse } from '../worker/holding';
+import type { Env } from '../worker/types';
+import { HoldingPage } from '../src/holding';
+const domain = 'https://swamimaivaastu.com';
+const env = {
+  ASSETS: {
+    fetch: async (req: Request) =>
+      new Response(
+        new URL(req.url).pathname === '/coming-soon.html'
+          ? renderToStaticMarkup(createElement(HoldingPage))
+          : 'brand asset',
+      ),
+  },
+} as unknown as Env;
+const visit = (p: string, method = 'GET') => holdingResponse(new Request(domain + p, { method }), env);
+test('the public holding page contains no preview links, analytics or booking form', async () => {
+  const r = await visit('/');
+  const html = await r.text();
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.match(html, /<h1>Coming soon<\/h1>/);
+  assert.match(html, /noindex,nofollow/);
+  assert.doesNotMatch(html, /workers\.dev|<script|<form|\/appointment/);
+  assert.equal((await visit('/coming-soon.css')).status, 200);
+  assert.equal(await (await visit('/', 'HEAD')).text(), '');
+});
+test('while held, service URLs lead to the holding page and intake stays closed', async () => {
+  for (const path of ['/services/vastu', '/appointment?topic=tarot-reading', '/gallery', '/thank-you']) {
+    const r = await visit(path);
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), '/');
+  }
+  for (const path of [
+    '/index.html',
+    '/services/vastu/index.html',
+    '/images/beads-760.webp',
+    '/assets/site.js',
+  ])
+    assert.equal((await visit(path)).status, 404);
+  const r = await visit('/api/enquiries', 'POST');
+  assert.equal(r.status, 503);
+  assert.equal(((await r.json()) as { accepted: boolean }).accepted, false);
+  assert.match(await (await visit('/robots.txt')).text(), /Disallow: \/\n/);
+  assert.doesNotMatch(await (await visit('/sitemap.xml')).text(), /<loc>/);
+});
