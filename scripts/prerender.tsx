@@ -31,7 +31,7 @@ function document(p: Page) {
           <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
           <title>{title}</title>
           <meta name="description" content={p.desc} />
-          <meta name="theme-color" content="#faf6ed" />
+          <meta name="theme-color" content="#faf8f5" />
           <meta name="robots" content={p.noindex ? 'noindex,nofollow' : 'index,follow'} />
           <link rel="canonical" href={url} />
           <link rel="icon" type="image/png" href="/images/favicon.png" />
@@ -110,8 +110,8 @@ write(
     short_name: profile.name,
     start_url: '/',
     display: 'browser',
-    background_color: '#faf6ed',
-    theme_color: '#faf6ed',
+    background_color: '#faf8f5',
+    theme_color: '#faf8f5',
     icons: [{ src: '/images/favicon.png', sizes: '128x128', type: 'image/png' }],
   }),
 );

@@ -110,12 +110,23 @@ function secureForm(response: Response, env: Env, data: Record<string, unknown> 
   const transform = new HTMLRewriter();
   const now = Date.now();
   const defaults: Record<string, string> = { requestId: crypto.randomUUID() };
-  for (const k of ['requestId', 'name', 'contact', 'date', 'topic', 'method', 'time', 'message']) {
+  for (const k of [
+    'requestId',
+    'name',
+    'contact',
+    'date',
+    'topic',
+    'method',
+    'time',
+    'message',
+    'propertyType',
+    'locality',
+  ]) {
     const v = data[k];
     if (typeof v === 'string' && v.length <= 800) defaults[k] = v;
   }
   if (!validId(defaults.requestId)) defaults.requestId = crypto.randomUUID();
-  for (const k of ['requestId', 'name', 'date', 'contact'])
+  for (const k of ['requestId', 'name', 'date', 'contact', 'locality'])
     transform.on('input[name="' + k + '"]', {
       element(e) {
         if (defaults[k]) e.setAttribute('value', defaults[k]);
@@ -125,7 +136,7 @@ function secureForm(response: Response, env: Env, data: Record<string, unknown> 
         }
       },
     });
-  for (const k of ['topic', 'method', 'time'])
+  for (const k of ['topic', 'method', 'time', 'propertyType'])
     if (defaults[k])
       transform.on('select[name="' + k + '"] option', {
         element(e) {
@@ -175,7 +186,11 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   async function fail(code: number, reason = errors[code]) {
     if (html && ![403, 405, 413, 415].includes(code)) {
       const page = secureForm(
-        await pageAsset(request, env, '/appointment/index.html'),
+        await pageAsset(
+          request,
+          env,
+          fields.source === 'property' ? '/index.html' : '/appointment/index.html',
+        ),
         env,
         fields,
         reason,
@@ -308,9 +323,9 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
           e.setAttribute('data-ga', env.GA4_ID!);
         },
       });
-    if (path === '/appointment') {
+    if (path === '/appointment' || path === '/') {
       if (!acceptsLiveEnquiries(env, url.hostname))
-        trans.on('#enquiry h2', {
+        trans.on(path === '/' ? '#property-enquiry h3' : '#enquiry h2', {
           element(e) {
             e.after(
               '<p class="preview-note">Preview form. Use sample contact details. Test requests stay separate from the practice’s enquiries.</p>',
@@ -319,7 +334,11 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
           },
         });
       const topic = url.searchParams.get('topic') || '';
-      r = secureForm(r, env, offerings.some((o) => o.slug === topic) ? { topic } : {});
+      r = secureForm(
+        r,
+        env,
+        path === '/appointment' && offerings.some((o) => o.slug === topic) ? { topic } : {},
+      );
     }
     if (path === '/thank-you') {
       const prefix = receiptName(url) + '=';
@@ -352,7 +371,7 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
     canonical && !preview && r.ok && !['/appointment', '/thank-you', '/404'].includes(path),
     url.protocol === 'https:',
   );
-  if (path === '/appointment' || path === '/thank-you')
+  if (path === '/' || path === '/appointment' || path === '/thank-you')
     response.headers.set('Cache-Control', 'private, no-store');
   else if (path.startsWith('/assets/'))
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');

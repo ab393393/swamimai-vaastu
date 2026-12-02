@@ -1,5 +1,11 @@
 import { offerings } from './offerings';
 import { validDay } from './profile';
+export const propertyTypes = [
+  'Home or flat',
+  'Office or commercial space',
+  'Plot or proposed build',
+  'Other property',
+];
 export const timeSlots = ['11 AM–1 PM', '1 PM–4 PM', '4 PM–7 PM', '7 PM–10 PM'];
 export type Enquiry = {
   requestId: string;
@@ -51,6 +57,14 @@ export function validate(input: Record<string, unknown>, now = new Date()): Enqu
   if (date && !validDay(date, now))
     throw Error('Choose an available preferred date within the next year.');
   if (time && !timeSlots.includes(time)) throw Error('Choose one of the listed time windows.');
+  let storedMessage = message;
+  if (input.source === 'property') {
+    const propertyType = field('propertyType', 50, true);
+    const locality = field('locality', 100, true);
+    if (topic !== 'vastu' || !propertyTypes.includes(propertyType))
+      throw Error('Choose one of the listed property types.');
+    storedMessage = 'Property type: ' + propertyType + '\nCity or locality: ' + locality;
+  }
   return {
     requestId,
     name,
@@ -59,7 +73,7 @@ export function validate(input: Record<string, unknown>, now = new Date()): Enqu
     topic,
     date,
     time,
-    message,
+    message: storedMessage,
     test: /^\[TEST\](?:\s|$)/i.test(message),
   };
 }

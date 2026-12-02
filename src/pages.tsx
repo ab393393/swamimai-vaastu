@@ -230,6 +230,39 @@ function Detail({ o }: { o: Offering }) {
             <h2>{guide.question}</h2>
             <p>{guide.answer}</p>
           </section>
+          {o.slug === 'vastu' && (
+            <section aria-labelledby="scope-heading" className="detail-scopes">
+              <h2 id="scope-heading">Vaastu for different spaces</h2>
+              <div id="residential">
+                <h3>Residential Vaastu</h3>
+                <p>
+                  Bring a plan showing the entrance and rooms you use most. Describe what your household
+                  needs from the space and which fittings need to stay.
+                </p>
+              </div>
+              <div id="commercial">
+                <h3>Commercial and office Vaastu</h3>
+                <p>
+                  Mark customer entrances, work areas and circulation routes. Note the operating hours
+                  and which parts of the layout can change.
+                </p>
+              </div>
+              <div id="plans">
+                <h3>Plot selection and floor plan review</h3>
+                <p>
+                  Bring the plans you want to compare, with north marked where known. Check dimensions,
+                  approvals and structural details separately with a qualified professional.
+                </p>
+              </div>
+              <div id="remedies">
+                <h3>Remedial Vaastu without demolition</h3>
+                <p>
+                  Tell the practice which changes your lease or budget allows. Bring alternatives for
+                  movable furniture and describe the everyday problem you want to solve.
+                </p>
+              </div>
+            </section>
+          )}
           <section id="fit">
             <h2>{product ? 'Choosing a piece' : 'Who it suits'}</h2>
             <p>{o.audience}</p>
@@ -567,9 +600,10 @@ const sp: Page[] = offerings.map((o) => ({
 export const pages: Page[] = [
   {
     path: '/',
-    title: 'Numerology & Vastu consultations in Thane West',
+    title: 'Vaastu consultations for homes and workplaces in Thane West',
     label: 'Home',
-    desc: 'Explore numerology, Vastu, tarot and traditional consultations at Swamimai Vaastu in Thane West. Enquire about a session, crystals or Rudraksha.',
+    photo: 'architecture',
+    desc: 'Request residential or commercial Vaastu consultations in Thane West. Discuss a floor plan, property selection or practical changes to an occupied space.',
     body: <Home />,
   },
   {
@@ -768,6 +802,15 @@ export function graph(p: Page) {
 }
 
 export function socialImage(photo?: Photo) {
+  if (photo === 'architecture')
+    return {
+      url: profile.origin + '/images/architecture-social.webp',
+      type: 'image/webp',
+      width: 1200,
+      height: 630,
+      alt: photos.architecture,
+    };
+
   if (photo && photo !== 'still-life')
     return {
       url: profile.origin + '/images/' + photo + '-760.webp',

@@ -83,14 +83,10 @@ if (form) {
   const method = control<HTMLSelectElement>('method'),
     contact = control<HTMLInputElement>('contact'),
     date = control<HTMLInputElement>('date'),
-    topic = control<HTMLSelectElement>('topic'),
-    id = control<HTMLInputElement>('requestId'),
-    submit = form.querySelector<HTMLButtonElement>('[type=submit]')!,
-    status = form.querySelector<HTMLElement>('.form-status')!;
+    topic = control<HTMLSelectElement>('topic');
   const selected = new URLSearchParams(location.search).get('topic');
   if (!topic.value && selected && Array.from(topic.options).some((o) => o.value === selected))
     topic.value = selected;
-  if (!id.value) id.value = crypto.randomUUID();
   date.min = dateInIndia();
   date.max = dateInIndia(new Date(Date.now() + 365 * 86400000));
   const syncContact = () => {
@@ -120,6 +116,12 @@ if (form) {
   syncDate();
   const calendar = form.querySelector<HTMLDetailsElement>('[data-calendar]');
   if (calendar) void import('./calendar').then(({ initCalendar }) => initCalendar(calendar, date));
+}
+for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #property-enquiry')) {
+  const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+  const status = form.querySelector<HTMLElement>('.form-status')!;
+  const id = form.elements.namedItem('requestId') as HTMLInputElement;
+  if (!id.value) id.value = crypto.randomUUID();
   form.addEventListener('focusin', () => emit('form_start'), { once: true });
   let busy = false;
   form.addEventListener('submit', async (e) => {
@@ -147,10 +149,11 @@ if (form) {
       if (!r.ok || !b.accepted)
         throw new Error(b.error || 'Your enquiry could not be confirmed. Please try again.');
       status.textContent = 'Your enquiry was received.';
+      const service = String(data.topic);
       if (!b.duplicate && !b.test)
         emit('generate_lead', {
-          enquiry_type: ['crystals', 'rudraksha'].includes(topic.value) ? 'product' : 'consultation',
-          service: topic.value,
+          enquiry_type: ['crystals', 'rudraksha'].includes(service) ? 'product' : 'consultation',
+          service,
         });
       location.assign('/thank-you');
     } catch (error) {

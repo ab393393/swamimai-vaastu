@@ -19,13 +19,22 @@ export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
     </svg>
   );
 }
-export function Icon({ kind }: { kind: 'pin' | 'clock' | 'menu' | 'close' | 'calendar' | 'spark' }) {
+export function Icon({
+  kind,
+}: {
+  kind:
+    'pin' | 'clock' | 'menu' | 'close' | 'calendar' | 'spark' | 'home' | 'office' | 'plan' | 'adjust';
+}) {
   const paths = {
     pin: 'M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
     clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l3 2',
     menu: 'M3 6h18M3 12h18M3 18h18',
     close: 'm5 5 14 14M19 5 5 19',
     calendar: 'M4 6h16v15H4zM8 3v5m8-5v5M4 11h16',
+    home: 'M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6',
+    office: 'M4 20h16M6 20V5h8v15m0-10h4v10M9 8h2m-2 4h2m-2 4h2',
+    plan: 'M4 4h16v16H4zM4 11h8V4m0 7v5m0 0h4v4',
+    adjust: 'M3 6h18M3 12h18M3 18h18M8 3v6m8 0v6m-6 0v6',
     spark: 'm12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1Z',
   };
   return (
@@ -52,8 +61,7 @@ export function Brand() {
   );
 }
 const primaryNav = [
-  ['Crystals & Rudraksha', '/products'],
-  ['Journal', '/blog'],
+  ['Approach', '/#approach'],
   ['About', '/about'],
   ['Contact', '/contact'],
 ];
@@ -80,6 +88,11 @@ function ServicesDropdown({ path }: { path: string }) {
             </li>
           );
         })}
+        <li>
+          <a href="/products" aria-current={path === '/products' ? 'page' : undefined}>
+            Crystals &amp; Rudraksha
+          </a>
+        </li>
       </ul>
     </details>
   );
@@ -103,7 +116,7 @@ export function Header({ path }: { path: string }) {
             ))}
           </nav>
           <a className="button nav-cta" href="/appointment">
-            Request a session <Arrow diagonal />
+            Book a Consultation <Arrow diagonal />
           </a>
           <details className="mobile-menu">
             <summary aria-label="Navigation menu">
@@ -120,7 +133,7 @@ export function Header({ path }: { path: string }) {
                 </a>
               ))}
               <a href="/appointment">
-                Request a session <Arrow />
+                Book a Consultation <Arrow />
               </a>
             </nav>
           </details>
@@ -157,7 +170,13 @@ export function Picture({
   sizes?: string;
 }) {
   const widths =
-    name === 'still-life' ? [520, 680, 850, 1380] : name === 'practice' ? [520, 850, 1380] : [420, 760];
+    name === 'still-life'
+      ? [520, 680, 850, 1380]
+      : name === 'architecture'
+        ? [520, 760, 1120]
+        : name === 'practice'
+          ? [520, 850, 1380]
+          : [420, 760];
   const size = widths.at(-1)!;
   return (
     <img
@@ -165,8 +184,8 @@ export function Picture({
       src={'/images/' + name + '-' + size + '.webp'}
       srcSet={widths.map((w) => '/images/' + name + '-' + w + '.webp ' + w + 'w').join(', ')}
       sizes={sizes}
-      width="1500"
-      height="1000"
+      width={name === 'architecture' ? 1120 : 1500}
+      height={name === 'architecture' ? 1400 : 1000}
       alt={photos[name]}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
@@ -326,6 +345,18 @@ export function Footer({ path }: { path: string }) {
     </>
   );
 }
+export const whatsappHref = profile.whatsapp
+  ? 'https://wa.me/' + profile.whatsapp.replace(/\D/g, '')
+  : '';
+
+export function WhatsAppLink() {
+  return whatsappHref ? (
+    <a className="text-link" data-track="whatsapp" href={whatsappHref}>
+      Chat on WhatsApp <Arrow diagonal />
+    </a>
+  ) : null;
+}
+
 export function ContactChannels() {
   return (
     <div className="channel-list">
@@ -334,8 +365,8 @@ export function ContactChannels() {
           Call {profile.phone}
         </a>
       )}
-      {profile.whatsapp && (
-        <a data-track="whatsapp" href={'https://wa.me/' + profile.whatsapp.replace(/\D/g, '')}>
+      {whatsappHref && (
+        <a data-track="whatsapp" href={whatsappHref}>
           Message on WhatsApp <Arrow diagonal />
         </a>
       )}

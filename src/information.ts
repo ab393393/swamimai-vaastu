@@ -47,7 +47,7 @@ export const policies: Record<string, { title: string; intro: string; sections: 
     sections: [
       [
         'Website enquiries',
-        'When you submit a request, the practice receives the name, contact method, contact detail and topic you enter. A preferred date, time and short note are optional. These details are used to reply and arrange the consultation or product discussion.',
+        'When you submit a request, the practice receives the name, contact method, contact detail and topic you enter. The property enquiry also asks for the property type and city or locality. A preferred date, time and short note are optional on the booking form. These details are used to reply and arrange the consultation or product discussion.',
       ],
       [
         'Storage and delivery',
@@ -59,7 +59,7 @@ export const policies: Record<string, { title: string; intro: string; sections: 
       ],
       [
         'Measurement and external sites',
-        'Optional visit measurement loads only when enabled by the practice and accepted by you. The privacy controls below let you change that choice. Global Privacy Control disables optional measurement. Google Maps and reviews open on Google, which applies its own privacy terms.',
+        'Optional visit measurement loads only when enabled by the practice and accepted by you. The privacy controls below let you change that choice. Global Privacy Control disables optional measurement. Google Maps and reviews open on Google, and WhatsApp links open WhatsApp. These services apply their own privacy terms.',
       ],
       [
         'Questions about your details',

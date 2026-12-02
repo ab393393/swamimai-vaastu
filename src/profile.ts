@@ -13,13 +13,14 @@ export const profile = {
   map: 'https://www.google.com/maps?cid=17088344587828446643',
   review: 'https://g.page/r/CbPF-1zd_iXtEBI/review',
   phone: '',
-  whatsapp: '',
+  whatsapp: '+91 9769590257',
   email: '',
   practitioner: '',
   qualifications: '',
   closedDates: [] as string[],
 };
 export const photos = {
+  architecture: 'A floor plan and brass drawing compass on a wooden table in a sunlit interior',
   practice: 'A brass compass and Rudraksha beads beside a floor plan on a sunlit walnut table',
   'still-life': 'A pale quartz cluster, brass compass and Rudraksha beads on sunlit stone',
   numbers: 'A journal with a hand-drawn number square beside a fountain pen',

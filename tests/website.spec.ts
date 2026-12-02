@@ -140,9 +140,9 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   }
   await page.goto('/');
   const desktopServices = page.locator('.wide-nav .services-dropdown');
-  await expect(page.locator('.wide-nav .services-dropdown + a')).toHaveText('Crystals & Rudraksha');
+  await expect(page.locator('.wide-nav .services-dropdown + a')).toHaveText('Approach');
   await desktopServices.locator('summary').click();
-  await expect(desktopServices.getByRole('link')).toHaveCount(13);
+  await expect(desktopServices.getByRole('link')).toHaveCount(14);
   await page.keyboard.press('Escape');
   await expect(desktopServices.getByRole('link')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -159,7 +159,7 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   await expect(dropdown.getByRole('link')).toHaveCount(0);
   await trigger.focus();
   await page.keyboard.press('Enter');
-  await expect(dropdown.getByRole('link')).toHaveCount(13);
+  await expect(dropdown.getByRole('link')).toHaveCount(14);
   await expect(dropdown.getByRole('link', { name: 'All services' })).toHaveAttribute(
     'href',
     '/services',
@@ -274,6 +274,22 @@ test('API enforces origin, type, method, idempotency and size limits', async ({ 
   ).toBe(409);
 });
 
+test('homepage property enquiries validate, preserve context and return a receipt', async ({ page }) => {
+  await page.goto('/');
+  const inquiry = page.locator('#property-enquiry');
+  await inquiry.getByLabel('Your name').fill('Sample Home');
+  await inquiry.getByLabel('Phone or WhatsApp number').fill('1234');
+  await inquiry.getByLabel('Property type').selectOption('Home or flat');
+  await inquiry.getByLabel('City or locality').fill('Thane West');
+  await inquiry.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(inquiry.getByRole('status')).toContainText('Enter a valid mobile number');
+  await expect(inquiry.getByLabel('City or locality')).toHaveValue('Thane West');
+  await inquiry.getByLabel('Phone or WhatsApp number').fill('+91 9999900000');
+  await inquiry.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(page).toHaveURL(/\/thank-you$/);
+  await expect(page.locator('#receipt-ref')).toContainText('SV-');
+});
+
 test('stored requests remain retrievable on retry when the local rate limit is reached', async ({
   request,
 }) => {
@@ -336,12 +352,12 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const choice = page.getByText('My home or workspace', { exact: true });
-  await choice.focus();
-  await page.keyboard.press('Enter');
-  const vastuLink = page.locator('.practice-choice').getByRole('link', { name: 'Vastu consultation' });
-  await expect(vastuLink).toBeVisible();
-  await expect(vastuLink).toHaveAttribute('href', '/services/vastu');
+  await expect(
+    page.locator('.scope-grid').getByRole('link', { name: 'Residential Vaastu' }),
+  ).toHaveAttribute('href', '/services/vastu#residential');
+  await expect(
+    page.locator('.practice-hero').getByRole('link', { name: 'Chat on WhatsApp' }),
+  ).toHaveAttribute('href', 'https://wa.me/919769590257');
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await page.goto('/appointment');
   await page.getByText('Browse the calendar', { exact: true }).click();

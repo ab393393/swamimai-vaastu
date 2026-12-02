@@ -1,35 +1,28 @@
 import React from 'react';
-import { Arrow, Button, Picture, Faq, Icon } from './components';
+import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink } from './components';
 import { generalFaq } from './information';
-import { profile } from './profile';
 import { articles } from './journal';
+import { propertyTypes } from './enquiry';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
       <div className="wrap practice-hero-layout">
         <div className="practice-hero-copy">
-          <a className="practice-location" href="/contact">
-            <Icon kind="pin" /> Thane West, Maharashtra
-          </a>
-          <h1 id="consultation-title">
-            Numerology &amp; Vastu <em>consultations.</em>
-          </h1>
+          <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
           <p>
-            Bring a question about your name, birth date, home or a decision you’re working through.
-            We’ll help you find a consultation that fits.
+            Explore how direction, layout and everyday use shape your space with residential and
+            commercial Vaastu consultations in Thane West.
           </p>
           <div className="actions" data-primary-enquiry="">
-            <Button href="/appointment">Request a consultation</Button>
-            <Button href="#offerings" secondary>
-              Find my consultation
-            </Button>
+            <Button href="/appointment?topic=vastu">Schedule Consultation</Button>
+            <WhatsAppLink />
           </div>
         </div>
         <figure className="practice-hero-figure">
           <Picture
-            name="practice"
+            name="architecture"
             priority
-            sizes="(max-width: 760px) 90vw, (min-width: 1460px) 705px, 50vw"
+            sizes="(max-width: 760px) 90vw, (min-width: 1460px) 625px, 44vw"
           />
           <figcaption>Editorial illustration</figcaption>
         </figure>
@@ -37,35 +30,108 @@ export function HomeHero() {
     </section>
   );
 }
-const startingPoints = [
-  {
-    title: 'A name or a birth date',
-    description:
-      'Explore the numbers associated with a name or birth date, or compare spellings you’re considering.',
-    links: [
-      ['Full numerology', '/services/numerology'],
-      ['Name numerology', '/services/name-numerology'],
-    ],
-  },
-  {
-    title: 'My home or workspace',
-    description:
-      'Bring a floor plan, a question about room layout, or the number of a flat you’re considering.',
-    links: [
-      ['Vastu consultation', '/services/vastu'],
-      ['Numero Vastu', '/services/numero-vastu'],
-    ],
-  },
-  {
-    title: 'A decision I’m working through',
-    description:
-      'Bring an open question to a tarot reading, or explore the other traditional readings available.',
-    links: [
-      ['Tarot card reading', '/services/tarot-reading'],
-      ['Other readings', '/services#practices'],
-    ],
-  },
+const vastuScopes = [
+  [
+    'Residential Vaastu',
+    'Homes and flats',
+    'Review the entrance, room layout and how your household uses the space.',
+    'home',
+    'residential',
+  ],
+  [
+    'Commercial & office Vaastu',
+    'Shops and workplaces',
+    'Discuss circulation, work zones and layout choices around your day-to-day operations.',
+    'office',
+    'commercial',
+  ],
+  [
+    'Plot selection & floor plan review',
+    'Before buying or building',
+    'Compare plans and discuss what the orientation and layout mean for your intended use.',
+    'plan',
+    'plans',
+  ],
+  [
+    'Remedial Vaastu without demolition',
+    'Occupied or rented spaces',
+    'Consider furniture placement and other reversible changes within the limits of your property.',
+    'adjust',
+    'remedies',
+  ],
 ] as const;
+
+function PropertyEnquiry() {
+  return (
+    <section className="property-enquiry" id="enquire">
+      <div className="wrap property-layout">
+        <div>
+          <h2>Tell us about your property</h2>
+          <p>
+            Share the type of space and where it is. We’ll follow up to discuss the scope, format and
+            fee.
+          </p>
+          <WhatsAppLink />
+          <p className="floor-plan-note">
+            Have a floor plan? Keep a copy ready. We’ll let you know how to share it privately after we
+            reply.
+          </p>
+        </div>
+        <form
+          id="property-enquiry"
+          className="enquiry-form property-form"
+          action="/api/enquiries"
+          method="post"
+        >
+          <h3>Request a Vaastu consultation</h3>
+          <div className="property-fields">
+            <label>
+              Your name <input name="name" autoComplete="name" maxLength={80} required />
+            </label>
+            <label>
+              Phone or WhatsApp number{' '}
+              <input name="contact" type="tel" autoComplete="tel" maxLength={22} required />
+            </label>
+            <label>
+              Property type
+              <select name="propertyType" defaultValue="" required>
+                <option value="" disabled>
+                  Select a property type
+                </option>
+                {propertyTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              City or locality{' '}
+              <input name="locality" autoComplete="address-level2" maxLength={100} required />
+            </label>
+          </div>
+          <input type="hidden" name="source" value="property" />
+          <input type="hidden" name="topic" value="vastu" />
+          <input type="hidden" name="method" value="phone" />
+          <input type="hidden" name="requestId" defaultValue="" />
+          <div hidden aria-hidden="true">
+            <label>
+              Website <input name="website" tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
+          <div id="turnstile" data-turnstile="" />
+          <p className="small">
+            We use these details to reply. <a href="/privacy">Read our privacy policy</a>.
+          </p>
+          <p className="form-status" role="status" aria-live="polite" tabIndex={-1} />
+          <button className="button" type="submit">
+            Send enquiry
+          </button>
+        </form>
+      </div>
+    </section>
+  );
+}
 
 export function Home() {
   return (
@@ -73,60 +139,72 @@ export function Home() {
       <HomeHero />
       <section id="offerings" className="section wrap first-section">
         <div className="section-head">
-          <h2>What would you like to explore?</h2>
+          <h2>Vaastu consultations</h2>
           <Button secondary href="/services">
-            All consultations
+            All services
           </Button>
         </div>
-        <div className="practice-chooser">
-          <div>
-            {startingPoints.map(({ title, description, links }) => (
-              <details className="practice-choice" key={title}>
-                <summary>
-                  {title}
-                  <span className="plus" aria-hidden="true" />
-                </summary>
-                <p>{description}</p>
-                <div className="actions">
-                  {links.map(([label, href]) => (
-                    <Button key={href} href={href} secondary>
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-              </details>
-            ))}
-          </div>
-          <figure>
-            <Picture name="numbers" sizes="(max-width: 760px) 90vw, 40vw" />
-            <figcaption>Editorial illustration of a numerology journal</figcaption>
-          </figure>
+        <div className="scope-grid">
+          {vastuScopes.map(([title, scope, description, icon, id]) => (
+            <article className="scope-entry" key={id}>
+              <Icon kind={icon} />
+              <h3>
+                <a href={'/services/vastu#' + id}>{title}</a>
+              </h3>
+              <p className="scope-label">{scope}</p>
+              <p>{description}</p>
+            </article>
+          ))}
         </div>
       </section>
-      <section className="practice-process">
-        <div className="wrap">
-          <h2>How a consultation works</h2>
+      <section className="practice-process" id="approach">
+        <div className="wrap process-layout">
+          <div>
+            <h2>How we review your space</h2>
+            <p>We start with a plan and the way you use the property.</p>
+          </div>
           <ol>
             <li>
-              <h3>Choose a topic</h3>
-              <p>Start with the question you want to discuss.</p>
+              <h3>Floor plan and direction analysis</h3>
+              <p>Mark the entrance, main rooms and north direction if you know it.</p>
             </li>
             <li>
-              <h3>Send a request</h3>
-              <p>Tell us how to reach you and, if you prefer, when you can meet.</p>
+              <h3>On-site or remote review</h3>
+              <p>
+                Discuss the property, daily use and constraints. The practice confirms which consultation
+                format is available.
+              </p>
             </li>
             <li>
-              <h3>Confirm the details</h3>
-              <p>We’ll reply with availability, the format and the fee for your consultation.</p>
+              <h3>Practical, non-destructive options</h3>
+              <p>
+                Consider changes to the use and arrangement of the space that you can make within your
+                budget and permissions.
+              </p>
             </li>
           </ol>
+        </div>
+      </section>
+      <section className="practice-principles">
+        <div className="wrap principles-layout">
+          <div>
+            <h2>Advice grounded in how you live and work</h2>
+            <a className="text-link" href="/about">
+              About the practice <Arrow diagonal />
+            </a>
+          </div>
+          <ul>
+            <li>We consider daily routines and the constraints of rented and occupied properties.</li>
+            <li>We explain the reasoning behind suggestions so you can decide what fits.</li>
+            <li>You can confirm scope, format and fee before you agree to a session.</li>
+          </ul>
         </div>
       </section>
       <section className="objects-band">
         <div className="wrap band-content">
           <figure data-reveal="">
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
-            <figcaption>Rudraksha and quartz · Illustrated still life</figcaption>
+            <figcaption>Editorial illustration of Rudraksha and quartz</figcaption>
           </figure>
           <div>
             <h2>
@@ -167,19 +245,7 @@ export function Home() {
         </div>
         <Faq entries={generalFaq.slice(0, 3)} />
       </section>
-      <section className="visit">
-        <div className="wrap visit-inner">
-          <div>
-            <h2>Visit the practice</h2>
-            <p>
-              {profile.locality}, {profile.region}
-              <br />
-              {profile.hours}. Confirm your appointment before visiting.
-            </p>
-          </div>
-          <Button href="/contact">Contact Swamimai Vaastu</Button>
-        </div>
-      </section>
+      <PropertyEnquiry />
     </>
   );
 }
