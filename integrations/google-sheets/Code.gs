@@ -11,8 +11,6 @@ function setupRegister() {
   book.setSpreadsheetTimeZone('Asia/Kolkata');
   sheet.setFrozenRows(1);
   sheet.getRange(1,1,1,COLUMNS.length).setFontWeight('bold').setBackground('#573c30').setFontColor('#fff9ee');
-  const rows = Math.max(1,sheet.getMaxRows()-1);
-  sheet.getRange(2,10,rows,1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['New','Contacted','Confirmed','Closed'],true).setAllowInvalid(false).build());
   sheet.setColumnWidths(1,12,145);sheet.setColumnWidth(1,295);sheet.setColumnWidth(5,210);sheet.setColumnWidth(9,320);sheet.setColumnWidth(12,240);
 }
 function json(value) {return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);}
@@ -36,7 +34,7 @@ function doPost(e) {
     if(found)return json({ok:true,reference:ref});
     const recipient=props.getProperty('NOTIFY_EMAIL'),send=Boolean(recipient)&&d.test!==true;
     const row=[ref,Utilities.formatDate(new Date(d.received),'Asia/Kolkata','yyyy-MM-dd HH:mm:ss'),d.name,d.method,d.contact,d.topic,d.date,d.time,d.message,d.test?'Closed':'New',send?'Sending':d.test?'Test record':'Not configured',''].map(displayText);
-    const target=sheet.getRange(last+1,1,1,COLUMNS.length);target.setNumberFormat('@');target.setValues([row]);SpreadsheetApp.flush();
+    const target=sheet.getRange(last+1,1,1,COLUMNS.length);row[1]="'"+row[1];if(row[6])row[6]="'"+row[6];target.setValues([row]);SpreadsheetApp.flush();
     if(send){
       try {MailApp.sendEmail({to:recipient,subject:'New Swamimai Vaastu enquiry',body:'A new enquiry is in the private tracker. Reference '+ref+'.\n'+book.getUrl()});sheet.getRange(last+1,11).setValue('Sent');}
       catch {sheet.getRange(last+1,11).setValue('Needs review');}

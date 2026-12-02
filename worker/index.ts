@@ -26,10 +26,14 @@ const errors: Record<number, string> = {
   503: 'We could not confirm your enquiry. Your details are still here. Please retry.',
 };
 const origin = new URL(profile.origin);
+const loopback = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes(host);
+function receiptName(url: URL) {
+  return url.protocol === 'http:' && loopback(url.hostname) ? 'sv-local-receipt' : '__Host-sv-receipt';
+}
 function production(host: string) {
   return [origin.hostname, profile.workerHost].includes(host);
 }
-function common(r: Response, indexable: boolean) {
+function common(r: Response, indexable: boolean, https = true) {
   const resp = new Response(r.body, r);
   resp.headers.set('X-Content-Type-Options', 'nosniff');
   resp.headers.set('X-Frame-Options', 'DENY');
@@ -38,7 +42,8 @@ function common(r: Response, indexable: boolean) {
   resp.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   resp.headers.set(
     'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://challenges.cloudflare.com; form-action 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; upgrade-insecure-requests",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://challenges.cloudflare.com; form-action 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'" +
+      (https ? '; upgrade-insecure-requests' : ''),
   );
   if (!indexable) resp.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return resp;
@@ -182,7 +187,7 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   }
   if (request.method !== 'POST') return fail(405);
   if (request.headers.get('origin') !== url.origin) return fail(403);
-  if (!production(url.hostname) && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+  if (!production(url.hostname) && !loopback(url.hostname))
     return fail(503, 'Enquiries are disabled on this preview. Use the live practice website.');
   try {
     fields = await readInput(request);
@@ -215,7 +220,11 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
       ctx.waitUntil(box.flush().catch(() => {}));
     const ref = reference(data.requestId);
     const cookie =
-      '__Host-sv-receipt=' + data.requestId + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=900';
+      receiptName(url) +
+      '=' +
+      data.requestId +
+      '; Path=/; HttpOnly; SameSite=Lax; Max-Age=900' +
+      (receiptName(url).startsWith('__Host-') ? '; Secure' : '');
     const headers = { 'Set-Cookie': cookie, 'Cache-Control': 'no-store' };
     return html
       ? new Response(null, { status: 303, headers: { ...headers, Location: '/thank-you' } })
@@ -234,13 +243,14 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
     preview = env.SITE_ENV === 'staging' || !canonical;
   if (
     url.hostname === 'www.' + origin.hostname ||
-    (url.protocol === 'http:' && !['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname))
+    (url.protocol === 'http:' && !loopback(url.hostname))
   ) {
     url.protocol = 'https:';
     if (url.hostname === 'www.' + origin.hostname) url.hostname = origin.hostname;
     return Response.redirect(url.href, 301);
   }
-  if (path === '/api/enquiries') return common(await submit(request, env, ctx), false);
+  if (path === '/api/enquiries')
+    return common(await submit(request, env, ctx), false, url.protocol === 'https:');
   if (!['GET', 'HEAD'].includes(request.method))
     return common(
       new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }),
@@ -286,11 +296,12 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
       r = secureForm(r, env, offerings.some((o) => o.slug === topic) ? { topic } : {});
     }
     if (path === '/thank-you') {
+      const prefix = receiptName(url) + '=';
       const id = (request.headers.get('cookie') || '')
         .split(';')
         .map((s) => s.trim())
-        .find((c) => c.startsWith('__Host-sv-receipt='))
-        ?.slice('__Host-sv-receipt='.length);
+        .find((c) => c.startsWith(prefix))
+        ?.slice(prefix.length);
       if (id && validId(id) && (await registry(env, url.hostname).exists(id)))
         trans
           .on('#receipt-copy', {
@@ -311,6 +322,7 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
   const response = common(
     r,
     canonical && !preview && r.ok && !['/appointment', '/thank-you', '/404'].includes(path),
+    url.protocol === 'https:',
   );
   if (path === '/appointment' || path === '/thank-you')
     response.headers.set('Cache-Control', 'private, no-store');

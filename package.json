@@ -7,9 +7,9 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "wrangler dev --local --port 8791",
+    "dev": "wrangler dev --env staging --local --port 8791",
     "build": "vite build && node --import tsx scripts/prerender.tsx",
-    "start": "wrangler dev --local --port 8791",
+    "start": "wrangler dev --env staging --local --port 8791",
     "check": "tsc --noEmit",
     "lint": "eslint src worker scripts tests --max-warnings=0",
     "format": "prettier --check src worker scripts tests",
