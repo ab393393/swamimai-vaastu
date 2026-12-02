@@ -8,6 +8,10 @@
   "workers_dev": true,
   "routes": [{ "pattern": "swamimaivaastu.com/*", "zone_name": "swamimaivaastu.com" }, { "pattern": "www.swamimaivaastu.com/*", "zone_name": "swamimaivaastu.com" }],
   "preview_urls": true,
+  "previews": {
+    "vars": { "SITE_ENV": "staging", "PUBLIC_LAUNCH": "coming-soon" },
+    "durable_objects": { "bindings": [{ "name": "ENQUIRIES", "class_name": "EnquiryRegister" }] }
+  },
   "vars": { "SITE_ENV": "production", "PUBLIC_LAUNCH": "coming-soon" },
   "durable_objects": { "bindings": [{ "name": "ENQUIRIES", "class_name": "EnquiryRegister" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EnquiryRegister"] }],

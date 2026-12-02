@@ -14,7 +14,7 @@ Review date: 2 December 2026. **Passed** means there is implementation or test e
 | Diagonal gallery, scroll transitions, parallax, microinteractions, helpful field disclosure, festive calendar and reduced motion | Passed | Gallery supports swiping, arrows, thumbnails, keyboard and a native fallback. The appointment form uses a platform date picker, exact-date highlights, scheduling help and validation. |
 | React, TypeScript, Tailwind, Vite, Node, npm, Git, GitHub and Cloudflare Workers | Passed | Locked npm dependency tree and a prerendered React build. Wrangler packages the static assets, Worker and private database binding. |
 | Staging and production configuration and automatic Git deployment | Passed | Separate Worker environment bindings; an existing Cloudflare Git build integration watches main. Check the release commit and remote deployment separately. |
-| Account-side staging deployment and production custom-domain status | Pending | Verify the named staging environment and actual new content on the apex. Public hostname behaviour is controlled by the preview-first release setting in the README. |
+| Production custom domain and preview-first routing | Passed | Cloudflare build 007603bc deployed the holding page. The apex and www served it, a direct service link returned visitors to it, and the stable workers.dev appointment page displayed the test-mode notice. |
 
 ## 5–6. Usability and technical SEO
 
@@ -94,6 +94,6 @@ References: [upstream advisory](https://github.com/advisories/GHSA-37g9-w4hg-h9q
 | Field performance, exhaustive screen-reader conformance, email and third-party tracking verification | Pending | These require real user data, real account settings or additional manual testing. |
 | GitHub release and production Worker | Passed | GitHub commit 969e331 deployed successfully as Worker version 3efca163-194b-4a7c-a41d-cc4f42f459ae. Public home, Vastu, crystals and journal pages returned 200. An unknown page returned 404. A labelled production test returned 201, the matching retry returned 200 with duplicate set, and the receipt displayed the original reference. |
 | Production domain and preview-first release | Passed | Commit 48045d4 connected the apex via Cloudflare. The apex served the new homepage, services, products, booking, sitemap and real 404. The subsequent owner decision enables a coming-soon page on the main domain and uses the stable workers.dev hostname for review. Live launch is intentionally held. |
-| Non-production Git branch build | Failed | The optional branch build reported failure on commit 48045d4. The Git-connected main Worker supports host-specific publication and a stable workers.dev preview. Independent branch deployment still needs account-side investigation. |
+| Non-production Git branch build | Pending | Earlier branch build 48045d4 failed. The staging branch now declares a Cloudflare Preview and its isolated enquiry binding. The stable workers.dev URL is already available for review. |
 
 [Complete changed-file list](FILES.md) · [Operations and rollback](OPERATIONS.md) · [Marketing playbook](MARKETING.md)

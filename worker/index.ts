@@ -31,8 +31,14 @@ const loopback = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes(
 function receiptName(url: URL) {
   return url.protocol === 'http:' && loopback(url.hostname) ? 'sv-local-receipt' : '__Host-sv-receipt';
 }
-function production(host: string) {
-  return [origin.hostname, profile.workerHost].includes(host);
+function permitsEnquiryForm(env: Env, host: string) {
+  const accountSuffix = profile.workerHost.slice(profile.workerHost.indexOf('.'));
+  return (
+    host === origin.hostname ||
+    host === profile.workerHost ||
+    loopback(host) ||
+    (env.SITE_ENV === 'staging' && host.endsWith(accountSuffix))
+  );
 }
 function common(r: Response, indexable: boolean, https = true) {
   const resp = new Response(r.body, r);
@@ -189,8 +195,8 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   }
   if (request.method !== 'POST') return fail(405);
   if (request.headers.get('origin') !== url.origin) return fail(403);
-  if (!production(url.hostname) && !loopback(url.hostname))
-    return fail(503, 'Enquiries are disabled on this preview. Use the live practice website.');
+  if (!permitsEnquiryForm(env, url.hostname))
+    return fail(503, 'This preview has a read-only enquiry form.');
   try {
     fields = await readInput(request);
   } catch (e) {
