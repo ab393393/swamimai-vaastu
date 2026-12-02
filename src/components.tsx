@@ -1,0 +1,315 @@
+import React from 'react';
+import { profile, photos, type Photo } from './profile';
+import { offerings, servicePath, type Offering } from './offerings';
+export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {diagonal ? <path d="M5 19 19 5M6 5h13v13" /> : <path d="M4 12h15m-6-6 6 6-6 6" />}
+    </svg>
+  );
+}
+export function Icon({ kind }: { kind: 'pin' | 'clock' | 'menu' | 'close' | 'calendar' | 'spark' }) {
+  const paths = {
+    pin: 'M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+    clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-5v5l3 2',
+    menu: 'M3 6h18M3 12h18M3 18h18',
+    close: 'm5 5 14 14M19 5 5 19',
+    calendar: 'M4 6h16v15H4zM8 3v5m8-5v5M4 11h16',
+    spark: 'm12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1Z',
+  };
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={paths[kind]} />
+    </svg>
+  );
+}
+export function Brand() {
+  return (
+    <a className="brand" href="/" aria-label="Swamimai Vaastu home">
+      <img src="/images/wordmark.webp" width="320" height="202" alt="Swamimai Vaastu" />
+    </a>
+  );
+}
+const primaryNav = [
+  ['Consultations', '/services'],
+  ['Crystals & Rudraksha', '/products'],
+  ['Journal', '/blog'],
+  ['About', '/about'],
+  ['Contact', '/contact'],
+];
+const active = (path: string, href: string) => path === href || path.startsWith(href + '/');
+export function Header({ path }: { path: string }) {
+  return (
+    <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="mast">
+        <div className="wrap mast-inner">
+          <Brand />
+          <nav className="wide-nav" aria-label="Main navigation">
+            {primaryNav.map(([n, h]) => (
+              <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
+                {n}
+              </a>
+            ))}
+          </nav>
+          <a className="button nav-cta" href="/appointment">
+            Request a session <Arrow diagonal />
+          </a>
+          <details className="mobile-menu">
+            <summary aria-label="Navigation menu">
+              <span>Menu</span>
+              <Icon kind="menu" />
+            </summary>
+            <nav aria-label="Mobile navigation">
+              <a href="/">Home</a>
+              {primaryNav.map(([n, h]) => (
+                <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
+                  {n}
+                  <Arrow />
+                </a>
+              ))}
+              <a href="/appointment">
+                Request a session <Arrow />
+              </a>
+            </nav>
+          </details>
+        </div>
+      </header>
+    </>
+  );
+}
+export function Button({
+  href,
+  children,
+  secondary = false,
+}: {
+  href: string;
+  children: React.ReactNode;
+  secondary?: boolean;
+}) {
+  return (
+    <a href={href} className={secondary ? 'text-link' : 'button'}>
+      {children}
+      <Arrow diagonal={!secondary} />
+    </a>
+  );
+}
+export function Picture({
+  name,
+  priority = false,
+  className = '',
+  sizes = '(max-width: 700px) 96vw, 45vw',
+}: {
+  name: Photo;
+  priority?: boolean;
+  className?: string;
+  sizes?: string;
+}) {
+  const widths = name === 'still-life' ? [520, 850, 1380] : [420, 760];
+  const size = widths.at(-1)!;
+  return (
+    <img
+      className={className}
+      src={'/images/' + name + '-' + size + '.webp'}
+      srcSet={widths.map((w) => '/images/' + name + '-' + w + '.webp ' + w + 'w').join(', ')}
+      sizes={sizes}
+      width="1500"
+      height="1000"
+      alt={photos[name]}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
+    />
+  );
+}
+export const requestPath = (o?: Offering) => '/appointment' + (o ? '?topic=' + o.slug : '');
+export function Faq({ entries }: { entries: [string, string][] }) {
+  return (
+    <div className="accordion">
+      {entries.map(([q, a]) => (
+        <details key={q}>
+          <summary>
+            {q}
+            <span className="plus" aria-hidden="true" />
+          </summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+export function Crumbs({ items }: { items: [string, string][] }) {
+  return (
+    <nav className="crumb wrap" aria-label="Breadcrumb">
+      <ol>
+        {items.map(([n, h], i) => (
+          <li key={h}>
+            {i === items.length - 1 ? <span aria-current="page">{n}</span> : <a href={h}>{n}</a>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+export function OfferingList({ items = offerings }: { items?: Offering[] }) {
+  return (
+    <div className="offering-list">
+      {items.map((o) => (
+        <a className="offer-row" key={o.slug} href={servicePath(o)}>
+          <span>
+            <strong>{o.name}</strong>
+            <span>{o.summary}</span>
+          </span>
+          <Arrow />
+        </a>
+      ))}
+    </div>
+  );
+}
+export function PageTop({ title, intro }: { title: string; intro: string }) {
+  return (
+    <div className="wrap page-top">
+      <h1>{title}</h1>
+      <p>{intro}</p>
+    </div>
+  );
+}
+export function EndNote({
+  heading = 'Ask about a consultation',
+  copy = 'Tell us what you would like to explore and when you would prefer to meet.',
+  href = '/appointment',
+  label = 'Start an enquiry',
+}: {
+  heading?: string;
+  copy?: string;
+  href?: string;
+  label?: string;
+}) {
+  return (
+    <section className="end-note wrap">
+      <div>
+        <h2>{heading}</h2>
+        <p>{copy}</p>
+      </div>
+      <Button href={href}>{label}</Button>
+    </section>
+  );
+}
+export function Footer({ path }: { path: string }) {
+  return (
+    <>
+      <footer className="foot">
+        <div className="wrap foot-top">
+          <div>
+            <Brand />
+            <p>
+              Consultations, crystals and Rudraksha
+              <br />
+              Thane West, Maharashtra
+            </p>
+          </div>
+          <div>
+            <h2>Explore</h2>
+            {[
+              ['Consultations', '/services'],
+              ['Crystals & Rudraksha', '/products'],
+              ['Gallery', '/gallery'],
+              ['Journal', '/blog'],
+              ['Reviews', '/reviews'],
+            ].map(([n, h]) => (
+              <a href={h} key={h}>
+                {n}
+              </a>
+            ))}
+          </div>
+          <div>
+            <h2>Visit & enquire</h2>
+            {[
+              ['About the practice', '/about'],
+              ['Request a session', '/appointment'],
+              ['Contact', '/contact'],
+              ['Common questions', '/faq'],
+            ].map(([n, h]) => (
+              <a href={h} key={h}>
+                {n}
+              </a>
+            ))}
+            <a href={profile.map}>
+              Google Maps <Arrow diagonal />
+            </a>
+          </div>
+        </div>
+        <div className="wrap foot-base">
+          <span>
+            © <span data-year="">{new Date().getFullYear()}</span> Swamimai Vaastu
+          </span>
+          <nav aria-label="Policies">
+            {[
+              ['Privacy', '/privacy'],
+              ['Terms', '/terms'],
+              ['Cancellations & refunds', '/cancellation-refunds'],
+              ['Disclaimer', '/disclaimer'],
+            ].map(([n, h]) => (
+              <a key={h} href={h}>
+                {n}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </footer>
+      {!['/appointment', '/thank-you', '/404'].includes(path) && (
+        <div className="dock">
+          <a href="/appointment">
+            <Icon kind="calendar" /> Request a consultation <Arrow diagonal />
+          </a>
+        </div>
+      )}
+    </>
+  );
+}
+export function ContactChannels() {
+  return (
+    <div className="channel-list">
+      {profile.phone && (
+        <a data-track="phone" href={'tel:' + profile.phone}>
+          Call {profile.phone}
+        </a>
+      )}
+      {profile.whatsapp && (
+        <a data-track="whatsapp" href={'https://wa.me/' + profile.whatsapp.replace(/\D/g, '')}>
+          Message on WhatsApp <Arrow diagonal />
+        </a>
+      )}
+      {profile.email && (
+        <a data-track="email" href={'mailto:' + profile.email}>
+          {profile.email}
+        </a>
+      )}
+      <a href={profile.map}>
+        View the business on Google Maps <Arrow diagonal />
+      </a>
+    </div>
+  );
+}

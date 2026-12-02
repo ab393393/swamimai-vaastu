@@ -1,0 +1,155 @@
+import { dateInIndia, occasion, validDay } from './profile';
+import { initMetrics, emit } from './metrics';
+const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const year = document.querySelector('[data-year]');
+if (year) year.textContent = String(new Date().getFullYear());
+initMetrics();
+const homeAction = document.querySelector('.hero .actions');
+const dock = document.querySelector<HTMLElement>('.dock');
+if (homeAction && dock && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    dock.dataset.show = String(!entry.isIntersecting && entry.boundingClientRect.bottom < 0);
+  });
+  observer.observe(homeAction);
+}
+const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+if (menu) {
+  const summary = menu.querySelector('summary')!;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) {
+      menu.open = false;
+      summary.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+  menu.addEventListener('toggle', async () => {
+    if (menu.open && !reduce.matches && !summary.matches(':focus-visible')) {
+      const { animate } = await import('motion/mini');
+      const nav = menu.querySelector('nav');
+      if (nav && menu.open)
+        animate(
+          nav,
+          { opacity: [0.8, 1], transform: ['translateY(-3px)', 'translateY(0px)'] },
+          { duration: 0.16 },
+        );
+    }
+  });
+}
+const finder = document.querySelector<HTMLElement>('[data-finder]');
+if (finder) {
+  const field = finder.querySelector<HTMLInputElement>('#search-services')!;
+  finder.querySelector<HTMLElement>('[data-search-box]')!.hidden = false;
+  field.addEventListener('input', () => {
+    const q = field.value.toLowerCase().trim();
+    let count = 0;
+    finder.querySelectorAll<HTMLElement>('[data-group]').forEach((section) => {
+      let n = 0;
+      section.querySelectorAll<HTMLAnchorElement>('.offer-row').forEach((a) => {
+        a.hidden = !a.textContent?.toLowerCase().includes(q);
+        if (!a.hidden) n++;
+      });
+      section.hidden = n === 0;
+      count += n;
+    });
+    finder.querySelector('[data-result]')!.textContent = q
+      ? count
+        ? count + ' matching consultation' + (count === 1 ? '' : 's')
+        : 'No matching consultations. Try a different word.'
+      : '';
+  });
+}
+const form = document.querySelector<HTMLFormElement>('#enquiry');
+if (form) {
+  const control = <T extends HTMLInputElement | HTMLSelectElement>(name: string) =>
+    form.elements.namedItem(name) as T;
+  const method = control<HTMLSelectElement>('method'),
+    contact = control<HTMLInputElement>('contact'),
+    date = control<HTMLInputElement>('date'),
+    topic = control<HTMLSelectElement>('topic'),
+    id = control<HTMLInputElement>('requestId'),
+    submit = form.querySelector<HTMLButtonElement>('[type=submit]')!,
+    status = form.querySelector<HTMLElement>('.form-status')!;
+  const selected = new URLSearchParams(location.search).get('topic');
+  if (!topic.value && selected && Array.from(topic.options).some((o) => o.value === selected))
+    topic.value = selected;
+  if (!id.value) id.value = crypto.randomUUID();
+  date.min = dateInIndia();
+  date.max = dateInIndia(new Date(Date.now() + 365 * 86400000));
+  const syncContact = () => {
+    const email = method.value === 'email';
+    contact.type = email ? 'email' : 'tel';
+    contact.autocomplete = email ? 'email' : 'tel';
+    form.querySelector('#contact-label')!.textContent = email
+      ? 'Email address *'
+      : method.value === 'whatsapp'
+        ? 'WhatsApp number *'
+        : 'Mobile number *';
+  };
+  syncContact();
+  method.addEventListener('change', syncContact);
+  const syncDate = () => {
+    date.setCustomValidity(
+      date.value && !validDay(date.value) ? 'Choose an available date within the next year.' : '',
+    );
+    const msg = occasion(date.value);
+    const el = form.querySelector<HTMLElement>('[data-festival]')!;
+    el.dataset.kind = msg;
+    el.textContent = msg ? msg + ' on your selected date.' : '';
+  };
+  date.addEventListener('input', syncDate);
+  syncDate();
+  form.addEventListener('focusin', () => emit('form_start'), { once: true });
+  let busy = false;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy || !form.reportValidity()) return;
+    busy = true;
+    const data = Object.fromEntries(new FormData(form));
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    submit.textContent = 'Sending…';
+    status.textContent = 'Sending your enquiry…';
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(22000),
+      });
+      const b = (await r.json()) as {
+        accepted?: boolean;
+        error?: string;
+        duplicate?: boolean;
+        test?: boolean;
+      };
+      if (!r.ok || !b.accepted)
+        throw new Error(b.error || 'Your enquiry could not be confirmed. Please try again.');
+      status.textContent = 'Your enquiry was received.';
+      if (!b.duplicate && !b.test)
+        emit('generate_lead', {
+          enquiry_type: ['crystals', 'rudraksha'].includes(topic.value) ? 'product' : 'consultation',
+          service: topic.value,
+        });
+      location.assign('/thank-you');
+    } catch (error) {
+      const e = error as Error;
+      status.textContent =
+        e.name === 'TimeoutError' || e.name === 'TypeError'
+          ? 'The connection was interrupted. Your details are still here. Retry to check the same request.'
+          : e.message;
+      const widget = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
+      if (widget) widget.reset();
+      status.focus();
+    } finally {
+      busy = false;
+      submit.disabled = false;
+      submit.textContent = 'Send enquiry';
+      form.removeAttribute('aria-busy');
+    }
+  });
+}
+if (document.querySelector('[data-gallery]')) {
+  void import('./gallery').then((m) => m.initGallery());
+}

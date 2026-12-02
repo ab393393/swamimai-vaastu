@@ -1,0 +1,98 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pages, content, graph, type Page } from '../src/pages';
+import { profile } from '../src/profile';
+const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
+const script = '/' + manifest['src/client.ts'].file;
+const style = '/' + manifest['src/styles.css'].file;
+function write(name: string, body: string) {
+  const filename = join('dist', name);
+  mkdirSync(dirname(filename), { recursive: true });
+  writeFileSync(filename, body);
+}
+function document(p: Page) {
+  const url = profile.origin + p.path;
+  const title = p.title + ' | ' + profile.name;
+  return (
+    '<!doctype html>' +
+    renderToStaticMarkup(
+      <html lang="en-IN">
+        <head>
+          <meta charSet="utf-8" />
+          <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+          <title>{title}</title>
+          <meta name="description" content={p.desc} />
+          <meta name="theme-color" content="#faf6ed" />
+          <meta name="robots" content={p.noindex ? 'noindex,follow' : 'index,follow'} />
+          <link rel="canonical" href={url} />
+          <link rel="icon" type="image/png" href="/images/favicon.png" />
+          <link rel="apple-touch-icon" href="/images/favicon.png" />
+          <link rel="manifest" href="/site.webmanifest" />
+          <meta property="og:type" content={p.path.startsWith('/blog/') ? 'article' : 'website'} />
+          <meta property="og:site_name" content={profile.name} />
+          <meta property="og:locale" content="en_IN" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={p.desc} />
+          <meta property="og:url" content={url} />
+          <meta property="og:image" content={profile.origin + '/images/social.jpg'} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Editorial still life of quartz and Rudraksha" />
+          <meta name="twitter:card" content="summary_large_image" />
+          <link rel="stylesheet" href={style} />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(graph(p)).replace(/</g, '\\u003c') }}
+          />
+          <script type="module" src={script} />
+        </head>
+        <body data-page={p.path}>{content(p)}</body>
+      </html>,
+    )
+  );
+}
+for (const p of pages)
+  write(
+    p.path === '/404' ? '404.html' : p.path.slice(1) + (p.path === '/' ? '' : '/') + 'index.html',
+    document(p),
+  );
+write(
+  'sitemap.xml',
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    pages
+      .filter((p) => !p.noindex)
+      .map((p) => '<url><loc>' + profile.origin + p.path + '</loc></url>')
+      .join('\n') +
+    '</urlset>',
+);
+write(
+  'robots.txt',
+  'User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /thank-you\nSitemap: ' +
+    profile.origin +
+    '/sitemap.xml\n',
+);
+write(
+  'llms.txt',
+  '# Swamimai Vaastu\n\n> An independent consultation practice in Thane West, Maharashtra. Products are available by enquiry. Find current availability, prices and session arrangements directly from the practice.\n\n## Pages\n' +
+    pages
+      .filter((p) => !p.noindex)
+      .map((p) => '- [' + p.label + '](' + profile.origin + p.path + '): ' + p.desc)
+      .join('\n') +
+    '\n',
+);
+write(
+  'site.webmanifest',
+  JSON.stringify({
+    name: profile.name,
+    short_name: profile.name,
+    start_url: '/',
+    display: 'browser',
+    background_color: '#faf6ed',
+    theme_color: '#faf6ed',
+    icons: [{ src: '/images/favicon.png', sizes: '128x128', type: 'image/png' }],
+  }),
+);
+rmSync('dist/.vite', { recursive: true });
+console.log('Rendered ' + pages.length + ' routes with crawlable HTML.');

@@ -1,0 +1,40 @@
+# Running the website
+
+## Git and Cloudflare
+
+The production Git branch is `main`. Cloudflare Workers Builds deploys the Worker and `dist` assets together with `npx wrangler deploy`. The Wrangler build step runs Vite and statically prerenders all pages. Leave the dashboard build command empty when using this Wrangler configuration to avoid two builds. A paid Pages project is unnecessary.
+
+The `staging` Git branch keeps the release candidate. To create the independent staging Worker using an authorised Cloudflare account, run `npm run deploy:staging`. It has a separate Durable Object binding. Preview and staging hosts receive noindex headers and a restrictive robots file. Shared public previews reject enquiries. Local development uses an isolated register. Keep the production Google bindings off staging.
+
+The apex should open the site with the browser address bar still showing `swamimaivaastu.com`. Keep the domain registered at Hostinger and preserve all mail records. A workers.dev page and active Cloudflare nameservers confirm separate parts of this setup. Check the apex response and certificate before treating the domain as launched. Use the production Worker's Settings → Domains & Routes to add the hostname once the zone is active. If Cloudflare reports a conflicting record, identify the exact web-only parking record and save its current value before replacing it. Do not change unrelated MX, SPF, DKIM or verification records.
+
+## Reading enquiries
+
+A successful request returns a private receipt after storage completes. The register lives in the `ENQUIRIES` binding, object named `enquiries` for the production host. Only authorised Cloudflare account members can view the SQLite register in Durable Objects tooling. There is no website admin or list endpoint. Cloudflare Data Studio is the fallback when Google delivery is unconfigured.
+
+The `enquiries` table contains a reference, receipt time, status, sync state and the privately stored enquiry. Rows marked `New` need follow-up. Synthetic QA messages starting with `[TEST]` are marked Closed and excluded from notifications and conversions. Dates and times are visitor preferences. Requesting a time window does not reserve it. Apply verified closures in `src/profile.ts`.
+
+The Worker prunes enquiries using a 90-day retention window. Rate counters use keyed short-lived buckets instead of raw network addresses. The private receipt cookie expires in 15 minutes. Additional business records such as correspondence and exported sheets need their own deletion schedule. Restrict access to people who handle enquiries.
+
+## Connect the private Google tracker and optional email
+
+1. Use a private business-owned spreadsheet. Open Extensions → Apps Script in that sheet, install [Code.gs](../integrations/google-sheets/Code.gs) and run `setupRegister` with the owner account. It creates or verifies the Enquiries tab and records its spreadsheet ID in Script Properties. The register checks its headers before accepting new rows.
+2. Set `SHEETS_SECRET` in Script Properties to a unique random value held in the owner's password manager. Set `NOTIFY_EMAIL` to the approved practice inbox for notifications. The email contains the reference and a link to the private sheet. Set a daily time-driven trigger for `purgeExpiredRows` if this sheet follows the website's 90-day policy.
+3. Deploy the script as a web app executing as the owner. The endpoint must be reachable by the Worker. The receiver authenticates the timestamped payload with a keyed signature. The spreadsheet remains restricted. When changing the receiver, deploy a new script version.
+4. Set `SHEETS_WEBHOOK` to the deployed script's /exec URL and enter the matching `SHEETS_SECRET` through Cloudflare Worker Secrets. In the CLI use `npx wrangler secret put SHEETS_SECRET`, then set the webhook through the same method. Keep both values out of Git and the frontend.
+5. Submit one labelled synthetic enquiry. Compare its receipt to the private row, then retry the same request and confirm a single row. For an inbox delivery test, use an owner-approved address and confirm receipt with the owner. Apps Script marks a failed notification for review. It suppresses emails for test records.
+6. Previously received rows marked “Register only” remain in Cloudflare. The owner can follow them there. Failed connected deliveries retry with backoff. Review “Needs review” after 12 attempts, correct the binding or recipient, and reconcile by reference before replaying.
+
+## Turnstile, optional measurement and public details
+
+Use a Turnstile widget scoped to the actual public hostnames. Configure both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` as Worker bindings. A partial configuration fails closed. Server verification checks both hostname and action. The default endpoint also enforces same-origin POST, allowed fields, a 12 KiB body limit, length limits, idempotency and a six-request cap per ten-minute address bucket.
+
+Set `GA4_ID` only after the business chooses its GA4 property. Controls appear on the privacy page, which the footer links on every page. Measurement is off until the visitor opts in and stays off for testing domains and browser privacy signals. Turn off automatic collection of form contents and enhanced form interactions in the GA property. Only the listed campaign names are forwarded. Keep private search terms, names and contacts out of URLs and tags. Confirm consent and the event payload in DebugView before marking a conversion.
+
+Enter approved public business channels and details in `src/profile.ts`. Compare the website, Google Business Profile and any social listings before publishing. New product listings should identify a genuine individual item, price and availability before enabling Product or Offer markup.
+
+## Backup and rollback
+
+Git versions the site and configuration. A website rollback must preserve the Durable Object binding and database. Use Cloudflare's Worker Versions history to restore a known good version when compatible, or revert the application commit on Git and redeploy with the existing database class. Do not reverse a database migration or delete the namespace as part of a website rollback. For a real system restore, use the SQLite Durable Object's supported point-in-time recovery and rehearse it on isolated test data first. Restrict any spreadsheet backup and apply the same retention policy. Live disaster recovery remains an owner-account verification item.
+
+References: [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), [custom domains](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/), [Durable Objects storage](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/), [Turnstile verification](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Apps Script web apps](https://developers.google.com/apps-script/guides/web).

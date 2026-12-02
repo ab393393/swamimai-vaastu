@@ -1,0 +1,211 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { pages } from '../src/pages';
+import { randomUUID } from 'node:crypto';
+const base = 'http://127.0.0.1:8791';
+const receipt = 'SV-';
+test('35 routes, internal links, fragments, canonical metadata and security headers', async ({
+  page,
+  request,
+}) => {
+  const targets = new Map<string, Set<string>>(),
+    ids = new Map<string, Set<string>>(),
+    paths = new Set(pages.map((p) => p.path));
+  for (const cfg of pages) {
+    const r = await page.goto(cfg.path);
+    expect(r?.status(), cfg.path).toBe(cfg.path === '/404' ? 404 : 200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page).toHaveTitle(cfg.title + ' | Swamimai Vaastu');
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+      'href',
+      'https://swamimaivaastu.com' + cfg.path,
+    );
+    const document = await page.evaluate(() => ({
+      anchors: [...window.document.querySelectorAll<HTMLAnchorElement>('a[href]')].map((x) => x.href),
+      ids: [...window.document.querySelectorAll('[id]')].map((e) => e.id),
+      graph: JSON.parse(
+        window.document.querySelector('script[type="application/ld+json"]')!.textContent || '{}',
+      ),
+    }));
+    expect(document.graph['@graph'].length).toBeGreaterThan(2);
+    expect(document.ids.length).toBe(new Set(document.ids).size);
+    ids.set(cfg.path, new Set(document.ids));
+    for (const a of document.anchors) {
+      const u = new URL(a);
+      if (u.origin !== base) continue;
+      expect(paths.has(u.pathname), cfg.path + ' links to ' + u.pathname).toBeTruthy();
+      if (u.hash) {
+        const set = targets.get(u.pathname) || new Set();
+        set.add(u.hash.slice(1));
+        targets.set(u.pathname, set);
+      }
+    }
+    for (const header of [
+      'content-security-policy',
+      'strict-transport-security',
+      'x-content-type-options',
+      'x-frame-options',
+      'permissions-policy',
+      'referrer-policy',
+    ])
+      expect(r?.headers()[header], header).toBeTruthy();
+  }
+  for (const [p, hashes] of targets)
+    for (const h of hashes) expect(ids.get(p)?.has(h), p + '#' + h).toBeTruthy();
+  expect((await request.get('/services/full-numerology', { maxRedirects: 0 })).status()).toBe(301);
+  expect((await request.get('/unlisted-page')).status()).toBe(404);
+  expect((await request.get('/.env')).status()).toBe(404);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(
+    'https://swamimaivaastu.com/services/vastu',
+  );
+});
+test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (x) => errors.push(x.message));
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const path of ['/', '/appointment', '/services/mobile-numerology', '/gallery', '/contact']) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        path + ' at ' + width,
+      ).toBeTruthy();
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('.mobile-menu summary');
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.mobile-menu nav')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await page.goto('/services');
+  await page.getByLabel('Find a consultation').fill('xyz');
+  await expect(page.locator('[data-result]')).toContainText('No matching');
+  await page.getByLabel('Find a consultation').fill('Tarot');
+  await expect(page.locator('.offer-row:visible')).toHaveCount(1);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/gallery');
+  await page.locator('[data-next]').click();
+  await expect(page.locator('[data-count]')).toHaveText('2 of 5');
+  await page.locator('.gallery-track').focus();
+  await page.keyboard.press('End');
+  await expect(page.locator('[data-count]')).toHaveText('5 of 5');
+  expect(errors).toEqual([]);
+});
+test('automated accessibility across main page templates', async ({ page }) => {
+  for (const p of [
+    '/',
+    '/services',
+    '/services/numerology',
+    '/products',
+    '/gallery',
+    '/blog',
+    '/appointment',
+    '/privacy',
+    '/contact',
+    '/404',
+  ]) {
+    await page.goto(p);
+    const violations = (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+    ).violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) }));
+    expect(violations, p).toEqual([]);
+  }
+});
+test('AJAX and native forms save, retain validation errors, and show authenticated receipts', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/appointment?topic=tarot-reading');
+  await expect(page.locator('#topic')).toHaveValue('tarot-reading');
+  await page.locator('#name').fill('Synthetic QA');
+  await page.locator('#contact').fill('smoke@example.invalid');
+  await page.locator('#message').fill('[TEST] local interface QA');
+  await page.locator('[type=submit]').click();
+  await expect(page).toHaveURL(/thank-you/);
+  await expect(page.locator('#receipt-ref')).toContainText(receipt);
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: base });
+  const native = await ctx.newPage();
+  await native.goto('/appointment?topic=crystals');
+  await expect(native.locator('#topic')).toHaveValue('crystals');
+  await native.locator('#name').fill('Synthetic native QA');
+  await native.locator('#contact').fill('invalid');
+  await native.locator('#time').selectOption('1 PM–4 PM');
+  await native.locator('[type=submit]').click();
+  await expect(native.locator('.form-status')).toContainText('valid email');
+  await expect(native.locator('#name')).toHaveValue('Synthetic native QA');
+  await expect(native.locator('#time')).toHaveValue('1 PM–4 PM');
+  await native.locator('#contact').fill('native@example.invalid');
+  await native.locator('#message').fill('[TEST] native form QA');
+  await native.locator('[type=submit]').click();
+  await expect(native.locator('#receipt-ref')).toContainText(receipt);
+  await ctx.close();
+});
+test('API enforces origin, type, method, idempotency and size limits', async ({ request }) => {
+  const data = {
+    name: 'Synthetic QA',
+    method: 'email',
+    contact: 'smoke@example.invalid',
+    topic: 'vastu',
+    requestId: randomUUID(),
+    message: '[TEST] local API verification',
+  };
+  const headers = { Origin: base, Accept: 'application/json' };
+  expect((await request.get('/api/enquiries')).status()).toBe(405);
+  expect(
+    (
+      await request.post('/api/enquiries', {
+        data,
+        headers: { ...headers, Origin: 'https://example.invalid' },
+      })
+    ).status(),
+  ).toBe(403);
+  expect((await request.post('/api/enquiries', { data: 'a'.repeat(12300), headers })).status()).toBe(
+    413,
+  );
+  expect(
+    (
+      await request.post('/api/enquiries', {
+        data: 'text',
+        headers: { ...headers, 'Content-Type': 'text/plain' },
+      })
+    ).status(),
+  ).toBe(415);
+  const first = await request.post('/api/enquiries', { data, headers });
+  expect(first.status(), await first.text()).toBe(201);
+  const again = await request.post('/api/enquiries', { data, headers });
+  expect(again.status()).toBe(200);
+  expect((await again.json()).duplicate).toBe(true);
+  expect(
+    (await request.post('/api/enquiries', { data: { ...data, topic: 'reiki' }, headers })).status(),
+  ).toBe(409);
+});
+
+test('stored requests remain retrievable on retry when the local rate limit is reached', async ({
+  request,
+}) => {
+  const headers = { Origin: base, Accept: 'application/json' };
+  const make = () => ({
+    name: 'Local limit test',
+    method: 'email',
+    contact: 'limit@example.invalid',
+    topic: 'numerology',
+    requestId: randomUUID(),
+    message: '[TEST] Local rate cap',
+  });
+  const first = make();
+  expect((await request.post('/api/enquiries', { headers, data: first })).status()).toBe(201);
+  let status = 201;
+  for (let i = 0; i < 7 && status === 201; i++)
+    status = (await request.post('/api/enquiries', { headers, data: make() })).status();
+  expect(status).toBe(429);
+  const retry = await request.post('/api/enquiries', { headers, data: first });
+  expect(retry.status()).toBe(200);
+  expect((await retry.json()).duplicate).toBe(true);
+});

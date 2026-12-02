@@ -1,0 +1,4 @@
+# Local development only. Wrangler production secrets are entered through the dashboard or CLI.
+# SHEETS_WEBHOOK and SHEETS_SECRET must be configured as a pair.
+# TURNSTILE_SITE_KEY and TURNSTILE_SECRET must be configured as a pair.
+# GA4_ID enables the optional measurement controls on the production custom domain.
