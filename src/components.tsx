@@ -47,7 +47,7 @@ export function Icon({ kind }: { kind: 'pin' | 'clock' | 'menu' | 'close' | 'cal
 export function Brand() {
   return (
     <a className="brand" href="/" aria-label="Swamimai Vaastu home">
-      <img src="/images/wordmark.webp" width="320" height="202" alt="Swamimai Vaastu" />
+      <img src="/images/wordmark.webp" width="320" height="203" alt="Swamimai Vaastu" />
     </a>
   );
 }
@@ -128,7 +128,7 @@ export function Picture({
   className?: string;
   sizes?: string;
 }) {
-  const widths = name === 'still-life' ? [520, 850, 1380] : [420, 760];
+  const widths = name === 'still-life' ? [520, 680, 850, 1380] : [420, 760];
   const size = widths.at(-1)!;
   return (
     <img

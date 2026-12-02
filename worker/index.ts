@@ -2,7 +2,7 @@ import { profile, dateInIndia } from '../src/profile';
 import { offerings } from '../src/offerings';
 import { reference, validId, validate, type Enquiry } from '../src/enquiry';
 import type { Env } from './types';
-import { holdingResponse } from './holding';
+import { closedCrawlResponse, holdingResponse } from './holding';
 export { EnquiryRegister } from './register';
 const aliases: Record<string, string> = {
   '/home': '/',
@@ -13,6 +13,9 @@ const aliases: Record<string, string> = {
   '/contact-us': '/contact',
   '/privacy-policy': '/privacy',
   '/refund-policy': '/cancellation-refunds',
+  '/terms-of-service': '/terms',
+  '/cancellation-and-refund-policy': '/cancellation-refunds',
+  '/cancellation-refund-policy': '/cancellation-refunds',
   '/crystals': '/products/crystals',
   '/rudraksha': '/products/rudraksha',
 };
@@ -269,21 +272,22 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
       new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }),
       false,
     );
-  if (path === '/robots.txt' && preview)
-    return common(
-      new Response('User-agent: *\nDisallow: /\n', {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      }),
-      false,
-    );
-  if (aliases[path]) return redirect(url, aliases[path]);
-  if (path.endsWith('/index.html')) return redirect(url, path.slice(0, -11) || '/');
-  if (path.includes('//')) return redirect(url, path.replace(/\/{2,}/g, '/'));
-  if (path.length > 1 && path.endsWith('/')) return redirect(url, path.slice(0, -1));
+  if (preview && (path === '/robots.txt' || path === '/sitemap.xml')) {
+    const response = common(closedCrawlResponse(path), false, url.protocol === 'https:');
+    return request.method === 'HEAD' ? new Response(null, response) : response;
+  }
+  const cleanPath =
+    path
+      .replace(/\/{2,}/g, '/')
+      .replace(/\/$/, '')
+      .replace(/\/index\.html$/, '') || '/';
+  const destination = Object.hasOwn(aliases, cleanPath) ? aliases[cleanPath] : cleanPath;
+  if (destination !== path)
+    return common(redirect(url, destination), !preview, url.protocol === 'https:');
   const isAsset = /\.[a-z\d]{1,8}$/i.test(path);
   const blocked = /(?:^|\/)\./.test(path) || /\.(?:map|env|ts|tsx|lock|gs|toml|jsonc)$/i.test(path);
   let r =
-    blocked || path === '/404' || path === '/404.html'
+    blocked || path === '/404' || path === '/404.html' || path === '/coming-soon.html'
       ? new Response(null, { status: 404 })
       : await pageAsset(request, env, isAsset ? path : (path === '/' ? '' : path) + '/index.html');
   if (r.status === 404) {

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { pages } from '../src/pages';
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 const base = 'http://127.0.0.1:8791';
 const receipt = 'SV-';
 test('prerendered routes, internal links, fragments, canonical metadata and security headers', async ({
@@ -20,14 +21,50 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
       'href',
       'https://swamimaivaastu.com' + cfg.path,
     );
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', cfg.desc);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+      'content',
+      'https://swamimaivaastu.com' + cfg.path,
+    );
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /\S/);
+    await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute(
+      'content',
+      /^image\/(webp|jpeg)$/,
+    );
     const document = await page.evaluate(() => ({
       anchors: [...window.document.querySelectorAll<HTMLAnchorElement>('a[href]')].map((x) => x.href),
       ids: [...window.document.querySelectorAll('[id]')].map((e) => e.id),
+      crumbs: [...window.document.querySelectorAll('nav[aria-label="Breadcrumb"] li')].map(
+        (item) => item.textContent,
+      ),
+      images: [...window.document.images].map(({ alt, width, height }) => ({ alt, width, height })),
       graph: JSON.parse(
         window.document.querySelector('script[type="application/ld+json"]')!.textContent || '{}',
       ),
     }));
-    expect(document.graph['@graph'].length).toBeGreaterThan(2);
+    const nodes: Record<string, unknown>[] = document.graph['@graph'];
+    const node = (type: string) => nodes.find((entry) => entry['@type'] === type);
+    expect(
+      nodes.some((entry) => JSON.stringify(entry['@type']) === '["Organization","LocalBusiness"]'),
+    ).toBeTruthy();
+    expect(
+      document.images.every((image) => image.alt.trim() && image.width && image.height),
+    ).toBeTruthy();
+    if (cfg.path !== '/') {
+      const crumbs = node('BreadcrumbList')?.itemListElement as { name: string; position: number }[];
+      expect(crumbs.map(({ name }) => name)).toEqual(document.crumbs);
+      expect(crumbs.map(({ position }) => position)).toEqual(crumbs.map((_, i) => i + 1));
+    }
+    if (cfg.path.startsWith('/services/')) {
+      const service = node('Service');
+      expect(service).toBeDefined();
+      expect(node('WebPage')?.mainEntity).toEqual({ '@id': service?.['@id'] });
+    }
+    if (cfg.path.startsWith('/products/')) {
+      expect(node('CollectionPage')).toBeDefined();
+      expect(node('Product')).toBeUndefined();
+    }
     expect(document.ids.length).toBe(new Set(document.ids).size);
     ids.set(cfg.path, new Set(document.ids));
     for (const a of document.anchors) {
@@ -52,13 +89,40 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
   }
   for (const [p, hashes] of targets)
     for (const h of hashes) expect(ids.get(p)?.has(h), p + '#' + h).toBeTruthy();
-  expect((await request.get('/services/full-numerology', { maxRedirects: 0 })).status()).toBe(301);
-  expect((await request.get('/unlisted-page')).status()).toBe(404);
-  expect((await request.get('/.env')).status()).toBe(404);
-  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
-  expect(await (await request.get('/sitemap.xml')).text()).toContain(
-    'https://swamimaivaastu.com/services/vastu',
+  for (const [source, target] of [
+    ['/services//full-numerology/index.html/?utm_source=test', '/services/numerology?utm_source=test'],
+    ['/terms-of-service/', '/terms'],
+    ['/cancellation-and-refund-policy', '/cancellation-refunds'],
+    ['/index.html', '/'],
+  ]) {
+    const redirect = await request.get(source, { maxRedirects: 0 });
+    expect(redirect.status()).toBe(301);
+    expect(redirect.headers().location).toBe(base + target);
+    expect(redirect.headers()['x-robots-tag']).toContain('noindex');
+    expect((await request.get(target, { maxRedirects: 0 })).status()).toBe(200);
+  }
+  for (const path of ['/unlisted-page', '/.env', '/coming-soon.html'])
+    expect((await request.get(path)).status()).toBe(404);
+  const previewRobots = await request.get('/robots.txt');
+  expect(await previewRobots.text()).toBe('User-agent: *\nDisallow: /\n');
+  const previewSitemap = await request.get('/sitemap.xml');
+  expect(previewSitemap.headers()['x-robots-tag']).toContain('noindex');
+  expect(await previewSitemap.text()).not.toContain('<loc>');
+  expect(await (await request.head('/sitemap.xml')).body()).toHaveLength(0);
+
+  const robots = await readFile('dist/robots.txt', 'utf8');
+  expect(robots).toContain('Sitemap: https://swamimaivaastu.com/sitemap.xml');
+  const liveSitemap = await readFile('dist/sitemap.xml', 'utf8');
+  const urls = [...liveSitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => url);
+  expect(urls).toEqual(
+    pages.filter((cfg) => !cfg.noindex).map((cfg) => 'https://swamimaivaastu.com' + cfg.path),
   );
+  const llms = await request.get('/llms.txt');
+  const resource = await llms.text();
+  expect(llms.headers()['x-robots-tag']).toContain('noindex');
+  expect(resource).toContain('## Consultations');
+  expect(resource).toContain('https://swamimaivaastu.com/services/vastu');
+  expect(resource).not.toContain('https://swamimaivaastu.com/appointment');
 });
 test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', async ({ page }) => {
   const errors: string[] = [];

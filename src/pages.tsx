@@ -30,6 +30,7 @@ export type Page = {
   body: React.ReactNode;
   parents?: [string, string][];
   schema?: Record<string, unknown>;
+  collection?: boolean;
   faq?: [string, string][];
   noindex?: boolean;
 };
@@ -281,7 +282,7 @@ function Story({ a }: { a: Article }) {
           Swamimai Vaastu / <time dateTime="2026-12-02">2 December 2026</time>
         </p>
       </header>
-      <Picture name={a.photo} priority />
+      <Picture name={a.photo} priority sizes="(min-width: 1500px) 1330px, 89vw" />
       <div className="prose">
         {a.sections.map(([h, p]) => (
           <section key={h}>
@@ -516,9 +517,10 @@ const sp: Page[] = offerings.map((o) => ({
   ],
   body: <Detail o={o} />,
   faq: offeringFaq(o),
+  collection: o.group === 'Objects',
   schema:
     o.group === 'Objects'
-      ? { '@type': 'CollectionPage', name: o.name, description: serviceGuides[o.slug].description }
+      ? undefined
       : {
           '@type': 'Service',
           name: o.name,
@@ -548,6 +550,7 @@ export const pages: Page[] = [
   },
   {
     path: '/products',
+    collection: true,
     title: 'Crystals & Rudraksha in Thane West',
     label: 'Crystals & Rudraksha',
     desc: 'Browse crystal and Rudraksha categories, see what to ask about and request current availability directly from Swamimai Vaastu.',
@@ -605,6 +608,7 @@ export const pages: Page[] = [
     path: '/appointment',
     title: 'Request a consultation or product enquiry',
     label: 'Request a session',
+    noindex: true,
     desc: 'Send a private enquiry about a consultation or piece, share your preferred time and choose how Swamimai Vaastu can reply.',
     body: <Booking />,
   },
@@ -669,13 +673,16 @@ export const pages: Page[] = [
     ),
   },
 ];
+function breadcrumbItems(p: Page): [string, string][] {
+  return [['Home', '/'], ...(p.parents || []), [p.label, p.path]];
+}
+
 export function content(p: Page, override?: React.ReactNode) {
-  const crumbs: [string, string][] = [['Home', '/'], ...(p.parents || []), [p.label, p.path]];
   return (
     <>
       <Header path={p.path} />
       <main id="main" tabIndex={-1}>
-        {p.path !== '/' && <Crumbs items={crumbs} />} {override ?? p.body}
+        {p.path !== '/' && <Crumbs items={breadcrumbItems(p)} />} {override ?? p.body}
       </main>
       <Footer path={p.path} />
     </>
@@ -693,25 +700,30 @@ export function graph(p: Page) {
       publisher: { '@id': bizId },
     },
     {
-      '@type': 'WebPage',
+      '@type': p.collection ? 'CollectionPage' : 'WebPage',
       '@id': url + '#page',
       url,
       name: p.title,
       description: p.desc,
+      inLanguage: 'en-IN',
       isPartOf: { '@id': profile.origin + '/#website' },
+      ...(p.path === '/' ? {} : { breadcrumb: { '@id': url + '#breadcrumb' } }),
+      ...(p.schema ? { mainEntity: { '@id': url + '#content' } } : {}),
     },
   ];
   if (p.path !== '/')
     list.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [['Home', '/'], ...(p.parents || []), [p.label, p.path]].map(([n, h], i) => ({
+      '@id': url + '#breadcrumb',
+      itemListElement: breadcrumbItems(p).map(([n, h], i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: n,
         item: profile.origin + h,
       })),
     });
-  if (p.schema) list.push({ ...p.schema, url });
+  if (p.schema)
+    list.push({ ...p.schema, '@id': url + '#content', url, mainEntityOfPage: { '@id': url + '#page' } });
   if (p.faq)
     list.push({
       '@type': 'FAQPage',
@@ -728,12 +740,14 @@ export function socialImage(photo?: Photo) {
   if (photo && photo !== 'still-life')
     return {
       url: profile.origin + '/images/' + photo + '-760.webp',
+      type: 'image/webp',
       width: 760,
       height: 506,
       alt: photos[photo],
     };
   return {
     url: profile.origin + '/images/social.jpg',
+    type: 'image/jpeg',
     width: 1200,
     height: 630,
     alt: 'Editorial still life of quartz and Rudraksha',

@@ -22,7 +22,7 @@ export function HoldingPage() {
         <main className="holding">
           <div className="notice">
             <a className="logo" href="/" aria-label="Swamimai Vaastu home">
-              <img src="/images/wordmark.webp" width="320" height="202" alt="Swamimai Vaastu" />
+              <img src="/images/wordmark.webp" width="320" height="203" alt="Swamimai Vaastu" />
             </a>
             <h1>Coming soon</h1>
             <p>Our new website for numerology, Vastu and personal readings is on its way.</p>
