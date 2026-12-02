@@ -308,19 +308,15 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   expect(
-    await page
-      .locator('.consultation-medallion')
-      .evaluate((e) => getComputedStyle(e, '::before').animationName),
-  ).toBe('medallion-arrive');
+    await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
+  ).toBe('practice-image-arrive');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   expect(
-    await page
-      .locator('.consultation-medallion')
-      .evaluate((e) => getComputedStyle(e, '::before').animationName),
+    await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'My home or workspace' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /My home or workspace/ })).toHaveAttribute(
     'href',
     '/services/vastu',
   );

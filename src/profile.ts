@@ -20,6 +20,7 @@ export const profile = {
   closedDates: [] as string[],
 };
 export const photos = {
+  practice: 'A brass compass and Rudraksha beads beside a floor plan on a sunlit walnut table',
   'still-life': 'A pale quartz cluster, brass compass and Rudraksha beads on sunlit stone',
   numbers: 'A journal with a hand-drawn number square beside a fountain pen',
   space: 'A brass compass and wooden house model resting on a floor plan',

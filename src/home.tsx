@@ -3,52 +3,34 @@ import { Arrow, Button, Picture, Faq, Icon } from './components';
 import { generalFaq } from './information';
 import { profile } from './profile';
 import { articles } from './journal';
-const startingPoints = [
-  ['My name or birth date', '/services/numerology'],
-  ['My home or workspace', '/services/vastu'],
-  ['A question I’m reflecting on', '/services/tarot-reading'],
-] as const;
-
 export function HomeHero() {
   return (
-    <section className="consultation-hero" aria-labelledby="consultation-title">
-      <div className="wrap">
-        <div className="consultation-intro">
+    <section className="practice-hero" aria-labelledby="consultation-title">
+      <div className="wrap practice-hero-layout">
+        <div className="practice-hero-copy">
+          <a className="practice-location" href="/contact">
+            <Icon kind="pin" /> Thane West, Maharashtra
+          </a>
           <h1 id="consultation-title">Numerology &amp; Vastu consultations</h1>
-          <p>Explore your name, birth date or space through numerology, Vastu Shastra and tarot.</p>
-        </div>
-        <div className="consultation-panel">
-          <div className="consultation-choices">
-            <h2>What brings you here?</h2>
-            <ul>
-              {startingPoints.map(([label, href]) => (
-                <li key={href}>
-                  <a href={href}>
-                    {label} <Arrow diagonal />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <div className="actions" data-primary-enquiry="">
-              <Button href="/appointment">Request a consultation</Button>
-            </div>
-            <a className="consultation-location" href="/contact">
-              <Icon kind="pin" /> Thane West, Maharashtra
-            </a>
+          <p>
+            Bring a question about your name, birth date, home or a decision you’re working through.
+            We’ll help you find a consultation that fits.
+          </p>
+          <div className="actions" data-primary-enquiry="">
+            <Button href="/appointment">Request a consultation</Button>
+            <Button href="/services" secondary>
+              Explore consultations
+            </Button>
           </div>
-          <figure className="consultation-figure">
-            <div className="consultation-medallion">
-              <div className="consultation-image">
-                <Picture
-                  name="still-life"
-                  priority
-                  sizes="(max-width: 720px) 65vw, (max-width: 1150px) 28vw, 314px"
-                />
-              </div>
-            </div>
-            <figcaption>Illustrated study of quartz and Rudraksha</figcaption>
-          </figure>
         </div>
+        <figure className="practice-hero-figure">
+          <Picture
+            name="practice"
+            priority
+            sizes="(max-width: 760px) 90vw, (min-width: 1460px) 705px, 50vw"
+          />
+          <figcaption>Editorial illustration</figcaption>
+        </figure>
       </div>
     </section>
   );
@@ -79,7 +61,7 @@ export function Home() {
       <HomeHero />
       <section id="offerings" className="section wrap first-section">
         <div className="section-head">
-          <h2>Find a consultation</h2>
+          <h2>Find the right consultation</h2>
           <Button secondary href="/services">
             All consultations
           </Button>
@@ -108,7 +90,7 @@ export function Home() {
           <div className="decision-links">
             <a data-reveal="" href="/services/vastu">
               <span>
-                I’m planning the layout of a flat <strong>Vastu consultation</strong>
+                My home or workspace <strong>Vastu consultation</strong>
               </span>
               <Arrow diagonal />
             </a>

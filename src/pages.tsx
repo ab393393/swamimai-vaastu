@@ -72,7 +72,7 @@ function Services() {
         title="Consultations in Thane West"
         intro="Compare full, name, mobile and Vedic numerology, Vastu Shastra for your space, and personal readings including tarot and Reiki. Choose the page that answers your question."
       />
-      <div className="wrap finder" data-finder="">
+      <div className="wrap finder practice-directory" data-finder="">
         <nav className="topic-nav" aria-label="Browse consultations">
           {finderGroups.map(([g, k]) => (
             <a key={k} href={'#' + k}>
@@ -162,38 +162,45 @@ function Detail({ o }: { o: Offering }) {
   const title = product ? o.name + ' in Thane West' : o.name;
   return (
     <>
-      <section className="wrap detail-hero">
-        <div>
-          <p className="meta">
-            <a href={product ? '/products' : '/services'}>
-              {product ? 'Crystals & Rudraksha' : o.group}
-            </a>
-          </p>
-          <h1>{title}</h1>
-          <p>{o.summary}</p>
-          {!product && (
-            <a className="detail-location" href="/contact">
-              <Icon kind="pin" /> Thane West, Maharashtra
-            </a>
-          )}
-          <Button href={requestPath(o)}>
-            {product ? 'Ask about ' + o.name : 'Enquire about this session'}
-          </Button>
+      <section className="detail-hero-band">
+        <div className="wrap detail-hero">
+          <div>
+            <p className="meta">
+              <a href={product ? '/products' : '/services'}>
+                {product ? 'Crystals & Rudraksha' : o.group}
+              </a>
+            </p>
+            <h1>{title}</h1>
+            <p>{o.summary}</p>
+            {!product && (
+              <a className="detail-location" href="/contact">
+                <Icon kind="pin" /> Thane West, Maharashtra
+              </a>
+            )}
+            <Button href={requestPath(o)}>
+              {product ? 'Ask about ' + o.name : 'Request this consultation'}
+            </Button>
+            {!product && (
+              <p className="detail-booking-note">
+                We’ll confirm the fee, format and availability with you.
+              </p>
+            )}
+          </div>
+          <figure>
+            <Picture name={o.photo} priority />
+            <figcaption>Editorial illustration</figcaption>
+          </figure>
         </div>
-        <figure>
-          <Picture name={o.photo} priority />
-          <figcaption>Illustrative still life</figcaption>
-        </figure>
       </section>
       <div className="wrap editorial">
-        <aside className="editorial-index">
+        <nav className="editorial-index" aria-label="On this page">
           <h2>On this page</h2>
           <a href="#quick-answer">Quick answer</a>
           <a href="#fit">{product ? 'Choosing a piece' : 'Who it suits'}</a>
           <a href="#expect">{product ? 'What to ask' : 'What to expect'}</a>
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
-        </aside>
+        </nav>
         <div>
           <section className="answer-panel" id="quick-answer" data-reveal="">
             <h2>{guide.question}</h2>

@@ -18,9 +18,15 @@ export function Booking({
       <aside>
         <h1>Request a consultation</h1>
         <p>
-          Choose a reading, ask about your space, or enquire about a piece. We’ll confirm the details
-          with you before you book.
+          Tell us what you’d like to discuss and how to contact you. You can include a preferred time if
+          that helps.
         </p>
+        <div className="booking-next">
+          <h2>What happens next</h2>
+          <p>
+            We’ll reply using your chosen contact method to confirm availability, the format and the fee.
+          </p>
+        </div>
         <div className="aside-rule">
           <p>
             <Icon kind="pin" /> {profile.locality}, {profile.region}

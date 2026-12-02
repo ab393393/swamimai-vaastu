@@ -128,7 +128,8 @@ export function Picture({
   className?: string;
   sizes?: string;
 }) {
-  const widths = name === 'still-life' ? [520, 680, 850, 1380] : [420, 760];
+  const widths =
+    name === 'still-life' ? [520, 680, 850, 1380] : name === 'practice' ? [520, 850, 1380] : [420, 760];
   const size = widths.at(-1)!;
   return (
     <img
