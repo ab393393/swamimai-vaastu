@@ -1,7 +1,7 @@
 import React from 'react';
 import { offerings } from './offerings';
 import { dateInIndia, profile } from './profile';
-import { ContactChannels, Icon, PageTop } from './components';
+import { ContactChannels, EnquirySubmit, Icon, PageTop } from './components';
 import { timeSlots } from './enquiry';
 export function Booking({
   topic = '',
@@ -85,11 +85,6 @@ export function Booking({
               />
               <div className="festival" data-festival="">
                 <span data-festival-message="" role="status"></span>
-                <span className="festival-effects" aria-hidden="true">
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <i key={i} />
-                  ))}
-                </span>
               </div>
             </div>
             <div>
@@ -142,12 +137,10 @@ export function Booking({
           <p className="small">
             We use your details to reply to this request. <a href="/privacy">Read our privacy policy</a>.
           </p>
+          <EnquirySubmit />
           <p className="form-status" role="status" aria-live="polite" tabIndex={-1}>
             {error}
           </p>
-          <button className="button" type="submit">
-            Send enquiry
-          </button>
         </form>
         <aside className="booking-next">
           <h2>What happens next</h2>

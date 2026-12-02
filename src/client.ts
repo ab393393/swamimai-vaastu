@@ -15,49 +15,105 @@ if (homeAction && dock && 'IntersectionObserver' in window) {
   });
   observer.observe(homeAction);
 }
+const motionEase = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const fromPointer = (event: MouseEvent) => event.detail > 0;
 for (const dropdown of document.querySelectorAll<HTMLDetailsElement>('.services-dropdown')) {
+  const trigger = dropdown.querySelector('summary')!;
+  trigger.addEventListener('click', (event) => {
+    dropdown.toggleAttribute('data-pointer-motion', fromPointer(event) && !reduce.matches);
+  });
+  const close = () => {
+    dropdown.removeAttribute('data-pointer-motion');
+    dropdown.open = false;
+  };
   dropdown.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && dropdown.open) {
       event.stopPropagation();
-      dropdown.open = false;
-      dropdown.querySelector('summary')?.focus();
+      close();
+      trigger.focus();
     }
   });
   document.addEventListener('click', (event) => {
-    if (dropdown.open && !dropdown.contains(event.target as Node)) dropdown.open = false;
+    if (dropdown.open && !dropdown.contains(event.target as Node)) close();
   });
   dropdown.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && !dropdown.contains(event.relatedTarget))
-      dropdown.open = false;
+    if (event.relatedTarget instanceof Node && !dropdown.contains(event.relatedTarget)) close();
+  });
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) dropdown.removeAttribute('data-pointer-motion');
   });
 }
 const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
 if (menu) {
   const summary = menu.querySelector('summary')!;
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menu.open) {
-      menu.open = false;
+  const nav = menu.querySelector('nav')!;
+  const canAnimate = CSS.supports('selector(details::details-content)') && Boolean(nav.animate);
+  let animation: Animation | undefined;
+  const stopMotion = () => {
+    animation?.cancel();
+    animation = undefined;
+    menu.removeAttribute('data-exiting');
+    nav.inert = false;
+  };
+  const dismiss = () => {
+    menu.open = false;
+    stopMotion();
+  };
+  summary.addEventListener('click', (event) => {
+    if (!fromPointer(event) || reduce.matches || !canAnimate) {
+      stopMotion();
+      return;
+    }
+    event.preventDefault();
+    const opening = !menu.open;
+    const shown = { opacity: '1', transform: 'translateY(0px)' };
+    const folded = { opacity: '0.88', transform: 'translateY(-4px)' };
+    let start = opening ? folded : shown;
+    if (animation) {
+      const { opacity, transform } = getComputedStyle(nav);
+      start = { opacity, transform };
+      animation.cancel();
+    }
+    if (!opening && nav.contains(document.activeElement)) summary.focus();
+    menu.toggleAttribute('data-exiting', !opening);
+    menu.open = opening;
+    nav.inert = !opening;
+    const current = nav.animate([start, opening ? shown : folded], {
+      duration: opening ? 160 : 120,
+      easing: motionEase,
+      fill: 'both',
+    });
+    animation = current;
+    void current.finished.then(
+      () => {
+        if (animation === current) stopMotion();
+      },
+      () => {},
+    );
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && (menu.open || animation)) {
+      dismiss();
       summary.focus();
     }
   });
-  document.addEventListener('click', (e) => {
-    if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  document.addEventListener('click', (event) => {
+    if ((menu.open || animation) && !menu.contains(event.target as Node)) dismiss();
   });
   menu.addEventListener('focusout', (event) => {
-    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) menu.open = false;
+    if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) dismiss();
   });
-  menu.addEventListener('toggle', async () => {
-    if (menu.open && !reduce.matches && !summary.matches(':focus-visible')) {
-      const { animate } = await import('motion/mini');
-      const nav = menu.querySelector('nav');
-      if (nav && menu.open)
-        animate(
-          nav,
-          { opacity: [0.8, 1], transform: ['translateY(-3px)', 'translateY(0px)'] },
-          { duration: 0.16 },
-        );
-    }
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) stopMotion();
   });
+}
+const receipt = document.querySelector('#receipt-ref:not(:empty)');
+if (receipt) {
+  const suppressReceiptMotion = () => {
+    if (reduce.matches) receipt.setAttribute('data-motion-suppressed', '');
+  };
+  suppressReceiptMotion();
+  reduce.addEventListener('change', suppressReceiptMotion);
 }
 const finder = document.querySelector<HTMLElement>('[data-finder]');
 if (finder) {
@@ -114,9 +170,7 @@ if (form) {
       date.value && !validDay(date.value) ? 'Choose an available date within the next year.' : '',
     );
     const msg = occasion(date.value);
-    const el = form.querySelector<HTMLElement>('[data-festival]')!;
-    el.dataset.kind = msg;
-    el.querySelector('[data-festival-message]')!.textContent = msg
+    form.querySelector('[data-festival-message]')!.textContent = msg
       ? msg + ' on your selected date.'
       : '';
   };
@@ -138,8 +192,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
     busy = true;
     const data = Object.fromEntries(new FormData(form));
     submit.disabled = true;
-    form.setAttribute('aria-busy', 'true');
-    submit.textContent = 'Sending…';
+    submit.setAttribute('aria-busy', 'true');
     status.textContent = 'Sending your enquiry…';
     try {
       const r = await fetch(form.action, {
@@ -171,13 +224,11 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
           ? 'The connection was interrupted. Your details are still here. Retry to check the same request.'
           : e.message;
       const widget = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
-      if (widget) widget.reset();
-      status.focus();
-    } finally {
       busy = false;
       submit.disabled = false;
-      submit.textContent = 'Send enquiry';
-      form.removeAttribute('aria-busy');
+      submit.removeAttribute('aria-busy');
+      if (widget) widget.reset();
+      status.focus();
     }
   });
 }

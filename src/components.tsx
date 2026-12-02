@@ -71,7 +71,9 @@ const consultations = offerings.filter((offering) => offering.group !== 'Objects
 function ServicesDropdown({ path }: { path: string }) {
   return (
     <details className="services-dropdown">
-      <summary>Services</summary>
+      <summary>
+        Services <span className="services-chevron" aria-hidden="true" />
+      </summary>
       <ul>
         <li>
           <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>
@@ -156,6 +158,14 @@ export function Button({
       {children}
       <Arrow diagonal={!secondary} />
     </a>
+  );
+}
+export function EnquirySubmit() {
+  return (
+    <button className="button enquiry-submit" type="submit">
+      <span>Send enquiry</span>
+      <span className="enquiry-pending">Sending…</span>
+    </button>
   );
 }
 export function Picture({

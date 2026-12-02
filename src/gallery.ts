@@ -1,6 +1,3 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-const gallerySettings = { step: 110, duration: 0.9, thumb: 22 };
 export function initGallery() {
   const root = document.querySelector<HTMLElement>('[data-gallery]');
   if (!root) return;
@@ -51,9 +48,12 @@ export function initGallery() {
       raf = 0;
     });
   }
-  prev.onclick = () => choose(current - 1);
-  next.onclick = () => choose(current + 1);
-  picks.forEach((p, j) => (p.onclick = () => choose(j)));
+  prev.onclick = (event) => choose(current - 1, event.detail > 0);
+  next.onclick = (event) => choose(current + 1, event.detail > 0);
+  picks.forEach((pick, index) => (pick.onclick = (event) => choose(index, event.detail > 0)));
+  motion.addEventListener('change', () => {
+    if (!motion.matches) track.scrollTo({ left: track.scrollLeft, behavior: 'instant' });
+  });
   track.addEventListener('scroll', onScroll, { passive: true });
   track.addEventListener('keydown', (e) => {
     if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) {
@@ -69,27 +69,6 @@ export function initGallery() {
     }
   });
   setActive(0);
-  gsap.registerPlugin(ScrollTrigger);
-  const mm = gsap.matchMedia();
-  mm.add('(prefers-reduced-motion:no-preference) and (pointer:fine)', () => {
-    gsap.fromTo(
-      track,
-      { y: gallerySettings.thumb / 2, x: -gallerySettings.thumb / 4 },
-      {
-        x: 0,
-        y: 0,
-        duration: gallerySettings.duration,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: root,
-          start: 'top bottom',
-          end: '+=' + gallerySettings.step,
-          scrub: 0.2,
-        },
-        clearProps: 'transform',
-      },
-    );
-  });
   const model = document.querySelector<HTMLButtonElement>('#start-model');
   const feedback = document.querySelector<HTMLElement>('#model-status');
   if (model && feedback) {
@@ -121,24 +100,7 @@ export function initGallery() {
   const panel = document.querySelector('.shape-study');
   if (panel) {
     panel.querySelector('div')?.appendChild(jump);
-    jump.addEventListener('click', async () => {
-      if (motion.matches && matchMedia('(pointer:fine)').matches) {
-        try {
-          const { default: Lenis } = await import('lenis');
-          const l = new Lenis({ autoRaf: true, smoothWheel: false });
-          l.scrollTo(root, {
-            duration: 0.45,
-            onComplete: () => {
-              l.destroy();
-              track.focus({ preventScroll: true });
-            },
-          });
-          setTimeout(() => l.destroy(), 1000);
-          return;
-        } catch {
-          /* Native fallback. */
-        }
-      }
+    jump.addEventListener('click', () => {
       root.scrollIntoView();
       track.focus({ preventScroll: true });
     });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink } from './components';
+import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink, EnquirySubmit } from './components';
 import { generalFaq } from './information';
 import { articles } from './journal';
 import { propertyTypes } from './enquiry';
@@ -123,10 +123,8 @@ function PropertyEnquiry() {
           <p className="small">
             We use these details to reply. <a href="/privacy">Read our privacy policy</a>.
           </p>
+          <EnquirySubmit />
           <p className="form-status" role="status" aria-live="polite" tabIndex={-1} />
-          <button className="button" type="submit">
-            Send enquiry
-          </button>
         </form>
       </div>
     </section>

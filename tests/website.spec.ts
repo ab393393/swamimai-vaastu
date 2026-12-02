@@ -217,6 +217,19 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   await page.locator('[type=submit]').click();
   await expect(page).toHaveURL(/thank-you/);
   await expect(page.locator('#receipt-ref')).toContainText(receipt);
+  expect(
+    await page
+      .locator('#receipt-ref')
+      .evaluate((element) => getComputedStyle(element, '::before').animationName),
+  ).toBe('receipt-rule-in');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('#receipt-ref')).toHaveAttribute('data-motion-suppressed', '');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(
+    await page
+      .locator('#receipt-ref')
+      .evaluate((element) => getComputedStyle(element, '::before').animationName),
+  ).toBe('none');
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: base });
   const native = await ctx.newPage();
   await native.goto('/appointment?topic=crystals');
@@ -337,15 +350,13 @@ test('answer-first copy and visible FAQ details match structured data', async ({
   });
 });
 
-test('homepage motion uses a reduced-motion fallback and calendar selects a real festival date', async ({
-  page,
-}) => {
+test('hero is static and the calendar displays a static festival message', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   expect(
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
-  ).toBe('practice-image-arrive');
+  ).toBe('none');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   expect(
@@ -370,7 +381,7 @@ test('homepage motion uses a reduced-motion fallback and calendar selects a real
   await expect(page.locator('#date')).toHaveValue('2026-12-25');
   await expect(page.locator('#date')).toBeFocused();
   await expect(page.locator('[data-festival-message]')).toHaveText('Christmas on your selected date.');
-  await expect(page.locator('.festival-effects i').first()).toBeHidden();
+  await expect(page.locator('.festival-effects')).toHaveCount(0);
   await page.locator('#date').fill('2026-12-24');
   await expect(page.locator('[data-festival-message]')).toBeEmpty();
 });
@@ -399,4 +410,134 @@ test('mobile navigation fits at 320px with enlarged text and dismisses when focu
   await menu.getByRole('link', { name: 'Book a Consultation' }).focus();
   await page.keyboard.press('Tab');
   await expect(menu).not.toHaveAttribute('open', '');
+});
+
+test('mobile menu reverses from its visible state and reduced motion clears an exit', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const menu = page.locator('.mobile-menu');
+  const trigger = menu.locator(':scope > summary');
+  const panel = menu.locator('nav');
+  if (await page.evaluate(() => CSS.supports('selector(details::details-content)'))) {
+    const reversal = await menu.evaluate((element) => {
+      const nav = element.querySelector('nav')!;
+      const trigger = element.querySelector('summary')!;
+      const click = () => {
+        trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+        const animation = nav.getAnimations()[0]!;
+        const effect = animation.effect as KeyframeEffect;
+        animation.pause();
+        animation.currentTime = 35;
+        const { transform, opacity } = getComputedStyle(nav);
+        const [first] = effect.getKeyframes();
+        return {
+          open: element.hasAttribute('open'),
+          inert: nav.inert,
+          visible: getComputedStyle(element, '::details-content').contentVisibility === 'visible',
+          duration: effect.getTiming().duration,
+          first: [first.transform, first.opacity],
+          current: [transform, opacity],
+        };
+      };
+      const opening = click();
+      const closing = click();
+      const reopening = click();
+      click();
+      return { opening, closing, reopening };
+    });
+    expect(reversal.opening).toMatchObject({ open: true, inert: false, duration: 160 });
+    expect(reversal.closing).toMatchObject({
+      open: false,
+      inert: true,
+      visible: true,
+      duration: 120,
+      first: reversal.opening.current,
+    });
+    expect(reversal.reopening).toMatchObject({
+      open: true,
+      inert: false,
+      duration: 160,
+      first: reversal.closing.current,
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(menu).not.toHaveAttribute('data-exiting', '');
+    await expect(panel).toBeHidden();
+  } else {
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  }
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  expect(await panel.evaluate((element) => element.getAnimations().length)).toBe(0);
+});
+
+test('pending enquiry label keeps the submit button in place', async ({ page }) => {
+  await page.goto('/appointment?topic=vastu');
+  await page.locator('#name').fill('Synthetic motion QA');
+  await page.locator('#contact').fill('motion@example.invalid');
+  let respond!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    respond = resolve;
+  });
+  await page.route('**/api/enquiries', async (route) => {
+    await pending;
+    await route.fulfill({ status: 400, json: { error: 'Retry using the enquiry form.' } });
+  });
+  const button = page.locator('.enquiry-submit');
+  const dimensions = () =>
+    button.evaluate((element) => {
+      const control = element as HTMLElement;
+      return [control.offsetWidth, control.offsetHeight, control.offsetTop];
+    });
+  const rest = await dimensions();
+  try {
+    await button.click();
+    await expect(page.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(await dimensions()).toEqual(rest);
+  } finally {
+    respond();
+  }
+  await expect(page.locator('.form-status')).toContainText('Retry using the enquiry form.');
+  await expect(page.getByRole('button', { name: 'Send enquiry' })).toBeEnabled();
+});
+
+test('services and WhatsApp use pointer feedback while keyboard and reduced motion stay instant', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const disclosure = page.locator('.wide-nav .services-dropdown');
+  const summary = disclosure.locator('summary');
+  const chevron = disclosure.locator('.services-chevron');
+  const duration = () =>
+    chevron.evaluate((element) => getComputedStyle(element, '::before').transitionDuration);
+  await summary.click();
+  await expect(disclosure.getByRole('link', { name: 'All services' })).toBeVisible();
+  expect(await duration()).toBe('0.15s');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(disclosure).not.toHaveAttribute('open', '');
+  expect(await duration()).toBe('0s');
+  const whatsapp = page.locator('.practice-hero [data-track="whatsapp"]');
+  const arrow = whatsapp.locator('svg');
+  await whatsapp.hover();
+  await expect(whatsapp).toHaveCSS('text-decoration-line', 'underline');
+  await page.mouse.down();
+  await expect(arrow).toHaveCSS('transform', 'matrix(0.96, 0, 0, 0.96, 0, 0)');
+  await expect(arrow).toHaveCSS('transition-duration', '0s');
+  await expect(whatsapp).toHaveCSS('transform', 'none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(arrow).toHaveCSS('transform', 'none');
+  await page.mouse.move(0, 200);
+  await page.mouse.up();
+  await summary.click();
+  await expect(disclosure).toHaveAttribute('open', '');
+  expect(await duration()).toBe('0s');
 });
