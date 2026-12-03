@@ -1714,26 +1714,63 @@ body[data-page='/'] .foot-base {
 .consultation-index-heading h2 {
   text-wrap: balance;
 }
-.consultation-grid {
+.consultation-gallery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  text-align: start;
+}
+.consultation-gallery-actions,
+.consultation-gallery-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.consultation-gallery-actions {
+  justify-content: space-between;
+  gap: 1.1rem;
+}
+.consultation-gallery-controls button {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(0.8rem, 1.6vw, 1.5rem);
-  list-style: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  color: var(--forest);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+}
+.consultation-gallery-controls button:first-child svg {
+  rotate: 180deg;
+}
+.consultation-gallery-controls button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+.consultation-gallery {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--edge) var(--landing-soft);
+  scrollbar-width: thin;
+}
+.consultation-choices[data-gallery-ready] .consultation-gallery {
+  scrollbar-width: none;
 }
 .consultation-choices[data-scroll-gallery] .consultation-gallery {
   overflow: hidden;
+  scroll-snap-type: none;
 }
-.consultation-choices[data-scroll-gallery] .consultation-grid {
+.consultation-grid {
+  display: grid;
   grid-auto-flow: column;
-  grid-template-columns: none;
   grid-auto-columns: min(38%, 30rem);
-}
-.consultation-choices[data-scroll-gallery] .consultation-image {
-  aspect-ratio: 1.65;
-}
-.consultation-choices[data-scroll-gallery] .consultation-link:focus-visible::after {
-  outline-offset: -5px;
+  gap: clamp(0.8rem, 1.6vw, 1.5rem);
+  list-style: none;
+  padding: 0;
 }
 .consultation-choice {
   position: relative;
@@ -1749,7 +1786,8 @@ body[data-page='/'] .foot-base {
 }
 .consultation-image {
   width: 100%;
-  aspect-ratio: 1.32;
+  aspect-ratio: 1.65;
+  max-block-size: 34svh;
   object-fit: cover;
 }
 .consultation-card-copy {
@@ -1779,13 +1817,16 @@ body[data-page='/'] .foot-base {
 }
 .consultation-link:focus-visible::after {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: -5px;
 }
 .consultation-photo-note {
   margin-block-start: 0.65rem;
   font-size: 0.8rem;
 }
 @media (hover: hover) and (pointer: fine) {
+  .consultation-gallery-controls button:hover:not([aria-disabled='true']) {
+    background: var(--landing-sage);
+  }
   .consultation-choice:hover {
     background: var(--landing-sage);
   }
@@ -1802,9 +1843,25 @@ body[data-page='/'] .foot-base {
     transform: translateX(4px);
   }
 }
-@media (max-width: 1040px) {
+@media (prefers-reduced-motion: no-preference) {
+  .consultation-choices:not([data-scroll-gallery]) .consultation-gallery {
+    scroll-snap-type: x proximity;
+  }
+  .consultation-choice {
+    scroll-snap-align: start;
+  }
+}
+@media (max-width: 1040px), (pointer: coarse) {
   .consultation-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: min(84%, 26rem);
+  }
+  .consultation-image {
+    aspect-ratio: 1.32;
+  }
+}
+@media (max-width: 540px) {
+  .consultation-gallery-actions {
+    width: 100%;
   }
 }
 .practice-principles {
@@ -2484,30 +2541,6 @@ body[data-page='/'] .foot-base {
   .principles-layout,
   .property-layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 540px) {
-  .consultation-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 1040px) and (prefers-reduced-motion: no-preference),
-  (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .consultation-gallery {
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    scroll-snap-type: x proximity;
-  }
-  .consultation-gallery .consultation-grid {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: min(84%, 26rem);
-  }
-  .consultation-gallery .consultation-choice {
-    scroll-snap-align: start;
-  }
-  .consultation-gallery .consultation-link:focus-visible::after {
-    outline-offset: -5px;
   }
 }
 @media (max-width: 520px) {

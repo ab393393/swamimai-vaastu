@@ -809,10 +809,10 @@ test('editorial hovers, sticky media and the FAQ preserve native interaction', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
 
-test('the consultation gallery pins, tracks scroll and falls back to an accessible layout', async ({
+test('the consultation gallery pins on a short desktop and remains browsable without pinning', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1563, height: 647 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#choose-a-consultation');
 
@@ -860,7 +860,15 @@ test('the consultation gallery pins, tracks scroll and falls back to an accessib
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(section).not.toHaveAttribute('data-scroll-gallery', '');
   await expect(panel).not.toHaveCSS('position', 'fixed');
-  expect(await gallery.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  await expect(gallery).toHaveCSS('overflow-x', 'auto');
+  const previous = section.getByRole('button', { name: 'Previous consultation' });
+  await previous.focus();
+  await gallery.evaluate((element) => (element.scrollLeft = 0));
+  await expect(previous).toBeDisabled();
+  await section.getByRole('button', { name: 'Next consultation' }).click();
+  await expect.poll(offset).toBeGreaterThan(0.3);
+  await previous.click();
+  await expect.poll(offset).toBe(0);
 
   await page.setViewportSize({ width: 375, height: 812 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });

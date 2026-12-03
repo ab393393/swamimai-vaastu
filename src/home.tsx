@@ -68,13 +68,27 @@ function ConsultationChoices() {
       aria-labelledby="consultations-title"
     >
       <div className="wrap consultation-index">
-        <div className="consultation-index-heading">
+        <div className="consultation-index-heading consultation-gallery-heading">
           <h2 id="consultations-title">Choose a consultation</h2>
-          <Button secondary href="/services">
-            All services
-          </Button>
+          <div className="consultation-gallery-actions">
+            <Button secondary href="/services">
+              All services
+            </Button>
+            <div className="consultation-gallery-controls" hidden>
+              <button
+                type="button"
+                aria-label="Previous consultation"
+                aria-controls="consultation-cards"
+              >
+                <Arrow />
+              </button>
+              <button type="button" aria-label="Next consultation" aria-controls="consultation-cards">
+                <Arrow />
+              </button>
+            </div>
+          </div>
         </div>
-        <div className="consultation-gallery" data-lenis-prevent-horizontal="">
+        <div className="consultation-gallery" id="consultation-cards" data-lenis-prevent-horizontal="">
           <ul className="consultation-grid" role="list">
             {featuredConsultations.map(([slug, title]) => {
               const offering = offerings.find((item) => item.slug === slug)!;
