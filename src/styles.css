@@ -1,5 +1,5 @@
 /* Hallmark — editorial redesign. Posture: restrained. Shape: architectural folio. Material: existing wordmark, illustrations and practice guidance. */
-/* Critique — open with a full-width practice study and centred display type, then give the four consultations a ruled index on forest green. */
+/* Critique — keep the practice study in natural light, lift the reading surface to ivory, and give each consultation its own photographic plate. */
 /* Hallmark · waive 49b · long source labels take up to two lines on small screens · preserve the Vaastu service names and the existing footer language */
 @import '@astryxdesign/core/astryx.css' layer(studio-library);
 @import 'tailwindcss/theme.css' layer(theme);
@@ -38,7 +38,6 @@
   --gold: #765c34;
   --line: #d8cfbf;
   --edge: #827455;
-  --dark: #1e3a2f;
   --on-dark: #faf8f5;
   --light-muted: #e7dfd1;
   --error: #8b2c28;
@@ -54,9 +53,12 @@
   --section: clamp(3.5rem, 7vw, 6.5rem);
   --max: 1280px;
   --studio-control-radius: 6px;
-  --hero-shade: rgb(18 21 15 / 0.77);
-  --hero-edge: rgb(18 21 15 / 0.39);
-  --hero-lift: rgb(18 21 15 / 0.3);
+  --landing-paper: #fafbf4;
+  --landing-sage: #e6eadc;
+  --landing-soft: #f0f3e9;
+  --landing-line: #c5cebc;
+  --landing-olive: #43563a;
+  --hero-panel: rgb(250 251 244 / 0.96);
   --rule-on-dark: rgba(250, 248, 245, 0.28);
   --color-accent: var(--forest);
   --color-on-accent: var(--on-dark);
@@ -97,7 +99,7 @@ a {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
-:where(.objects-band, .foot) :focus-visible {
+:where(.foot) :focus-visible {
   outline-color: var(--focus-on-dark);
 }
 :where(a, button, summary) {
@@ -356,8 +358,8 @@ figure {
   font-size: 0.97rem;
 }
 .objects-band {
-  background: var(--dark);
-  color: var(--on-dark);
+  background: var(--landing-sage);
+  color: var(--ink);
 }
 .band-content {
   display: grid;
@@ -375,14 +377,9 @@ figure {
   font-size: clamp(3.1rem, 5.2vw, 5.7rem);
 }
 .band-content p {
-  color: var(--light-muted);
+  color: var(--muted);
   margin: 1rem 0 1.45rem;
   max-width: 40ch;
-}
-.band-content .button {
-  background: var(--on-dark);
-  color: var(--ink);
-  border-color: var(--on-dark);
 }
 .journal-list a {
   display: grid;
@@ -1003,10 +1000,6 @@ details[open] > summary .plus::after {
     background: var(--forest-deep);
     border-color: var(--forest-deep);
   }
-  .band-content .button:hover {
-    background: var(--light-muted);
-    border-color: var(--light-muted);
-  }
   .outline:hover:not(:disabled) {
     background: var(--paper2);
     border-color: var(--forest);
@@ -1266,7 +1259,7 @@ details[open] > summary .plus::after {
 }
 .band-content figcaption {
   padding-top: 0.45rem;
-  color: var(--light-muted);
+  color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.4;
 }
@@ -1357,9 +1350,6 @@ a[data-track='whatsapp']:active,
 @media (prefers-reduced-motion: reduce) {
   .button:active:not(:disabled) {
     background: var(--forest-deep);
-  }
-  .band-content .button:active {
-    background: var(--light-muted);
   }
   .outline:active:not(:disabled) {
     background: var(--paper2);
@@ -1637,73 +1627,68 @@ a[data-track='whatsapp']:active,
 }
 
 /* Editorial homepage */
-body[data-page='/'] .mast {
-  background: var(--forest-deep);
-  color: var(--on-dark);
-  border-bottom-color: var(--rule-on-dark);
+body[data-page='/'] {
+  --paper: var(--landing-paper);
+  --paper2: var(--landing-soft);
+  --line: var(--landing-line);
+  --forest: var(--landing-olive);
+  --focus-on-dark: var(--focus);
 }
-body[data-page='/'] .mast .brand img {
-  mix-blend-mode: normal;
-}
-body[data-page='/'] .mast :is(.services-panel, .mobile-menu nav) {
+body[data-page='/'] .foot {
+  background: var(--landing-sage);
   color: var(--ink);
 }
-body[data-page='/'] .mast :focus-visible,
-:where(.practice-hero, .consultation-choices) :focus-visible {
-  outline-color: var(--focus-on-dark);
+body[data-page='/'] :is(.foot-top p, .foot-base) {
+  color: var(--muted);
 }
-body[data-page='/'] .mast :is(.services-panel, .mobile-menu nav) :focus-visible {
-  outline-color: var(--focus);
+body[data-page='/'] .foot .text-link {
+  color: var(--forest);
 }
-body[data-page='/'] .mast .nav-cta,
-.practice-hero .hero-cta {
-  background: var(--on-dark);
-  border-color: var(--on-dark);
-  color: var(--forest-deep);
+body[data-page='/'] .foot-base {
+  border-top-color: var(--landing-line);
 }
 .practice-hero {
   position: relative;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  min-block-size: clamp(35rem, calc(100svh - 73px), 58rem);
-  padding-block: clamp(4rem, 10vh, 7rem);
-  background: var(--forest-deep);
-  color: var(--on-dark);
+  place-items: center;
+  min-block-size: clamp(34rem, 76svh, 47rem);
+  margin-block: clamp(0.85rem, 2vw, 1.65rem);
+  padding: clamp(2.75rem, 7vw, 5.4rem) clamp(1.25rem, 4vw, 4rem);
+  background: var(--landing-sage);
+  border-radius: 12px;
   text-align: center;
 }
 .practice-hero-copy {
   position: relative;
   z-index: 1;
+  width: min(100%, 45rem);
+  padding: clamp(1.65rem, 4vw, 3.25rem);
+  background: var(--hero-panel);
+  border-radius: 8px;
 }
 .practice-hero h1 {
-  max-width: 17ch;
+  max-width: 16ch;
   margin-inline: auto;
-  font-size: clamp(2.875rem, 7.5vw, 7rem);
-  line-height: 0.92;
+  font-size: clamp(2.875rem, 6.7vw, 5.75rem);
+  line-height: 0.95;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .practice-hero-copy > p {
-  max-width: 42ch;
-  font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+  max-width: 43ch;
+  margin: 1rem auto 1.4rem;
+  font-size: clamp(1.0625rem, 1.45vw, 1.2rem);
   line-height: 1.52;
-  margin: 1.3rem auto 1.65rem;
-  color: var(--on-dark);
   text-wrap: pretty;
 }
 .practice-hero-copy > p a {
-  color: inherit;
-  text-decoration-color: var(--bronze-light);
+  color: var(--forest-deep);
+  text-decoration-color: var(--edge);
 }
 .practice-hero .actions {
   justify-content: center;
-}
-.practice-hero .text-link,
-.consultation-index-heading .text-link {
-  color: var(--on-dark);
-  border-bottom-color: var(--bronze-light);
 }
 .practice-hero .hero-cta {
   padding-inline: clamp(0.95rem, 3.5vw, 1.5rem);
@@ -1711,79 +1696,75 @@ body[data-page='/'] .mast .nav-cta,
   white-space: normal;
 }
 .practice-hero-figure,
-.practice-hero-figure::after,
 .practice-hero-figure img {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
 }
 .practice-hero-figure img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 59%;
-}
-.practice-hero-figure::after {
-  content: '';
-  background:
-    radial-gradient(ellipse at 50% 49%, var(--hero-shade) 15%, var(--hero-edge) 78%),
-    linear-gradient(180deg, transparent 30%, var(--hero-lift));
+  object-position: center 55%;
 }
 .practice-hero-figure figcaption {
   position: absolute;
-  z-index: 1;
-  inset-block-end: 1rem;
-  inset-inline-start: var(--safe-gutter);
-  max-inline-size: calc(100% - 2 * var(--safe-gutter));
+  inset-block-end: 0.8rem;
+  inset-inline-end: 0.8rem;
+  max-inline-size: calc(100% - 1.6rem);
   padding: 0.25rem 0.6rem;
-  background: var(--forest-deep);
-  color: var(--light-muted);
+  background: var(--landing-paper);
+  color: var(--muted);
+  border-radius: 4px;
   font-size: 0.8rem;
   line-height: 1.4;
 }
 .consultation-choices {
-  background: var(--forest);
-  color: var(--on-dark);
-  border-top: 1px solid var(--rule-on-dark);
+  padding-block-start: clamp(3rem, 6vw, 5rem);
 }
-.consultation-index {
+.consultation-index-heading {
   display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  align-items: start;
-  gap: clamp(2rem, 6vw, 5.5rem);
+  justify-items: center;
+  gap: 0.65rem;
+  margin-block-end: clamp(1.25rem, 3vw, 2.4rem);
+  text-align: center;
 }
 .consultation-index-heading h2 {
-  max-width: 12ch;
   text-wrap: balance;
-}
-.consultation-index-heading .text-link {
-  margin-block-start: 0.8rem;
 }
 .consultation-grid {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.8rem, 1.6vw, 1.5rem);
   list-style: none;
   padding: 0;
-  border-top: 1px solid var(--rule-on-dark);
 }
 .consultation-choice {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr) auto;
-  align-items: center;
-  gap: 0.4rem clamp(0.75rem, 2vw, 1.75rem);
   min-width: 0;
   min-height: 44px;
-  padding: clamp(1.1rem, 2vw, 1.55rem) 0.25rem;
-  border-bottom: 1px solid var(--rule-on-dark);
+  border: 1px solid var(--landing-line);
+  background: var(--landing-soft);
+  border-radius: 8px;
 }
-.consultation-choice p {
-  grid-column: 2;
-  grid-row: 1;
-  max-width: 41ch;
-  color: var(--light-muted);
+.consultation-image {
+  width: 100%;
+  aspect-ratio: 1.32;
+  object-fit: cover;
+  border-radius: 7px 7px 0 0;
 }
-.consultation-arrow {
-  grid-column: 3;
-  color: var(--bronze-light);
+.consultation-card-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  padding: clamp(1rem, 1.8vw, 1.45rem);
+}
+.consultation-card-copy p {
+  grid-column: 1 / -1;
+}
+.consultation-card-copy svg {
+  color: var(--forest);
 }
 .consultation-link {
   text-decoration: none;
@@ -1792,39 +1773,39 @@ body[data-page='/'] .mast .nav-cta,
   content: '';
   position: absolute;
   inset: 0;
+  border-radius: inherit;
 }
 .consultation-link:focus-visible {
   outline: none;
 }
 .consultation-link:focus-visible::after {
-  outline: 3px solid var(--focus-on-dark);
-  outline-offset: -4px;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.consultation-photo-note {
+  margin-block-start: 0.65rem;
+  font-size: 0.8rem;
 }
 @media (hover: hover) and (pointer: fine) {
-  body[data-page='/'] .mast .nav-cta:hover,
-  .practice-hero .hero-cta:hover {
-    background: var(--bronze-light);
-    border-color: var(--bronze-light);
-  }
-  .practice-hero :is(.text-link, p a):hover,
-  .consultation-index-heading .text-link:hover {
-    text-decoration-color: currentColor;
-  }
   .consultation-choice:hover {
-    background: var(--forest-deep);
+    background: var(--landing-sage);
   }
   .consultation-choice:hover .consultation-link {
     text-decoration: underline;
-    text-decoration-color: var(--bronze-light);
     text-underline-offset: 0.18em;
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .consultation-arrow svg {
+  .consultation-card-copy svg {
     transition: transform 120ms var(--ease-feedback);
   }
-  .consultation-choice:hover .consultation-arrow svg {
+  .consultation-choice:hover .consultation-card-copy svg {
     transform: translateX(2px);
+  }
+}
+@media (max-width: 1040px) {
+  .consultation-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .practice-principles {
@@ -1978,38 +1959,32 @@ body[data-page='/'] .mast .nav-cta,
   }
 }
 @media (max-width: 760px) {
-  .consultation-index,
   .practice-introduction,
   .process-layout,
   .offering-overview dl {
     grid-template-columns: minmax(0, 1fr);
   }
   .practice-hero {
-    min-block-size: clamp(31rem, calc(100svh - 66px), 53rem);
-    padding-block: 4.5rem 5.25rem;
+    min-block-size: auto;
+    padding: 0;
+    background: transparent;
+  }
+  .practice-hero-copy {
+    width: 100%;
+    padding: 1.6rem 0 1.75rem;
+    background: transparent;
   }
   .practice-hero h1 {
     max-width: 15ch;
-    font-size: clamp(2.625rem, 11.6vw, 5rem);
+    font-size: clamp(2.625rem, 10.4vw, 5rem);
+  }
+  .practice-hero-figure {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.35;
   }
   .practice-hero-figure img {
-    object-position: 57% center;
-  }
-  .practice-hero-figure::after {
-    background: linear-gradient(180deg, var(--hero-edge), var(--hero-shade) 31% 73%, var(--hero-edge));
-  }
-  .consultation-index-heading h2 {
-    max-width: 19ch;
-  }
-  .consultation-choice {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .consultation-choice p {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .consultation-arrow {
-    grid-column: 2;
+    object-position: center 61%;
   }
   .practice-introduction figure {
     order: 1;
@@ -2049,8 +2024,8 @@ body[data-page='/'] .mast .nav-cta,
   flex-direction: column;
   margin-bottom: 1rem;
   border: 0;
-  background: var(--forest-deep);
-  color: var(--on-dark);
+  background: var(--landing-soft);
+  color: var(--ink);
 }
 .scope-photo {
   position: relative;
@@ -2067,8 +2042,8 @@ body[data-page='/'] .mast .nav-cta,
   position: absolute;
   inset: auto 0 0 auto;
   padding: 0.35rem 0.7rem;
-  background: var(--forest-deep);
-  color: var(--light-muted);
+  background: var(--landing-paper);
+  color: var(--muted);
   font-size: 0.75rem;
 }
 .scope-content {
@@ -2101,9 +2076,6 @@ body[data-page='/'] .mast .nav-cta,
   outline: 3px solid var(--focus);
   outline-offset: -4px;
 }
-.scope-feature .scope-link:focus-visible::after {
-  outline-color: var(--focus-on-dark);
-}
 .scope-content > svg {
   margin-top: 0.36rem;
   color: var(--gold);
@@ -2125,12 +2097,6 @@ body[data-page='/'] .mast .nav-cta,
   font-size: 0.875rem;
   font-weight: 600;
 }
-.scope-feature p {
-  color: var(--light-muted);
-}
-.scope-feature .scope-label {
-  color: var(--bronze-light);
-}
 .scope-arrow {
   display: grid;
   place-items: center;
@@ -2141,8 +2107,7 @@ body[data-page='/'] .mast .nav-cta,
   width: clamp(2rem, 3.5vw, 2.75rem);
   aspect-ratio: 1;
   margin-top: 0.1rem;
-  border: 1px solid var(--bronze);
-  color: var(--on-dark);
+  border: 1px solid var(--landing-line);
 }
 @media (min-width: 901px) {
   .scope-grid {
@@ -2278,6 +2243,11 @@ body[data-page='/'] .mast .nav-cta,
   }
   .principles-layout,
   .property-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .consultation-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

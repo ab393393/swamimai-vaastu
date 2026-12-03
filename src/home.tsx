@@ -16,8 +16,8 @@ import { illustrationCaptions } from './profile';
 import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
-    <section className="practice-hero" aria-labelledby="consultation-title">
-      <div className="wrap practice-hero-copy">
+    <section className="wrap practice-hero" aria-labelledby="consultation-title">
+      <div className="practice-hero-copy">
         <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
         <p>
           Explore residential and commercial Vaastu alongside{' '}
@@ -29,7 +29,7 @@ export function HomeHero() {
         </div>
       </div>
       <figure className="practice-hero-figure">
-        <Picture name="practice" priority sizes="100vw" />
+        <Picture name="practice" priority sizes="(min-width: 1440px) 1280px, 91vw" />
         <figcaption>{illustrationCaptions.practice}</figcaption>
       </figure>
     </section>
@@ -52,24 +52,30 @@ function ConsultationChoices() {
             All services
           </Button>
         </div>
-        <ul className="consultation-grid">
+        <ul className="consultation-grid" role="list">
           {featuredConsultations.map(([slug, title]) => {
             const offering = offerings.find((item) => item.slug === slug)!;
             return (
               <li className="consultation-choice" key={slug}>
-                <h3>
-                  <a className="consultation-link" href={servicePath(offering)}>
-                    {title}
-                  </a>
-                </h3>
-                <span className="consultation-arrow">
+                <Picture
+                  name={offering.photo}
+                  className="consultation-image"
+                  sizes="(max-width: 540px) 90vw, (max-width: 1040px) 45vw, (min-width: 1440px) 310px, 23vw"
+                />
+                <div className="consultation-card-copy">
+                  <h3>
+                    <a className="consultation-link" href={servicePath(offering)}>
+                      {title}
+                    </a>
+                  </h3>
                   <Arrow />
-                </span>
-                <p>{offering.summary}</p>
+                  <p>{offering.summary}</p>
+                </div>
               </li>
             );
           })}
         </ul>
+        <p className="consultation-photo-note">Service images are illustrations.</p>
       </div>
     </section>
   );
