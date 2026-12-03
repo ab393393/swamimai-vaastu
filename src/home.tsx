@@ -256,6 +256,107 @@ function PropertyEnquiry() {
   );
 }
 
+const propertyReviewSteps = [
+  {
+    title: 'Floor plan and direction analysis',
+    description: 'Mark the entrance, main rooms and north direction if you know it.',
+    photo: 'space',
+  },
+  {
+    title: 'On-site or remote review',
+    description:
+      'Discuss the property, daily use and constraints. The practice confirms which consultation format is available.',
+    photo: 'practice',
+  },
+  {
+    title: 'Practical, non-destructive options',
+    description:
+      'Consider changes to the use and arrangement of the space that you can make within your budget and permissions.',
+    photo: 'architecture',
+  },
+] as const;
+
+function PropertyReview() {
+  return (
+    <section className="section practice-process" id="approach" aria-labelledby="approach-title">
+      <div className="wrap">
+        <div className="process-intro">
+          <h2 id="approach-title">How we review your space</h2>
+          <p>We start with a plan and the way you use the property.</p>
+          <p>
+            For any consultation, select a service and share a question and your preferred way to be
+            contacted. The practice will reply to confirm availability, format and fee.
+          </p>
+        </div>
+        <ol className="process-timeline" role="list">
+          {propertyReviewSteps.map(({ title, description, photo }, index) => (
+            <li key={title}>
+              <div className="process-step-copy">
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+              <span className="process-step-number" aria-hidden="true">
+                {index + 1}
+              </span>
+              <figure>
+                <Picture
+                  name={photo}
+                  sizes="(max-width: 760px) min(75vw, 380px), (min-width: 1440px) 430px, 35vw"
+                />
+                <figcaption>{illustrationCaptions[photo]}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function ConsultationGuides() {
+  return (
+    <section className="section wrap journal-home" id="guides" aria-labelledby="guides-title">
+      <div className="consultation-index-heading">
+        <h2 id="guides-title">Consultation guides</h2>
+        <Button secondary href="/blog">
+          All guides
+        </Button>
+      </div>
+      <div className="journal-grid">
+        {articles.slice(0, 3).map(({ slug, category, name, photo }) => (
+          <article className="journal-card" key={slug}>
+            <Picture name={photo} sizes="(max-width: 680px) 90vw, (min-width: 1440px) 410px, 30vw" />
+            <div className="journal-card-caption">
+              <p>{category}</p>
+              <h3>
+                <a href={'/blog/' + slug}>{name}</a>
+              </h3>
+              <Arrow diagonal />
+            </div>
+          </article>
+        ))}
+      </div>
+      <p className="consultation-photo-note">Guide images are illustrations.</p>
+    </section>
+  );
+}
+
+function ConsultationClose() {
+  return (
+    <section className="consultation-close" aria-labelledby="consultation-close-title">
+      <div className="wrap consultation-close-copy">
+        <h2 id="consultation-close-title">Start with a question</h2>
+        <p>Bring a question about your space, a name, or a decision you’re weighing.</p>
+        <Button href="/appointment">Request a consultation</Button>
+      </div>
+      <figure>
+        <Picture name="architecture" sizes="100vw" />
+        <figcaption>{illustrationCaptions.architecture}</figcaption>
+      </figure>
+    </section>
+  );
+}
+
 export function Home() {
   return (
     <>
@@ -327,38 +428,8 @@ export function Home() {
           </ul>
         </div>
       </section>
-      <section className="practice-process" id="approach">
-        <div className="wrap process-layout">
-          <div>
-            <h2>How we review your space</h2>
-            <p>We start with a plan and the way you use the property.</p>
-            <p>
-              For any consultation, select a service and share a question and your preferred way to be
-              contacted. The practice will reply to confirm availability, format and fee.
-            </p>
-          </div>
-          <ol>
-            <li>
-              <h3>Floor plan and direction analysis</h3>
-              <p>Mark the entrance, main rooms and north direction if you know it.</p>
-            </li>
-            <li>
-              <h3>On-site or remote review</h3>
-              <p>
-                Discuss the property, daily use and constraints. The practice confirms which consultation
-                format is available.
-              </p>
-            </li>
-            <li>
-              <h3>Practical, non-destructive options</h3>
-              <p>
-                Consider changes to the use and arrangement of the space that you can make within your
-                budget and permissions.
-              </p>
-            </li>
-          </ol>
-        </div>
-      </section>
+      <PropertyReview />
+      <PropertyEnquiry />
       <section className="objects-band">
         <div className="wrap band-content">
           <figure>
@@ -377,34 +448,20 @@ export function Home() {
           </div>
         </div>
       </section>
-      <section className="section wrap journal-home">
-        <div className="section-head">
-          <h2>Consultation guides</h2>
-          <Button secondary href="/blog">
-            All guides
-          </Button>
-        </div>
-        <div className="journal-list">
-          {articles.slice(0, 3).map((a) => (
-            <a key={a.slug} href={'/blog/' + a.slug}>
-              <span>{a.category}</span>
-              <h3>{a.name}</h3>
-              <Arrow diagonal />
-            </a>
-          ))}
+      <section className="section home-faq" id="enquiry-questions" aria-labelledby="faq-title">
+        <div className="wrap home-faq-layout">
+          <div className="consultation-index-heading">
+            <h2 id="faq-title">Before you enquire</h2>
+            <p>Questions about choosing a service, requesting a date or asking about a piece.</p>
+            <Button secondary href="/faq">
+              More questions
+            </Button>
+          </div>
+          <Faq entries={generalFaq.slice(0, 3)} />
         </div>
       </section>
-      <section className="section wrap home-faq">
-        <div>
-          <h2>Before you enquire</h2>
-          <p>Questions about choosing a service, requesting a date or asking about a piece.</p>
-          <Button secondary href="/faq">
-            More questions
-          </Button>
-        </div>
-        <Faq entries={generalFaq.slice(0, 3)} />
-      </section>
-      <PropertyEnquiry />
+      <ConsultationGuides />
+      <ConsultationClose />
     </>
   );
 }

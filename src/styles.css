@@ -62,6 +62,7 @@
   --hero-veil: rgb(250 251 244 / 0.74);
   --hero-veil-soft: rgb(250 251 244 / 0.67);
   --hero-veil-edge: rgb(250 251 244 / 0.22);
+  --journal-caption: rgb(20 43 34 / 0.88);
   --rule-on-dark: rgba(250, 248, 245, 0.28);
   --color-accent: var(--forest);
   --color-on-accent: var(--on-dark);
@@ -259,8 +260,7 @@ figure {
 }
 .button svg,
 .text-link svg,
-.offer-row svg,
-.journal-list svg {
+.offer-row svg {
   flex: none;
 }
 .outline {
@@ -352,8 +352,7 @@ figure {
   margin: 1rem 0 0.35rem;
 }
 .tile-caption svg,
-.offer-row svg,
-.journal-list svg {
+.offer-row svg {
   color: var(--forest);
 }
 .service-tile p {
@@ -384,19 +383,6 @@ figure {
   margin: 1rem 0 1.45rem;
   max-width: 40ch;
 }
-.journal-list a {
-  display: grid;
-  grid-template-columns: minmax(95px, 0.5fr) minmax(0, 3fr) 20px;
-  gap: 1rem;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  padding: 1.4rem 0.2rem;
-  text-decoration: none;
-}
-.journal-list a:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.journal-list span,
 .meta,
 .byline,
 .small,
@@ -404,19 +390,6 @@ figure {
 .image-note {
   font-size: 0.86rem;
   color: var(--muted);
-}
-.journal-list h3 {
-  font-size: clamp(1.6rem, 2.6vw, 2.5rem);
-}
-.home-faq {
-  padding-top: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(2rem, 8vw, 9rem);
-}
-.home-faq > div > p {
-  margin: 1rem 0;
-  max-width: 32ch;
 }
 .accordion {
   border-block-end: 1px solid var(--line);
@@ -1011,8 +984,7 @@ details[open] > summary .plus::after {
     border-bottom-color: currentColor;
   }
   .service-tile:hover :is(h2, h3),
-  .offer-row:hover strong,
-  .journal-list a:hover h3 {
+  .offer-row:hover strong {
     color: var(--forest-deep);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -1020,10 +992,10 @@ details[open] > summary .plus::after {
   }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.text-link:not([data-track='whatsapp']), .offer-row, .service-tile, .journal-list a) svg {
+  :is(.text-link:not([data-track='whatsapp']), .offer-row, .service-tile) svg {
     transition: transform 120ms var(--ease-feedback);
   }
-  :is(.text-link:not([data-track='whatsapp']), .offer-row, .service-tile, .journal-list a):hover svg {
+  :is(.text-link:not([data-track='whatsapp']), .offer-row, .service-tile):hover svg {
     transform: translateX(2px);
   }
 }
@@ -1121,7 +1093,6 @@ details[open] > summary .plus::after {
   .collection-grid,
   .contact-grid,
   .band-content,
-  .home-faq,
   .detail-hero,
   .booking-layout,
   .editorial,
@@ -1141,24 +1112,6 @@ details[open] > summary .plus::after {
   }
   .band-content h2 br {
     display: none;
-  }
-  .journal-list a {
-    grid-template-columns: minmax(0, 1fr) 19px;
-    gap: 0.25rem 1rem;
-  }
-  .journal-list a span {
-    grid-column: 1;
-  }
-  .journal-list a h3 {
-    grid-column: 1;
-  }
-  .journal-list a svg {
-    grid-column: 2;
-    grid-row: span 2;
-    align-self: end;
-  }
-  .home-faq {
-    gap: 1.5rem;
   }
   .visit-inner,
   .end-note {
@@ -1878,33 +1831,262 @@ body[data-page='/'] .foot-base {
 }
 .practice-process {
   background: var(--paper2);
-  border-block: 1px solid var(--bronze);
-  padding-block: clamp(2.5rem, 6vw, 6rem);
+  border-top: 1px solid var(--landing-line);
 }
-.process-layout {
+.process-intro {
+  max-width: 45rem;
+  margin: 0 auto clamp(2.5rem, 6vw, 5rem);
+  text-align: center;
+}
+.process-intro h2,
+.process-step-copy h3 {
+  text-wrap: balance;
+}
+.process-intro p {
+  max-width: 57ch;
+  margin: 0.75rem auto 0;
+}
+.process-timeline {
+  position: relative;
   display: grid;
-  align-items: start;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-  gap: clamp(1.5rem, 6vw, 6rem);
+  gap: clamp(1.8rem, 4.5vw, 4.25rem);
+  max-width: 66rem;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
 }
-.practice-process ol {
+.process-timeline::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  border-inline-start: 1px solid var(--edge);
+  content: '';
+}
+.process-timeline li {
+  position: relative;
   display: grid;
-  margin: 0;
-  padding-inline-start: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3.5rem);
 }
-.practice-process li {
-  padding: 1rem 0 1.25rem 0.5rem;
-  border-top: 1px solid var(--line);
+.process-step-copy {
+  grid-area: 1 / 3;
+  max-width: 39ch;
 }
-.practice-process li::marker {
-  color: var(--forest);
+.process-step-copy p {
+  margin-top: 0.65rem;
+}
+.process-step-number {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--on-dark);
+  font-size: 0.875rem;
   font-weight: 600;
 }
-.practice-process h3 {
-  margin-bottom: 0.4rem;
+.process-timeline figure {
+  grid-area: 1 / 1;
+  justify-self: end;
+  width: min(100%, 26.875rem);
 }
-.process-layout :is(h2, h3) {
+.process-timeline img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  object-position: center 58%;
+  border-radius: 8px;
+}
+.process-timeline figcaption,
+.consultation-close figcaption {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.process-timeline figcaption {
+  margin-top: 0.45rem;
+}
+.process-timeline li:nth-child(even) figure {
+  grid-column: 3;
+  justify-self: start;
+}
+.process-timeline li:nth-child(even) .process-step-copy {
+  grid-column: 1;
+  justify-self: end;
+  text-align: end;
+}
+.home-faq {
+  background: var(--paper2);
+}
+.home-faq-layout {
+  max-width: 49rem;
+}
+.home-faq .consultation-index-heading p {
+  max-width: 48ch;
+}
+.home-faq .accordion {
+  background: var(--card);
+  padding-inline: clamp(0.85rem, 3vw, 1.65rem);
+  border-radius: 6px;
+}
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2vw, 1.5rem);
+}
+.journal-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-width: 0;
+  min-block-size: clamp(19rem, 29vw, 26rem);
+  padding-block-start: clamp(9rem, 15vw, 14rem);
+  background: var(--forest-deep);
+  color: var(--on-dark);
+  border-radius: 8px;
+}
+.journal-card img,
+.journal-card a::after,
+.consultation-close figure,
+.consultation-close img,
+.consultation-close figure::after {
+  position: absolute;
+  inset: 0;
+}
+.journal-card img,
+.consultation-close img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.journal-card img {
+  z-index: -1;
+  object-position: center 45%;
+  border-radius: inherit;
+}
+.journal-card-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.45rem 0.65rem;
+  padding: clamp(0.95rem, 2vw, 1.5rem);
+  background: linear-gradient(var(--journal-caption), var(--forest-deep));
+  border-radius: 0 0 8px 8px;
+}
+.journal-card-caption p {
+  grid-column: 1 / -1;
+  color: var(--light-muted);
+  font-size: 0.85rem;
+}
+.journal-card h3 {
+  font-size: clamp(1.5rem, 2.45vw, 2.3rem);
   text-wrap: balance;
+}
+.journal-card a {
+  text-decoration: none;
+}
+.journal-card a::after {
+  content: '';
+  border-radius: 8px;
+}
+.journal-card a:focus-visible {
+  outline: none;
+}
+.journal-card a:focus-visible::after {
+  outline: 3px solid var(--on-dark);
+  outline-offset: -5px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .journal-card:hover a {
+    text-decoration: underline;
+    text-decoration-color: currentColor;
+  }
+}
+.consultation-close {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(23rem, 44vw, 34rem);
+  padding-block: clamp(4.25rem, 8vw, 7rem);
+  background: var(--landing-sage);
+  text-align: center;
+}
+.consultation-close-copy {
+  position: relative;
+  z-index: 1;
+}
+.consultation-close h2 {
+  text-wrap: balance;
+}
+.consultation-close p {
+  max-width: 39ch;
+  margin: 0.85rem auto 1.5rem;
+  color: var(--ink);
+}
+.consultation-close img {
+  object-position: center 31%;
+}
+.consultation-close figure::after {
+  content: '';
+  background: radial-gradient(
+    ellipse 59% 82% at center,
+    var(--hero-veil) 0 28%,
+    var(--hero-veil-soft) 70%,
+    var(--hero-veil-edge)
+  );
+}
+.consultation-close figcaption {
+  position: absolute;
+  z-index: 1;
+  inset-block-end: 0.8rem;
+  inset-inline-end: var(--safe-gutter);
+  padding: 0.25rem 0.6rem;
+  background: var(--landing-paper);
+  border-radius: 4px;
+}
+@media (max-width: 760px) {
+  .process-timeline::before {
+    inset-inline-start: 1rem;
+  }
+  .process-timeline li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.85rem 1rem;
+  }
+  .process-step-number {
+    grid-area: 1 / 1;
+  }
+  .process-step-copy,
+  .process-timeline li:nth-child(even) .process-step-copy {
+    grid-area: 1 / 2;
+    justify-self: start;
+    text-align: start;
+  }
+  .process-timeline figure,
+  .process-timeline li:nth-child(even) figure {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+}
+@media (max-width: 680px) {
+  .consultation-close figure::after {
+    background: radial-gradient(
+      ellipse 115% 88% at center,
+      var(--hero-veil) 0 28%,
+      var(--hero-veil-soft) 70%,
+      var(--hero-veil-edge)
+    );
+  }
+  .journal-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .journal-card {
+    min-block-size: 21rem;
+  }
 }
 .page-intro {
   border-bottom: 1px solid var(--line);
@@ -1993,7 +2175,6 @@ body[data-page='/'] .foot-base {
 }
 @media (max-width: 760px) {
   .practice-introduction,
-  .process-layout,
   .offering-overview dl {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2167,10 +2348,6 @@ body[data-page='/'] .foot-base {
     transform: translateX(2px);
   }
 }
-.process-layout > div > p {
-  margin-top: 0.75rem;
-  max-width: 36ch;
-}
 .property-enquiry {
   padding-block: clamp(2.5rem, 6vw, 5rem);
 }
@@ -2217,7 +2394,7 @@ body[data-page='/'] .foot-base {
 }
 .property-enquiry {
   background: var(--paper2);
-  border-top: 1px solid var(--bronze);
+  border-top: 1px solid var(--landing-line);
 }
 .property-layout > div p {
   max-width: 40ch;
