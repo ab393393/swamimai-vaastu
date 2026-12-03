@@ -200,7 +200,7 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
 test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (x) => errors.push(x.message));
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 375, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 850 });
     for (const path of ['/', '/appointment', '/services/mobile-numerology', '/gallery', '/contact']) {
       await page.goto(path);
@@ -213,7 +213,7 @@ test('mobile, tablet and desktop fit, keyboard navigation, finder and gallery', 
   }
   await page.goto('/');
   const desktopServices = page.locator('.wide-nav .services-dropdown');
-  await expect(page.locator('.wide-nav .services-dropdown + a')).toHaveText('Approach');
+  await expect(page.locator('.wide-nav .services-dropdown + a')).toHaveText('Crystals & Rudraksha');
   await desktopServices.locator('summary').click();
   await expect(desktopServices.getByRole('link')).toHaveCount(14);
   await page.keyboard.press('Escape');
@@ -282,7 +282,11 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   page,
   browser,
 }) => {
-  await page.goto('/appointment?topic=tarot-reading');
+  await page.goto('/');
+  const choices = page.getByRole('region', { name: 'Choose a consultation' });
+  await choices.getByRole('link', { name: 'Tarot reading', exact: true }).click();
+  await page.locator('.detail-hero').getByRole('link', { name: 'Request this consultation' }).click();
+  await expect(page).toHaveURL(/\/appointment\?topic=tarot-reading$/);
   await expect(page.locator('#topic')).toHaveValue('tarot-reading');
   await page.locator('#name').fill('Synthetic QA');
   const method = page.getByLabel('Reply by');
@@ -306,14 +310,6 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   await page.locator('[type=submit]').click();
   await expect(page).toHaveURL(/thank-you/);
   await expect(page.locator('#receipt-ref')).toContainText(receipt);
-  expect(
-    await page
-      .locator('#receipt-ref')
-      .evaluate((element) => getComputedStyle(element, '::before').animationName),
-  ).toBe('receipt-rule-in');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('#receipt-ref')).toHaveAttribute('data-motion-suppressed', '');
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   expect(
     await page
       .locator('#receipt-ref')
@@ -472,6 +468,7 @@ test('hero is static and the calendar displays a static festival message', async
   await expect(page).toHaveTitle('Numerology & Vaastu in Thane West | Swamimai Vaastu');
   await expect(page.locator('h1')).toHaveText('Vaastu for homes and workplaces.');
   for (const name of [
+    'Choose a consultation',
     'Vaastu consultations',
     'Numerology consultations in Thane West',
     'How we review your space',
@@ -500,6 +497,19 @@ test('hero is static and the calendar displays a static festival message', async
   ]) {
     await expect(numerology.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
   }
+  const choices = page.getByRole('region', { name: 'Choose a consultation' });
+  for (const [name, href] of [
+    ['Numerology', '/services/numerology'],
+    ['Vaastu', '/services/vastu'],
+    ['Tarot reading', '/services/tarot-reading'],
+    ['Reiki', '/services/reiki'],
+    ['All services', '/services'],
+  ]) {
+    await expect(choices.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
+  await expect(
+    page.locator('.practice-hero').getByRole('link', { name: 'Request a consultation' }),
+  ).toHaveAttribute('href', '/appointment');
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await page.goto('/appointment');
   await page.getByText('Browse the calendar', { exact: true }).click();
@@ -538,7 +548,7 @@ test('mobile navigation fits at 320px with enlarged text and dismisses when focu
     expect(bounds?.x).toBeGreaterThanOrEqual(0);
     expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);
   }
-  await menu.getByRole('link', { name: 'Book a Consultation' }).focus();
+  await menu.getByRole('link', { name: 'Contact', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(menu).not.toHaveAttribute('open', '');
 });

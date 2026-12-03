@@ -234,7 +234,7 @@ function Detail({ o }: { o: Offering }) {
           </a>
         </nav>
         <div>
-          <section className="answer-panel" id="quick-answer" data-reveal="">
+          <section className="answer-panel" id="quick-answer">
             <h2>{guide.question}</h2>
             <p>{guide.answer}</p>
           </section>
@@ -774,7 +774,7 @@ export function content(p: Page, override?: React.ReactNode) {
       <main id="main" tabIndex={-1}>
         {p.path !== '/' && <Crumbs items={breadcrumbItems(p)} />} {override ?? p.body}
       </main>
-      <Footer path={p.path} />
+      <Footer />
     </>
   );
 }

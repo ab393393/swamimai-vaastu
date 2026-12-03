@@ -62,7 +62,6 @@ export function Brand() {
   );
 }
 const primaryNav = [
-  ['Approach', '/#approach'],
   ['About', '/about'],
   ['Contact', '/contact'],
 ];
@@ -127,6 +126,7 @@ export function Header({ path }: { path: string }) {
         <div className="wrap mast-inner">
           <Brand />
           <nav className="wide-nav" aria-label="Main navigation">
+            <ServicesDropdown path={path} />
             <a
               className="nav-collection"
               href="/products"
@@ -134,14 +134,13 @@ export function Header({ path }: { path: string }) {
             >
               Crystals &amp; Rudraksha
             </a>
-            <ServicesDropdown path={path} />
             {primaryNav.map(([n, h]) => (
               <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
                 {n}
               </a>
             ))}
           </nav>
-          <StudioAction className="nav-cta" href="/appointment" label="Book a Consultation" />
+          <StudioAction className="nav-cta" href="/appointment" label="Request a consultation" />
           <details className="mobile-menu">
             <summary aria-label="Navigation menu">
               <span>Menu</span>
@@ -149,6 +148,7 @@ export function Header({ path }: { path: string }) {
             </summary>
             <nav aria-label="Mobile navigation">
               <a href="/">Home</a>
+              <ServicesDropdown path={path} />
               <a
                 className="nav-collection"
                 href="/products"
@@ -156,16 +156,12 @@ export function Header({ path }: { path: string }) {
               >
                 Crystals &amp; Rudraksha <Arrow />
               </a>
-              <ServicesDropdown path={path} />
               {primaryNav.map(([n, h]) => (
                 <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
                   {n}
                   <Arrow />
                 </a>
               ))}
-              <a href="/appointment">
-                Book a Consultation <Arrow />
-              </a>
             </nav>
           </details>
         </div>
@@ -305,12 +301,21 @@ export function OfferingList({ items = offerings }: { items?: Offering[] }) {
     </div>
   );
 }
-export function PageTop({ title, intro }: { title: string; intro: string }) {
+export function PageTop({
+  title,
+  intro,
+  children,
+}: {
+  title: string;
+  intro: string;
+  children?: React.ReactNode;
+}) {
   return (
     <header className="page-intro">
       <div className="wrap page-top">
         <h1>{title}</h1>
         <p>{intro}</p>
+        {children}
       </div>
     </header>
   );
@@ -336,7 +341,7 @@ export function EndNote({
     </section>
   );
 }
-export function Footer({ path }: { path: string }) {
+export function Footer() {
   return (
     <>
       <footer className="foot">
@@ -346,7 +351,9 @@ export function Footer({ path }: { path: string }) {
             <p>
               Consultations, crystals and Rudraksha
               <br />
-              Thane West, Maharashtra
+              {profile.locality}, {profile.region}
+              <br />
+              {profile.hours}
             </p>
           </div>
           <div>
@@ -368,14 +375,16 @@ export function Footer({ path }: { path: string }) {
             <h2>Visit & enquire</h2>
             {[
               ['About the practice', '/about'],
-              ['Request a session', '/appointment'],
+              ['Request a consultation', '/appointment'],
+              ['How we work', '/#approach'],
               ['Contact', '/contact'],
-              ['Common questions', '/faq'],
+              ['Frequently asked questions', '/faq'],
             ].map(([n, h]) => (
               <a href={h} key={h}>
                 {n}
               </a>
             ))}
+            <WhatsAppLink />
             <a href={profile.map}>
               Google Maps <Arrow diagonal />
             </a>
@@ -399,13 +408,6 @@ export function Footer({ path }: { path: string }) {
           </nav>
         </div>
       </footer>
-      {!['/appointment', '/thank-you', '/404'].includes(path) && (
-        <div className="dock">
-          <a href="/appointment">
-            <Icon kind="calendar" /> Request a consultation <Arrow diagonal />
-          </a>
-        </div>
-      )}
     </>
   );
 }

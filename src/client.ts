@@ -2,20 +2,9 @@ import { dateInIndia, occasion, validDay } from './profile';
 import { phonePattern, phoneValidationMessage } from './enquiry';
 import { initMetrics, emit } from './metrics';
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-const reveals = document.querySelectorAll('[data-reveal]');
-if (!reduce.matches && reveals.length)
-  void import('./reveal').then(({ reveal }) => reveal(reveals, reduce));
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
 initMetrics();
-const homeAction = document.querySelector('[data-primary-enquiry]');
-const dock = document.querySelector<HTMLElement>('.dock');
-if (homeAction && dock && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(([entry]) => {
-    dock.dataset.show = String(!entry.isIntersecting && entry.boundingClientRect.bottom < 0);
-  });
-  observer.observe(homeAction);
-}
 const motionEase = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const fromPointer = (event: MouseEvent) => event.detail > 0;
 for (const dropdown of document.querySelectorAll<HTMLDetailsElement>('.services-dropdown')) {
@@ -107,14 +96,6 @@ if (menu) {
   reduce.addEventListener('change', () => {
     if (reduce.matches) stopMotion();
   });
-}
-const receipt = document.querySelector('#receipt-ref:not(:empty)');
-if (receipt) {
-  const suppressReceiptMotion = () => {
-    if (reduce.matches) receipt.setAttribute('data-motion-suppressed', '');
-  };
-  suppressReceiptMotion();
-  reduce.addEventListener('change', suppressReceiptMotion);
 }
 const finder = document.querySelector<HTMLElement>('[data-finder]');
 if (finder) {

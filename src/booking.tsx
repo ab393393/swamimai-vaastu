@@ -1,7 +1,7 @@
 import React from 'react';
 import { offerings } from './offerings';
 import { dateInIndia, profile } from './profile';
-import { ContactChannels, EnquirySubmit, Icon, PageTop } from './components';
+import { ContactChannels, EnquirySubmit, Icon, PageTop, WhatsAppLink } from './components';
 import { timeSlots } from './enquiry';
 export function Booking({
   topic = '',
@@ -17,8 +17,12 @@ export function Booking({
     <>
       <PageTop
         title="Request a consultation"
-        intro="Tell us what you’d like to discuss and how to contact you. You can include a preferred date and time."
-      />
+        intro="Choose a service and tell us how to reach you. We’ll reply to confirm availability before booking your session."
+      >
+        <div className="actions booking-intro-actions">
+          <WhatsAppLink />
+        </div>
+      </PageTop>
       <div className="wrap booking-layout">
         <form id="enquiry" action="/api/enquiries" method="post" className="enquiry-form">
           <h2>Your enquiry</h2>

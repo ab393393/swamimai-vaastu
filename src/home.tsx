@@ -13,6 +13,7 @@ import { generalFaq } from './information';
 import { articles } from './journal';
 import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
 import { illustrationCaptions } from './profile';
+import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
@@ -20,15 +21,11 @@ export function HomeHero() {
         <div className="practice-hero-copy">
           <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
           <p>
-            Swamimai Vaastu offers residential and commercial Vaastu alongside{' '}
+            Explore residential and commercial Vaastu alongside{' '}
             <a href="#numerology">numerology readings</a> in Thane West.
           </p>
-          <div className="actions" data-primary-enquiry="">
-            <StudioAction
-              className="hero-cta"
-              href="/appointment?topic=vastu"
-              label="Schedule Consultation"
-            />
+          <div className="actions">
+            <StudioAction className="hero-cta" href="/appointment" label="Request a consultation" />
             <WhatsAppLink />
           </div>
         </div>
@@ -36,7 +33,7 @@ export function HomeHero() {
           <Picture
             name="architecture"
             priority
-            sizes="(max-width: 760px) 100vw, (min-width: 1460px) 770px, 54vw"
+            sizes="(max-width: 760px) 90vw, (min-width: 1450px) 720px, 49vw"
           />
           <figcaption>{illustrationCaptions.architecture}</figcaption>
         </figure>
@@ -44,6 +41,72 @@ export function HomeHero() {
     </section>
   );
 }
+const featuredConsultations = [
+  ['numerology', 'Numerology'],
+  ['vastu', 'Vaastu'],
+  ['tarot-reading', 'Tarot reading'],
+  ['reiki', 'Reiki'],
+] as const;
+
+function ConsultationChoices() {
+  return (
+    <section className="wrap section consultation-choices" aria-labelledby="consultations-title">
+      <div className="section-head">
+        <h2 id="consultations-title">Choose a consultation</h2>
+        <Button secondary href="/services">
+          All services
+        </Button>
+      </div>
+      <ul className="consultation-grid">
+        {featuredConsultations.map(([slug, title]) => {
+          const offering = offerings.find((item) => item.slug === slug)!;
+          return (
+            <li className="consultation-choice" key={slug}>
+              <h3>
+                <a className="consultation-link" href={servicePath(offering)}>
+                  {title}
+                </a>
+              </h3>
+              <span className="consultation-arrow">
+                <Arrow />
+              </span>
+              <p>{offering.summary}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function PracticeIntroduction() {
+  return (
+    <section className="practice-principles section" aria-labelledby="practice-title">
+      <div className="wrap practice-introduction">
+        <figure>
+          <Picture name="practice" sizes="(max-width: 760px) 90vw, (min-width: 1450px) 590px, 45vw" />
+          <figcaption>{illustrationCaptions.practice}</figcaption>
+        </figure>
+        <div>
+          <h2 id="practice-title">Advice grounded in how you live and work</h2>
+          <p>
+            Swamimai Vaastu brings Vaastu, numerology and traditional readings together in Thane West.
+            Start with one practical question about a space, a name or a decision.
+          </p>
+          <ul>
+            <li>We consider daily routines and the constraints of rented and occupied properties.</li>
+            <li>We explain the reasoning behind suggestions so you can decide what fits.</li>
+            <li>You can confirm scope, format and fee before you agree to a session.</li>
+          </ul>
+          <Button secondary href="/about">
+            About the practice
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const vastuScopes = [
   [
     'Residential Vaastu',
@@ -192,11 +255,13 @@ export function Home() {
   return (
     <>
       <HomeHero />
-      <section id="offerings" className="section wrap first-section" aria-labelledby="vastu-title">
+      <ConsultationChoices />
+      <PracticeIntroduction />
+      <section id="offerings" className="section wrap" aria-labelledby="vastu-title">
         <div className="section-head">
           <h2 id="vastu-title">Vaastu consultations</h2>
-          <Button secondary href="/services">
-            All services
+          <Button secondary href="/appointment?topic=vastu">
+            Request a Vaastu consultation
           </Button>
         </div>
         <div className="scope-grid">
@@ -262,6 +327,10 @@ export function Home() {
           <div>
             <h2>How we review your space</h2>
             <p>We start with a plan and the way you use the property.</p>
+            <p>
+              For any consultation, select a service and share a question and your preferred way to be
+              contacted. The practice will reply to confirm availability, format and fee.
+            </p>
           </div>
           <ol>
             <li>
@@ -285,24 +354,9 @@ export function Home() {
           </ol>
         </div>
       </section>
-      <section className="practice-principles">
-        <div className="wrap principles-layout">
-          <div>
-            <h2>Advice grounded in how you live and work</h2>
-            <a className="text-link" href="/about">
-              About the practice <Arrow diagonal />
-            </a>
-          </div>
-          <ul>
-            <li>We consider daily routines and the constraints of rented and occupied properties.</li>
-            <li>We explain the reasoning behind suggestions so you can decide what fits.</li>
-            <li>You can confirm scope, format and fee before you agree to a session.</li>
-          </ul>
-        </div>
-      </section>
       <section className="objects-band">
         <div className="wrap band-content">
-          <figure data-reveal="folio">
+          <figure>
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
             <figcaption>{illustrationCaptions.beads}</figcaption>
           </figure>
@@ -327,7 +381,7 @@ export function Home() {
         </div>
         <div className="journal-list">
           {articles.slice(0, 3).map((a) => (
-            <a key={a.slug} href={'/blog/' + a.slug} data-reveal="folio">
+            <a key={a.slug} href={'/blog/' + a.slug}>
               <span>{a.category}</span>
               <h3>{a.name}</h3>
               <Arrow diagonal />
