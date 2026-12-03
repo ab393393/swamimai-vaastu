@@ -1394,21 +1394,32 @@ a[data-track='whatsapp']:active,
   border: 1px solid var(--edge);
   border-radius: 4px;
   background: var(--card);
-  min-height: 34px;
+  min-height: 44px;
   padding: 0.1rem;
 }
 .calendar-header button {
   flex: 0 0 44px;
   width: 44px;
-  min-height: 44px;
   font-size: 1.25rem;
 }
 .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(44px, 1fr));
   gap: 4px;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: 0.875rem;
+  overflow-x: auto;
+}
+.calendar-grid button:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 480px) {
+  .calendar-grid {
+    --calendar-width: min(calc(100vi - 8px), max(100%, 332px));
+    width: var(--calendar-width);
+    margin-inline-start: calc((100% - var(--calendar-width)) / 2);
+    column-gap: clamp(0px, calc((100vi - 316px) / 6), 4px);
+  }
 }
 .calendar-grid abbr {
   text-decoration: none;
@@ -1462,7 +1473,7 @@ a[data-track='whatsapp']:active,
 }
 .editorial nav.editorial-index a {
   width: fit-content;
-  min-height: 40px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
 }

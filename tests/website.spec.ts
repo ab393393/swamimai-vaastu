@@ -511,9 +511,20 @@ test('hero is static and the calendar displays a static festival message', async
     page.locator('.practice-hero').getByRole('link', { name: 'Request a consultation' }),
   ).toHaveAttribute('href', '/appointment');
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.goto('/appointment');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
   await page.getByText('Browse the calendar', { exact: true }).click();
   await expect(page.locator('[data-calendar-month]')).toHaveText('December 2026');
+  const dateTargets = await page.locator('.calendar-grid button').evaluateAll((buttons) =>
+    buttons.every((button) => {
+      const bounds = button.getBoundingClientRect();
+      return bounds.width >= 44 && bounds.height >= 44 && bounds.left >= 0 && bounds.right <= innerWidth;
+    }),
+  );
+  expect(dateTargets).toBe(true);
   await expect(page.getByRole('button', { name: 'Previous month' })).toBeDisabled();
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(page.locator('[data-calendar-month]')).toHaveText('January 2027');
