@@ -808,3 +808,65 @@ test('editorial hovers, sticky media and the FAQ preserve native interaction', a
   await expect(page.locator('.practice-introduction figure')).toHaveCSS('position', 'static');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });
+
+test('the consultation gallery pins, tracks scroll and falls back to an accessible layout', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#choose-a-consultation');
+
+  const section = page.locator('#choose-a-consultation');
+  const panel = section.locator('.consultation-index');
+  const gallery = section.locator('.consultation-gallery');
+  await expect(section).toHaveAttribute('data-scroll-gallery', '');
+  const { start, distance } = await panel.evaluate((element) => {
+    const viewport = element.querySelector('.consultation-gallery')!;
+    const header = document.querySelector('.mast-inner')!;
+    const inset = Math.round(header.getBoundingClientRect().bottom + 16);
+    return {
+      start: scrollY + element.getBoundingClientRect().top - inset,
+      distance: viewport.scrollWidth - viewport.clientWidth,
+    };
+  });
+  expect(distance).toBeGreaterThan(200);
+  const move = (ratio: number) =>
+    page.evaluate((offset) => scrollTo(0, offset), start + distance * ratio);
+  const offset = () => gallery.evaluate((element, width) => element.scrollLeft / width, distance);
+
+  await move(0.5);
+  await expect(panel).toHaveCSS('position', 'fixed');
+  await expect.poll(offset).toBeCloseTo(0.5, 1);
+  await move(0.2);
+  await expect.poll(offset).toBeCloseTo(0.2, 1);
+  await move(1.15);
+  await expect(panel).not.toHaveCSS('position', 'fixed');
+  await expect.poll(offset).toBeCloseTo(1, 2);
+
+  await move(0.2);
+  const reiki = section.getByRole('link', { name: 'Reiki', exact: true });
+  await reiki.focus();
+  await expect(reiki).toBeFocused();
+  await expect
+    .poll(() =>
+      reiki.evaluate((link) => {
+        const card = link.closest('.consultation-choice')!.getBoundingClientRect();
+        const visible = link.closest('.consultation-gallery')!.getBoundingClientRect();
+        return card.left >= visible.left - 1 && card.right <= visible.right + 1;
+      }),
+    )
+    .toBe(true);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(section).not.toHaveAttribute('data-scroll-gallery', '');
+  await expect(panel).not.toHaveCSS('position', 'fixed');
+  expect(await gallery.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(gallery).toHaveCSS('overflow-x', 'auto');
+  await expect(section).not.toHaveAttribute('data-scroll-gallery', '');
+  expect(await gallery.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeGreaterThan(
+    200,
+  );
+});

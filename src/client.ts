@@ -8,6 +8,39 @@ if (timeline) {
     initProcessTimeline(timeline, reduce),
   );
 }
+const gallery = document.querySelector<HTMLElement>('.consultation-choices');
+if (gallery) {
+  const desktop = matchMedia(
+    '(min-width: 1041px) and (min-height: 640px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+  );
+  let observer: IntersectionObserver | undefined;
+  const loadGallery = () => {
+    observer?.disconnect();
+    desktop.removeEventListener('change', watchGallery);
+    void import('./consultation-gallery').then(({ initConsultationGallery }) =>
+      initConsultationGallery(gallery, desktop),
+    );
+  };
+  const watchGallery = () => {
+    if (!desktop.matches) {
+      observer?.disconnect();
+      return;
+    }
+    if (!('IntersectionObserver' in window)) {
+      loadGallery();
+      return;
+    }
+    observer ??= new IntersectionObserver(
+      (entries) => {
+        if (desktop.matches && entries.some((entry) => entry.isIntersecting)) loadGallery();
+      },
+      { rootMargin: '0px 0px 40px' },
+    );
+    observer.observe(gallery.querySelector('.consultation-index')!);
+  };
+  desktop.addEventListener('change', watchGallery);
+  watchGallery();
+}
 const loadEditorialMotion = () => {
   void import('./editorial-motion').then(({ initEditorialMotion }) => initEditorialMotion(reduce));
 };

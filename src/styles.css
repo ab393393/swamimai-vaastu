@@ -1721,6 +1721,20 @@ body[data-page='/'] .foot-base {
   list-style: none;
   padding: 0;
 }
+.consultation-choices[data-scroll-gallery] .consultation-gallery {
+  overflow: hidden;
+}
+.consultation-choices[data-scroll-gallery] .consultation-grid {
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: min(38%, 30rem);
+}
+.consultation-choices[data-scroll-gallery] .consultation-image {
+  aspect-ratio: 1.65;
+}
+.consultation-choices[data-scroll-gallery] .consultation-link:focus-visible::after {
+  outline-offset: -5px;
+}
 .consultation-choice {
   position: relative;
   min-width: 0;
@@ -2475,6 +2489,25 @@ body[data-page='/'] .foot-base {
 @media (max-width: 540px) {
   .consultation-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1040px) and (prefers-reduced-motion: no-preference),
+  (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .consultation-gallery {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x proximity;
+  }
+  .consultation-gallery .consultation-grid {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: min(84%, 26rem);
+  }
+  .consultation-gallery .consultation-choice {
+    scroll-snap-align: start;
+  }
+  .consultation-gallery .consultation-link:focus-visible::after {
+    outline-offset: -5px;
   }
 }
 @media (max-width: 520px) {

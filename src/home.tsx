@@ -62,7 +62,11 @@ const featuredConsultations = [
 
 function ConsultationChoices() {
   return (
-    <section className="section consultation-choices" aria-labelledby="consultations-title">
+    <section
+      className="section consultation-choices"
+      id="choose-a-consultation"
+      aria-labelledby="consultations-title"
+    >
       <div className="wrap consultation-index">
         <div className="consultation-index-heading">
           <h2 id="consultations-title">Choose a consultation</h2>
@@ -70,31 +74,33 @@ function ConsultationChoices() {
             All services
           </Button>
         </div>
-        <ul className="consultation-grid" role="list">
-          {featuredConsultations.map(([slug, title]) => {
-            const offering = offerings.find((item) => item.slug === slug)!;
-            return (
-              <li className="consultation-choice" key={slug}>
-                <div className="consultation-media">
-                  <Picture
-                    name={offering.photo}
-                    className="consultation-image"
-                    sizes="(max-width: 540px) 90vw, (max-width: 1040px) 45vw, (min-width: 1440px) 310px, 23vw"
-                  />
-                </div>
-                <div className="consultation-card-copy">
-                  <h3>
-                    <a className="consultation-link" href={servicePath(offering)}>
-                      {title}
-                    </a>
-                  </h3>
-                  <Arrow />
-                  <p>{offering.summary}</p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="consultation-gallery" data-lenis-prevent-horizontal="">
+          <ul className="consultation-grid" role="list">
+            {featuredConsultations.map(([slug, title]) => {
+              const offering = offerings.find((item) => item.slug === slug)!;
+              return (
+                <li className="consultation-choice" key={slug}>
+                  <div className="consultation-media">
+                    <Picture
+                      name={offering.photo}
+                      className="consultation-image"
+                      sizes="(max-width: 540px) 84vw, (max-width: 1040px) 420px, (min-width: 1440px) 480px, 38vw"
+                    />
+                  </div>
+                  <div className="consultation-card-copy">
+                    <h3>
+                      <a className="consultation-link" href={servicePath(offering)}>
+                        {title}
+                      </a>
+                    </h3>
+                    <Arrow />
+                    <p>{offering.summary}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
         <p className="consultation-photo-note">Service images are illustrations.</p>
       </div>
     </section>
