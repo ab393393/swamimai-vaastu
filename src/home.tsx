@@ -192,24 +192,45 @@ export function Home() {
   return (
     <>
       <HomeHero />
-      <section id="offerings" className="section wrap first-section">
+      <section id="offerings" className="section wrap first-section" aria-labelledby="vastu-title">
         <div className="section-head">
-          <h2>Vaastu consultations</h2>
+          <h2 id="vastu-title">Vaastu consultations</h2>
           <Button secondary href="/services">
             All services
           </Button>
         </div>
         <div className="scope-grid">
-          {vastuScopes.map(([title, scope, description, icon, id]) => (
-            <article className="scope-entry" key={id}>
-              <Icon kind={icon} />
-              <h3>
-                <a href={'/services/vastu#' + id}>{title}</a>
-              </h3>
-              <p className="scope-label">{scope}</p>
-              <p>{description}</p>
-            </article>
-          ))}
+          {vastuScopes.map(([title, scope, description, icon, id]) => {
+            const featured = id === 'residential';
+            return (
+              <article className={featured ? 'scope-entry scope-feature' : 'scope-entry'} key={id}>
+                {featured && (
+                  <figure className="scope-photo">
+                    <Picture
+                      name="space"
+                      sizes="(max-width: 900px) 90vw, (max-width: 1460px) 44vw, 610px"
+                    />
+                    <figcaption>{illustrationCaptions.space}</figcaption>
+                  </figure>
+                )}
+                <div className="scope-content">
+                  {!featured && <Icon kind={icon} />}
+                  <div>
+                    <h3>
+                      <a className="scope-link" href={'/services/vastu#' + id}>
+                        {title}
+                      </a>
+                    </h3>
+                    <p className="scope-label">{scope}</p>
+                    <p>{description}</p>
+                  </div>
+                  <span className="scope-arrow">
+                    <Arrow />
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
       <section className="section numerology-home" id="numerology" aria-labelledby="numerology-title">

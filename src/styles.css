@@ -1,5 +1,5 @@
 /* Hallmark — editorial redesign. Copy: verbatim. Posture: committed. Shape: architectural folio. Signature: an inset drafting frame. Material: existing wordmark, copy and illustrations. */
-/* Critique — lead with the photograph and a single consultation action, then vary the rhythm from service index to enquiry. */
+/* Critique — give the residential consultation a floor-plan study and make the service rows readable as a list. */
 /* Hallmark · waive 23 · the forest field sits behind the homepage hero · the dark field sets off the sunlit drafting table and carries the Vaastu headline */
 /* Hallmark · waive 49b · long source labels take up to two lines on small screens · preserve the Vaastu service names and the existing footer language */
 @import '@astryxdesign/core/astryx.css' layer(studio-library);
@@ -1905,69 +1905,140 @@ a[data-track='whatsapp']:active,
 }
 .scope-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-  border-top: 1px solid var(--bronze);
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(1.5rem, 3.4vw, 3rem);
 }
 .scope-entry {
-  display: grid;
-  align-content: center;
+  display: flex;
   min-width: 0;
-  padding: clamp(1.2rem, 2.8vw, 2rem);
   border-bottom: 1px solid var(--line);
 }
-@media (min-width: 761px) {
-  .scope-entry:first-child {
-    grid-row: span 3;
-    align-content: end;
-    background: var(--paper2);
-    border-inline-end: 1px solid var(--line);
-    padding: clamp(1.5rem, 4vw, 3.5rem);
-  }
-  .scope-entry:not(:first-child) {
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    column-gap: 1.25rem;
-  }
-  .scope-entry:not(:first-child) svg {
-    grid-row: 1 / span 3;
-    margin-top: 0.65rem;
-  }
-  .scope-entry:not(:first-child) > :not(svg) {
-    grid-column: 2;
-  }
-  .scope-entry:first-child h3 {
-    font-size: clamp(2.7rem, 4.4vw, 4.25rem);
-  }
+.scope-feature {
+  flex-direction: column;
+  margin-bottom: 1rem;
+  border: 0;
+  background: var(--forest-deep);
+  color: var(--on-dark);
 }
-.scope-entry svg {
+.scope-photo {
+  position: relative;
+  margin: 0;
+  background: var(--paper2);
+}
+.scope-photo img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: 50% 57%;
+}
+.scope-photo figcaption {
+  position: absolute;
+  inset: auto 0 0 auto;
+  padding: 0.35rem 0.7rem;
+  background: var(--forest-deep);
+  color: var(--light-muted);
+  font-size: 0.75rem;
+}
+.scope-content {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  align-content: center;
+  gap: clamp(0.65rem, 1.5vw, 1.25rem);
+  min-height: 44px;
+  padding-block: clamp(1.2rem, 2.4vw, 2rem);
+}
+.scope-feature .scope-content {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: clamp(1.2rem, 2.45vw, 2rem);
+}
+.scope-link {
+  text-decoration: none;
+}
+.scope-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.scope-link:focus-visible {
+  outline: none;
+}
+.scope-link:focus-visible::after {
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
+}
+.scope-feature .scope-link:focus-visible::after {
+  outline-color: var(--focus-on-dark);
+}
+.scope-content > svg {
+  margin-top: 0.36rem;
   color: var(--gold);
-  width: 24px;
-  height: 24px;
-  margin-bottom: 0.5rem;
 }
 .scope-entry h3 {
-  font-size: clamp(1.55rem, 2.7vw, 2.25rem);
+  font-size: clamp(1.6rem, 2.55vw, 2.45rem);
+  text-wrap: balance;
 }
-.scope-entry h3 a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration-color: var(--bronze);
-}
-@media (hover: hover) and (pointer: fine) {
-  .scope-entry h3 a:hover {
-    color: var(--forest-deep);
-    text-decoration-color: currentColor;
-  }
+.scope-feature h3 {
+  font-size: clamp(2.15rem, 3.45vw, 3.75rem);
 }
 .scope-entry p {
-  max-width: 46ch;
-  margin-top: 0.3rem;
+  max-width: 47ch;
+  margin-top: 0.35rem;
   color: var(--muted);
 }
 .scope-entry .scope-label {
-  font-size: 0.88rem;
   color: var(--gold);
+  font-size: 0.875rem;
   font-weight: 600;
+}
+.scope-feature p {
+  color: var(--light-muted);
+}
+.scope-feature .scope-label {
+  color: var(--bronze-light);
+}
+.scope-arrow {
+  display: grid;
+  place-items: center;
+  margin-top: 0.4rem;
+  color: var(--forest-deep);
+}
+.scope-feature .scope-arrow {
+  width: clamp(2rem, 3.5vw, 2.75rem);
+  aspect-ratio: 1;
+  margin-top: 0.1rem;
+  border: 1px solid var(--bronze);
+  color: var(--on-dark);
+}
+@media (min-width: 901px) {
+  .scope-grid {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    grid-template-rows: repeat(3, minmax(min-content, 1fr));
+  }
+  .scope-feature {
+    grid-row: span 3;
+    margin-bottom: 0;
+  }
+  .scope-entry:nth-child(2) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .scope-content:hover .scope-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .scope-arrow svg {
+    transition: transform 120ms var(--ease-feedback);
+  }
+  .scope-content:hover .scope-arrow svg {
+    transform: translateX(2px);
+  }
 }
 .process-layout > div > p {
   margin-top: 0.75rem;
@@ -2075,18 +2146,17 @@ a[data-track='whatsapp']:active,
   .mast-inner {
     min-height: 65px;
   }
-  .scope-grid,
   .principles-layout,
   .property-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 520px) {
+  #offerings .section-head .text-link {
+    align-self: flex-start;
+  }
   .property-fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .scope-entry {
-    padding-inline: 0;
   }
   .section-head {
     align-items: flex-start;
