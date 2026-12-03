@@ -5,6 +5,7 @@ import {
   Picture,
   Faq,
   Icon,
+  IllustrationCaption,
   WhatsAppLink,
   EnquirySubmit,
   StudioAction,
@@ -12,7 +13,7 @@ import {
 import { generalFaq } from './information';
 import { articles } from './journal';
 import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
-import { illustrationCaptions, profile } from './profile';
+import { profile } from './profile';
 import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
@@ -29,8 +30,25 @@ export function HomeHero() {
         </div>
       </div>
       <figure className="practice-hero-figure">
-        <Picture name="practice" priority sizes="100vw" />
-        <figcaption>{illustrationCaptions.practice}</figcaption>
+        <picture>
+          <source
+            media="(max-width: 760px)"
+            srcSet="/images/calm-interior-mobile-384.webp 384w, /images/calm-interior-mobile-576.webp 576w"
+            sizes="100vw"
+            width={576}
+            height={1024}
+          />
+          <img
+            src="/images/calm-interior-1536.webp"
+            srcSet="/images/calm-interior-768.webp 768w, /images/calm-interior-1152.webp 1152w, /images/calm-interior-1536.webp 1536w"
+            sizes="100vw"
+            width={1536}
+            height={1024}
+            alt="Illustration of a softly sunlit room with limewashed walls, linen curtains and a teak bench"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
       </figure>
     </section>
   );
@@ -92,7 +110,7 @@ function PracticeIntroduction() {
             name="architecture"
             sizes="(max-width: 760px) 90vw, (min-width: 1450px) 590px, 45vw"
           />
-          <figcaption>{illustrationCaptions.architecture}</figcaption>
+          <IllustrationCaption name="architecture" />
         </figure>
         <div>
           <h2 id="practice-title">Advice grounded in how you live and work</h2>
@@ -309,7 +327,7 @@ function PropertyReview() {
                     name={photo}
                     sizes="(max-width: 760px) min(75vw, 380px), (min-width: 1440px) 430px, 35vw"
                   />
-                  <figcaption>{illustrationCaptions[photo]}</figcaption>
+                  <IllustrationCaption name={photo} />
                 </figure>
               </li>
             ))}
@@ -360,7 +378,7 @@ function ConsultationClose() {
       </div>
       <figure>
         <Picture name="architecture" sizes="100vw" />
-        <figcaption>{illustrationCaptions.architecture}</figcaption>
+        <IllustrationCaption name="architecture" />
       </figure>
     </section>
   );
@@ -419,7 +437,7 @@ export function Home() {
                       name="space"
                       sizes="(max-width: 900px) 90vw, (max-width: 1460px) 44vw, 610px"
                     />
-                    <figcaption>{illustrationCaptions.space}</figcaption>
+                    <IllustrationCaption name="space" />
                   </figure>
                 )}
                 <div className="scope-content">
@@ -472,7 +490,7 @@ export function Home() {
         <div className="wrap band-content">
           <figure>
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
-            <figcaption>{illustrationCaptions.beads}</figcaption>
+            <IllustrationCaption name="beads" />
           </figure>
           <div>
             <h2>

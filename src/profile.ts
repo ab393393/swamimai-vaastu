@@ -29,9 +29,9 @@ export const photos = {
   beads: 'Textured Rudraksha beads in a clay bowl beside a quartz point',
 } as const;
 export type Photo = keyof typeof photos;
-export const illustrationCaptions: Record<Photo, string> = {
+export const illustrationCaptions: Record<Photo, string | null> = {
   architecture: 'Illustrated interior',
-  practice: 'Illustrated practice setting',
+  practice: null,
   'still-life': 'Illustrated study of quartz and Rudraksha',
   numbers: 'Illustrated numerology journal',
   space: 'Illustrated floor plan study',

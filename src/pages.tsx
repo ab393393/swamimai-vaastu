@@ -1,5 +1,5 @@
 import React from 'react';
-import { illustrationCaptions, photos, profile, type Photo } from './profile';
+import { photos, profile, type Photo } from './profile';
 import { offerings, servicePath, findOffering, type Offering } from './offerings';
 import { articles, type Article } from './journal';
 import { generalFaq, policies } from './information';
@@ -16,6 +16,7 @@ import {
   Footer,
   Header,
   Icon,
+  IllustrationCaption,
   OfferingList,
   PageTop,
   Picture,
@@ -195,7 +196,7 @@ function Detail({ o }: { o: Offering }) {
           </div>
           <figure>
             <Picture name={o.photo} priority />
-            <figcaption>{illustrationCaptions[o.photo]}</figcaption>
+            <IllustrationCaption name={o.photo} />
           </figure>
         </div>
       </section>
@@ -378,7 +379,7 @@ function Story({ a }: { a: Article }) {
           priority
           sizes="(min-width: 1440px) 500px, (min-width: 1041px) 39vw, 89vw"
         />
-        <figcaption>{illustrationCaptions[a.photo]}</figcaption>
+        <IllustrationCaption name={a.photo} />
       </figure>
       <div className="prose">
         {a.sections.map(([h, p]) => (
@@ -479,7 +480,7 @@ function About() {
         </div>
         <figure>
           <Picture name="space" priority />
-          <figcaption>{illustrationCaptions.space}</figcaption>
+          <IllustrationCaption name="space" />
         </figure>
       </section>
       <div className="wrap prose">

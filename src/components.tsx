@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { serviceGuides } from './service-guides';
-import { profile, photos, type Photo } from './profile';
+import { illustrationCaptions, profile, photos, type Photo } from './profile';
 import { offerings, servicePath, type Offering } from './offerings';
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
@@ -254,6 +254,10 @@ export function Picture({
   );
 }
 export const requestPath = (o?: Offering) => '/appointment' + (o ? '?topic=' + o.slug : '');
+export function IllustrationCaption({ name }: { name: Photo }) {
+  const caption = illustrationCaptions[name];
+  return caption ? <figcaption>{caption}</figcaption> : null;
+}
 export function Faq({ entries }: { entries: [string, string][] }) {
   return (
     <div className="accordion">
