@@ -1964,12 +1964,24 @@ a[data-track='whatsapp']:active,
 .property-fields .field-help {
   margin-bottom: 0;
 }
-.detail-scopes > div {
+.decision-examples {
+  margin: 1rem 0 0;
+}
+.decision-examples dt {
+  color: var(--forest-deep);
+  font-weight: 600;
+}
+.detail-scopes > div,
+.decision-examples > div {
   padding-block: 0.7rem;
   border-top: 1px solid var(--line);
 }
-.detail-scopes > div > p {
+.detail-scopes > div > p,
+.decision-examples dd {
   margin-top: 0.35rem;
+}
+.decision-examples dd {
+  margin-inline-start: 0;
 }
 @media (max-width: 760px) {
   .mast-inner {

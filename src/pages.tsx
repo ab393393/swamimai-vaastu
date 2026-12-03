@@ -153,7 +153,8 @@ function Products() {
 }
 function offeringFaq(o: Offering): [string, string][] {
   const existing = ['face-reading', 'healing-codes'].includes(o.slug) ? o.faq.slice(0, 1) : o.faq;
-  return [...existing, serviceGuides[o.slug].faq];
+  const { faq, decision } = serviceGuides[o.slug];
+  return decision ? [...existing, faq, decision.faq] : [...existing, faq];
 }
 function Detail({ o }: { o: Offering }) {
   const product = o.group === 'Objects';
@@ -219,6 +220,7 @@ function Detail({ o }: { o: Offering }) {
           <a href="#quick-answer">Quick answer</a>
           <a href="#fit">{product ? 'Choosing a piece' : 'Who it suits'}</a>
           <a href="#expect">{product ? 'What to ask' : 'What to expect'}</a>
+          {guide.decision && <a href="#examples">Practical examples</a>}
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
           <a className="editorial-request" href={requestPath(o)}>
@@ -276,6 +278,20 @@ function Detail({ o }: { o: Offering }) {
               ))}
             </ul>
           </section>
+          {guide.decision && (
+            <section id="examples">
+              <h2>{guide.decision.question}</h2>
+              <p>{guide.decision.answer}</p>
+              <dl className="decision-examples">
+                {guide.decision.examples.map(({ title, text, href }) => (
+                  <div key={title}>
+                    <dt>{href ? <a href={href}>{title}</a> : title}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           <section id="prepare">
             <h2>Before you enquire</h2>
             <p>{o.prepare}</p>

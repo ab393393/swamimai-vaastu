@@ -7,6 +7,12 @@ type ServiceGuide = {
   faq: [string, string];
   guide: string;
   search: string;
+  decision?: {
+    question: string;
+    answer: string;
+    examples: { title: string; text: string; href?: string }[];
+    faq: [string, string];
+  };
 };
 
 export const serviceGuides: Record<string, ServiceGuide> = {
@@ -28,11 +34,37 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'choosing-a-numerology-reading',
     search: 'life path birth date birth number moolank bhagyank full reading',
+    decision: {
+      question: 'Which numerology consultation fits your question?',
+      answer:
+        'Choose a full numerology reading if you want to discuss your name and birth date together. For one decision, such as comparing two spellings or choosing between available phone numbers, a focused reading gives that question more room.',
+      examples: [
+        {
+          title: 'Name numerology for a spelling decision',
+          text: 'Bring the exact spellings you are considering and ask how each one is interpreted.',
+          href: '/services/name-numerology',
+        },
+        {
+          title: 'Mobile number numerology for two candidate numbers',
+          text: 'Choose this when the digits of your existing or proposed phone number are the main question.',
+          href: '/services/mobile-numerology',
+        },
+        {
+          title: 'Vedic numerology for a birth-number calculation',
+          text: 'Choose this if you want to understand how Moolank or Bhagyank is calculated and discussed.',
+          href: '/services/vedic-numerology',
+        },
+      ],
+      faq: [
+        'Can I enquire if I have never had a numerology reading?',
+        'Yes. Start with what you want to understand, such as how the practitioner reads your name alongside your birth date. The practice can confirm the scope and fee before you choose a session.',
+      ],
+    },
   },
   'name-numerology': {
     title: 'Name numerology in Thane West',
     description:
-      'Compare personal or business name spellings in a name numerology consultation in Thane West. Learn what to bring and what to consider before changing a name.',
+      'Compare personal or business name spellings with Swamimai Vaastu in Thane West. See what to prepare for a name numerology consultation.',
     question: 'What can I compare in a name numerology session?',
     answer:
       'Name numerology compares exact spellings of a personal or business name using the practitioner’s number system. You can ask how each spelling changes the calculation, then consider the result alongside pronunciation, recognisability and where you use the name.',
@@ -47,6 +79,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'name-or-mobile-number-numerology',
     search: 'name correction name spelling change brand shop company business name',
+    decision: {
+      question: 'How does a name numerology consultation compare different spellings?',
+      answer:
+        'Bring the exact spellings you would use and explain where the name appears. During a name numerology consultation, ask how a letter change affects the calculation and what that change means in the practitioner’s method.',
+      examples: [
+        {
+          title: 'Personal name spelling',
+          text: 'If you are comparing Nila and Neela, write both versions as you would use them and say whether you pronounce them the same way. Mention whether the choice is for everyday use, a social profile or a professional name.',
+        },
+        {
+          title: 'Business name numerology',
+          text: 'Bring the full name customers will see. For a shop, compare two shortlisted spellings and note whether words such as “Studio” are part of the name. Check usability and name availability separately.',
+        },
+      ],
+      faq: [
+        'Can I enquire about name correction numerology before settling on a spelling?',
+        'Yes. Say whether it is for a personal name or a business and how many spellings you want to discuss. You can keep the exact spellings for the private conversation.',
+      ],
+    },
   },
   'mobile-numerology': {
     title: 'Mobile number numerology in Thane West',
@@ -66,6 +117,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'name-or-mobile-number-numerology',
     search: 'mobile number analysis phone number numerology sim digit shortlist',
+    decision: {
+      question: 'How can you compare two mobile numbers before choosing one?',
+      answer:
+        'Tell the practice whether you want to review your current number or compare available replacements. Share the full candidate numbers privately if needed. The practitioner can explain how the digit sequences are read in the method used for your session.',
+      examples: [
+        {
+          title: 'A number you already use',
+          text: 'Explain how you use the number and ask what the reading can cover. Consider the effort of updating banking, work and account recovery details before deciding to switch.',
+        },
+        {
+          title: 'A shortlist from your provider',
+          text: 'Confirm which numbers are available and any extra cost. Bring the shortlist to the conversation and ask the practitioner to explain how the interpretation differs for each option.',
+        },
+      ],
+      faq: [
+        'Can I compare a personal number with a business number?',
+        'You can ask about both. Mention that they serve different purposes and confirm how many numbers can be discussed in one session. Keep SIM, account and verification information private.',
+      ],
+    },
   },
   'vedic-numerology': {
     title: 'Vedic numerology in Thane West',
@@ -85,11 +155,31 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'choosing-a-numerology-reading',
     search: 'vedic indian numerology moolank mulank bhagyank destiny birth number',
+    decision: {
+      question: 'What is a useful question to bring about Moolank or Bhagyank?',
+      answer:
+        'Start with the calculation you want to understand. In one common method, a birth day of 24 gives a Moolank of 6 by adding 2 and 4. Bhagyank uses the full date, so it answers a different calculation question.',
+      examples: [
+        {
+          title: 'Checking the calculation',
+          text: 'Ask the practitioner to show which digits they use, when they reduce the total and how their method handles numbers you have seen described differently.',
+          href: '/blog/moolank-and-bhagyank',
+        },
+        {
+          title: 'Understanding the interpretation',
+          text: 'Ask what each number is used to discuss in the practitioner’s tradition. You can bring the term you read about and keep your full birth date for the session.',
+        },
+      ],
+      faq: [
+        'Can I bring results from two online numerology calculators?',
+        'Yes. Note the labels and results you got and ask which inputs and reduction steps each result uses. Share your full birth date privately if it is needed to check the calculation.',
+      ],
+    },
   },
   vastu: {
     title: 'Vaastu consultant in Thane West',
     description:
-      'Discuss Vaastu Shastra for your flat, rental or office in Thane West. See what to mark on your floor plan and ask about options that fit your space.',
+      'Request a Vaastu consultation in Thane West for a home, rented flat or office. Learn how to compare floor plans and discuss changes without demolition.',
     question: 'What should I bring to a Vaastu consultation for a flat?',
     answer:
       'Bring a sketch or copy of your floor plan showing the entrance, rooms, windows and any directions you can verify. Tell your Vaastu consultant whether you are renting, comparing flats or planning an office layout. If you cannot renovate, mark fixed fittings and bring two options for arranging movable furniture.',
@@ -104,11 +194,36 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'prepare-for-a-vastu-consultation',
     search: 'vaastu vastu shastra vastu consultant flat apartment home office floor plan rented home',
+    decision: {
+      question: 'How do you compare two flats before buying or renting in Thane?',
+      answer:
+        'Prepare one floor plan for each flat. Mark the main entrance, kitchen and rooms you use most. Add a north arrow when you can verify it. Tell Swamimai Vaastu what you need from the space so the practice can confirm the scope of the comparison.',
+      examples: [
+        {
+          title: 'Two flats in the same building',
+          text: 'Label the plans separately, even when the layouts look similar. Note which entrance belongs to each flat and flag any orientation you have not confirmed. A simple sketch is enough to start the enquiry.',
+          href: '/blog/prepare-for-a-vastu-consultation',
+        },
+        {
+          title: 'A rented flat where you cannot renovate',
+          text: 'Mark fixed fittings and bring one or two ways to arrange movable furniture. Tell the practitioner what the lease allows so the conversation can focus on options without demolition.',
+          href: '/blog/vastu-for-rented-flats',
+        },
+        {
+          title: 'An office or shop layout',
+          text: 'Show entrances, customer circulation and where people work. Mention whether this is a new fit-out or an occupied workspace and which areas need to stay in use.',
+        },
+      ],
+      faq: [
+        'How do I get a fee quote for a Vaastu consultation in Thane West?',
+        'Tell the practice the property type, where it is, how many plans you want to discuss and whether you prefer an on-site or remote review. Swamimai Vaastu confirms the scope, available format and fee before you book.',
+      ],
+    },
   },
   'numero-vastu': {
-    title: 'Numero Vaastu in Thane West',
+    title: 'House number numerology in Thane West',
     description:
-      'Compare Numero Vaastu with layout-focused Vaastu. Prepare a question about your house or flat number and your floor plan for a consultation in Thane West.',
+      'Ask about house or flat number numerology in Thane West. Learn when to choose Numero Vaastu and what details to keep for the private consultation.',
     question: 'How is Numero Vaastu different from a Vaastu consultation?',
     answer:
       'Numero Vaastu brings a traditional house-number interpretation into a discussion about the layout of a space. A Vaastu consultation is the better fit when your question is mainly about room layout, orientation or how you use the space.',
@@ -123,6 +238,26 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'vastu-or-house-number-numerology',
     search: 'numero vaastu numerovastu house number flat number address numerology',
+    decision: {
+      question: 'When should you ask about house or flat number numerology?',
+      answer:
+        'Choose Numero Vaastu when the house or flat number is part of what you want to discuss. Bring a floor plan when your question also involves the entrance, direction or arrangement of rooms.',
+      examples: [
+        {
+          title: 'Building number and flat number differ',
+          text: 'Describe which identifier you mean, such as the flat number on the door versus the building number used for deliveries. Ask which part the practitioner considers and how letters or prefixes are handled.',
+        },
+        {
+          title: 'Layout is the main question',
+          text: 'If you are choosing between a flat with a usable work area and another with a different entrance or room layout, start with a floor-plan review.',
+          href: '/services/vastu',
+        },
+      ],
+      faq: [
+        'Can a Numero Vaastu enquiry include both the flat number and the floor plan?',
+        'Yes. Describe both questions when you enquire so the practice can confirm what fits in the session. Keep your full address and any private plans for a follow-up conversation.',
+      ],
+    },
   },
   reiki: {
     title: 'Reiki sessions in Thane West',
@@ -142,6 +277,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: '',
     search: 'reiki session spiritual practice consent session format',
+    decision: {
+      question: 'What can you agree on before your first Reiki session?',
+      answer:
+        'Ask how the setting is arranged, how long the session lasts and what participation involves. Tell the practice about comfort and consent preferences before agreeing to a Reiki session in Thane West.',
+      examples: [
+        {
+          title: 'Comfort and consent',
+          text: 'If you prefer to avoid touch or need to sit in a particular position, bring that up when you enquire. Confirm which arrangements are available and how to ask for a pause.',
+        },
+        {
+          title: 'What the session covers',
+          text: 'Ask the practitioner to explain how they approach Reiki as a spiritual practice and what happens at the start and end of the session. Use a healthcare professional for diagnosis or treatment.',
+        },
+      ],
+      faq: [
+        'What should I share when I request a first Reiki session?',
+        'Choose Reiki on the enquiry form and say whether it is your first session. You can mention practical preferences and ask about format, duration and fee without sharing private health details.',
+      ],
+    },
   },
   'lal-kitab': {
     title: 'Lal Kitab remedies in Thane West',
@@ -161,6 +315,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: '',
     search: 'lal kitab remedies laal kitaab upay traditional remedies',
+    decision: {
+      question: 'How should you prepare for a Lal Kitab remedies consultation?',
+      answer:
+        'Bring one traditional remedy you want explained and say what you want to learn about it. Ask about its meaning, any materials or recurring costs, and whether the practice fits your circumstances.',
+      examples: [
+        {
+          title: 'A remedy you heard about',
+          text: 'Describe where you heard about it and what it involves. Ask the practitioner to explain its traditional context and to clarify any steps you found confusing.',
+        },
+        {
+          title: 'Time, materials and budget',
+          text: 'If a suggestion involves purchases or repeated activities, ask how much it could cost and what commitment it assumes. Take time to consider it after you understand what is involved.',
+        },
+      ],
+      faq: [
+        'Can I book a Lal Kitab consultation just to understand a remedy?',
+        'Yes. Say in your enquiry that you want an explanation of a particular practice. The session is a chance to ask questions before deciding what you want to do.',
+      ],
+    },
   },
   'tarot-reading': {
     title: 'Tarot card reading in Thane West',
@@ -180,6 +353,26 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: 'questions-for-a-tarot-reading',
     search: 'tarot cards tarot card reader reflective reading relationship career questions',
+    decision: {
+      question: 'What should you tell a tarot reader before a first session?',
+      answer:
+        'Choose one situation you want to reflect on and tell the reader how much context you are comfortable sharing. A useful tarot question gives you room to think about your options and what you can do next.',
+      examples: [
+        {
+          title: 'A choice about work',
+          text: 'If you are weighing two roles, you might ask, “What should I consider before deciding which role fits me?” Mention the choices you are weighing and the parts you can influence.',
+          href: '/blog/first-tarot-reading',
+        },
+        {
+          title: 'A conversation you want to prepare for',
+          text: 'Ask what to think about before you speak and what you want the other person to understand. Keep the enquiry focused on what you can say, share or decide.',
+        },
+      ],
+      faq: [
+        'Do I need to know tarot card meanings before my first reading?',
+        'No. Bring a question or theme you are comfortable discussing. You can ask the practitioner to explain the imagery and how it relates to the conversation as you go.',
+      ],
+    },
   },
   switchwords: {
     title: 'Switchwords consultation in Thane West',
@@ -199,6 +392,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: '',
     search: 'switch words switchwords phrases personal journaling',
+    decision: {
+      question: 'When might a Switchwords consultation be a good fit?',
+      answer:
+        'Consider it if you want to discuss a short phrase as a symbolic prompt for a personal reflection habit. Bring a word you already use or describe the situation where you want a reminder to pause and think.',
+      examples: [
+        {
+          title: 'Bringing a phrase you already use',
+          text: 'Write down the words in order and note when you use them. Ask how the practitioner understands the phrase and how you could revisit it in a journal.',
+        },
+        {
+          title: 'Beginning with a situation',
+          text: 'If you are preparing for a difficult conversation, describe what you want to reflect on. Ask how someone might use a short prompt before writing out what they want to say.',
+        },
+      ],
+      faq: [
+        'How do I choose between Switchwords and Healing Codes?',
+        'Start with Switchwords if your question is about a phrase or word. Choose Healing Codes if you want to ask how a symbolic number sequence is interpreted.',
+      ],
+    },
   },
   'healing-codes': {
     title: 'Healing Codes consultation in Thane West',
@@ -218,6 +430,26 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: '',
     search: 'healing codes numbers symbolic sequence spiritual practice',
+    decision: {
+      question: 'What can you ask about a symbolic number sequence?',
+      answer:
+        'Bring the exact sequence or describe where you encountered it. Ask how it is understood in the practitioner’s spiritual tradition, how people use it for reflection and how the session is arranged.',
+      examples: [
+        {
+          title: 'A sequence you found in a book or post',
+          text: 'Keep the digits in their original order and note the explanation that came with them. Ask what the practitioner recognises and which parts depend on the source or method.',
+        },
+        {
+          title: 'Choosing a reflection practice',
+          text: 'Describe the theme you want to think about and ask what a typical session covers. A word or phrase may be a better match if a number sequence is unrelated to your question.',
+          href: '/services/switchwords',
+        },
+      ],
+      faq: [
+        'Can I ask about Healing Codes without sending personal health information?',
+        'Yes. The enquiry needs only your topic and a way to reply. You can ask about a symbolic sequence or the session format without providing health records.',
+      ],
+    },
   },
   'face-reading': {
     title: 'Traditional face reading in Thane West',
@@ -237,6 +469,25 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     ],
     guide: '',
     search: 'traditional face reading photograph privacy facial features',
+    decision: {
+      question: 'How can you enquire about a traditional face reading privately?',
+      answer:
+        'Request a session about yourself and ask which formats are available. A traditional face reading involves subjective interpretations. Confirm what the practitioner needs and how any image would be handled before sharing it.',
+      examples: [
+        {
+          title: 'Discussing the format first',
+          text: 'Ask whether the session can take place without sending an image beforehand and what the conversation would cover. Mention any boundaries you want the practitioner to respect.',
+        },
+        {
+          title: 'If a photo is discussed',
+          text: 'Ask why the picture would be needed, how it would be shared and how long it would be kept. Only discuss a photo you have chosen to share of yourself.',
+        },
+      ],
+      faq: [
+        'Which details can I leave out of a face reading enquiry?',
+        'Leave out photographs, identity documents and details about other people. Specify that you want to ask about face reading and provide the contact details where you want the practice to reply.',
+      ],
+    },
   },
   crystals: {
     title: 'Crystals in Thane West',

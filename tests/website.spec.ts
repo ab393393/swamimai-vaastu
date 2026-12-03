@@ -118,6 +118,16 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
       const service = node('Service');
       expect(service).toBeDefined();
       expect(node('WebPage')?.mainEntity).toEqual({ '@id': service?.['@id'] });
+      await expect(page.locator('#examples h2')).toBeVisible();
+      expect(await page.locator('#examples dt').count(), cfg.path).toBeGreaterThanOrEqual(2);
+      const faqEntries = await page.locator('#questions details').evaluateAll((entries) =>
+        entries.map((entry) => ({
+          '@type': 'Question',
+          name: entry.querySelector('summary')?.textContent,
+          acceptedAnswer: { '@type': 'Answer', text: entry.querySelector('p')?.textContent },
+        })),
+      );
+      expect(node('FAQPage')?.mainEntity, cfg.path).toEqual(faqEntries);
     }
     if (cfg.path.startsWith('/products/')) {
       expect(node('CollectionPage')).toBeDefined();

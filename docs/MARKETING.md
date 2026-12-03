@@ -32,9 +32,25 @@ Reviewed on 2 December 2026. The comparison covers the public landing pages and 
 | /products/rudraksha | Rudraksha beads Thane, mukhi bead enquiries | Ask about markings, dimensions and the exact piece available. |
 | /contact, /reviews, /appointment | Swamimai Vaastu contact, directions, reviews and appointments | Confirm hours, open the Google listing and request a session. |
 
-The seven journal guides form content clusters around numerology selection, Vastu preparation, tarot questions and both product categories. Service pages lead with a direct answer in static HTML and link to relevant guides and related offerings. The consultation finder includes practical search variants. Titles, descriptions and visible answers use natural wording and verified location terms. The public address and telephone can be completed once the practice confirms what to publish.
+The journal guides cover numerology selection, Vaastu preparation, tarot questions and both product categories. The 12 consultation pages include preparation examples, service-specific questions and links to the relevant journals or consultation pages. The consultation finder includes both Vaastu spellings.
 
-Structured data describes the visible offer and content. Product schema requires an identifiable item with real commercial details. FAQ content serves visitors regardless of eligibility for Google’s FAQ rich results. Standard crawlability, clear page structure and helpfully written answers also support discovery in AI features. The experimental llms.txt provides a directory of canonical URLs. [Google AI features guidance](https://developers.google.com/search/docs/appearance/ai-features) and [Google FAQ rich result guidance](https://developers.google.com/search/blog/2023/08/howto-faq-changes).
+## Local keyword evidence
+
+OpenSEO checked English keywords for Thane on 2–3 December 2026. Monthly estimates describe searches in the selected market. Closely related queries can overlap.
+
+| Query | Estimated monthly searches in Thane | Page focus |
+| --- | ---: | --- |
+| name numerology | 210 | Personal spelling comparisons on `/services/name-numerology` |
+| vastu consultant in thane | 110 | Location, plan review and fee enquiries on `/services/vastu` |
+| mobile number numerology | 50 | Reviewing an existing number or a provider shortlist on `/services/mobile-numerology` |
+| vastu for flat | 40 | Comparing two floor plans and asking about rented flats on `/services/vastu` |
+| name correction numerology | 40 | How to enquire about comparing spellings on `/services/name-numerology` |
+| business name numerology | 20 | Shortlisting the full customer-facing name on `/services/name-numerology` |
+| house number numerology | 10 | Flat and building number questions on `/services/numero-vastu` |
+
+The local mobile search results for broad name and mobile number numerology queries often surface calculators. The consultation pages address the questions a calculator leaves open, such as which details to share and what a practitioner can compare. Search Console was disconnected during research. [OpenSEO keyword research](https://app.openseo.so/p/44164b1b-61ae-4927-981c-63f47fb0d54b/keywords)
+
+Structured data describes the visible offer and content. Product schema requires an identifiable item with real commercial details. FAQ content serves visitors regardless of eligibility for Google’s FAQ rich results. Standard crawlability, clear page structure and helpfully written answers also support discovery in AI features. The experimental llms.txt provides a directory of canonical URLs. [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and [Google FAQ rich result guidance](https://developers.google.com/search/blog/2023/08/howto-faq-changes).
 
 ## Google Business Profile
 
