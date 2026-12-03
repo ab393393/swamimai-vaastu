@@ -1,5 +1,5 @@
 import React from 'react';
-import { photos, profile, type Photo } from './profile';
+import { illustrationCaptions, photos, profile, type Photo } from './profile';
 import { offerings, servicePath, findOffering, type Offering } from './offerings';
 import { articles, type Article } from './journal';
 import { generalFaq, policies } from './information';
@@ -141,7 +141,7 @@ function Products() {
           ))}
       </div>
       <p className="wrap image-note">
-        Editorial illustrations. Current pieces and photographs are available by enquiry.
+        The images are illustrations. Ask for current photos of available pieces.
       </p>
       <EndNote
         heading="Looking for a particular piece?"
@@ -188,7 +188,7 @@ function Detail({ o }: { o: Offering }) {
           </div>
           <figure>
             <Picture name={o.photo} priority />
-            <figcaption>Editorial illustration</figcaption>
+            <figcaption>{illustrationCaptions[o.photo]}</figcaption>
           </figure>
         </div>
       </section>
@@ -302,7 +302,7 @@ function Detail({ o }: { o: Offering }) {
       </div>
       <EndNote
         href={requestPath(o)}
-        heading={product ? 'Ask about ' + o.name : 'Request a ' + o.name.toLowerCase() + ' session'}
+        heading={product ? 'Ask about ' + o.name : 'Request a consultation'}
         copy={
           product
             ? 'Ask for current photographs and the details of the piece you are considering.'
@@ -335,6 +335,7 @@ function Journal() {
   );
 }
 function Story({ a }: { a: Article }) {
+  const related = findOffering(a.related)!;
   const compare = a.compare ? findOffering(a.compare) : undefined;
   return (
     <article className="wrap story">
@@ -346,7 +347,10 @@ function Story({ a }: { a: Article }) {
           Swamimai Vaastu / <time dateTime="2026-12-02">2 December 2026</time>
         </p>
       </header>
-      <Picture name={a.photo} priority sizes="(min-width: 1500px) 1330px, 89vw" />
+      <figure>
+        <Picture name={a.photo} priority sizes="(min-width: 1500px) 1330px, 89vw" />
+        <figcaption>{illustrationCaptions[a.photo]}</figcaption>
+      </figure>
       <div className="prose">
         {a.sections.map(([h, p]) => (
           <section key={h}>
@@ -355,9 +359,7 @@ function Story({ a }: { a: Article }) {
           </section>
         ))}
         <div className="actions">
-          <Button href={servicePath(findOffering(a.related)!)}>
-            Explore {findOffering(a.related)!.name.toLowerCase()}
-          </Button>
+          <Button href={servicePath(related)}>Explore {related.name}</Button>
           {compare && (
             <Button secondary href={servicePath(compare)}>
               {compare.name}
@@ -411,7 +413,7 @@ function Gallery() {
         <div className="thumbs" hidden>
           {galleryItems.map(([img, n], i) => (
             <button type="button" key={img} data-pick={i} aria-label={'View ' + n}>
-              <Picture name={img} sizes="54px" />
+              <Picture name={img} sizes="54px" decorative />
             </button>
           ))}
         </div>
@@ -447,7 +449,7 @@ function About() {
         </div>
         <figure>
           <Picture name="space" priority />
-          <figcaption>Illustrated study of a space</figcaption>
+          <figcaption>{illustrationCaptions.space}</figcaption>
         </figure>
       </section>
       <div className="wrap prose">
@@ -608,7 +610,7 @@ export const pages: Page[] = [
   },
   {
     path: '/services',
-    title: 'Numerology, Vaastu & personal readings in Thane West',
+    title: 'Vaastu & numerology in Thane West',
     label: 'Consultations',
     desc: 'Compare all twelve consultations, from name numerology to Vaastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
     body: <Services />,
@@ -633,7 +635,7 @@ export const pages: Page[] = [
     path: '/about',
     title: 'About the Swamimai Vaastu practice',
     label: 'About',
-    desc: 'Meet the focus of this independent Thane West practice, discover its approach and learn what to ask before arranging a consultation.',
+    desc: 'Learn how Swamimai Vaastu approaches numerology, Vaastu and traditional readings, and what to ask before arranging a visit in Thane West.',
     body: <About />,
   },
   {
@@ -652,7 +654,7 @@ export const pages: Page[] = [
   },
   {
     path: '/faq',
-    title: 'Frequently asked questions about readings and enquiries',
+    title: 'Consultation and enquiry FAQs',
     label: 'Common questions',
     desc: 'Find answers about choosing a consultation, requesting an appointment and asking about crystals or Rudraksha.',
     faq: generalFaq,
@@ -686,7 +688,7 @@ export const pages: Page[] = [
   },
   ...articles.map((a) => ({
     path: '/blog/' + a.slug,
-    title: a.name,
+    title: a.seoTitle ?? a.name,
     label: a.name,
     desc: a.description,
     photo: a.photo,
@@ -811,14 +813,16 @@ export function socialImage(photo?: Photo) {
       alt: photos.architecture,
     };
 
-  if (photo && photo !== 'still-life')
+  if (photo && photo !== 'still-life') {
+    const [width, height] = photo === 'practice' ? [850, 567] : [760, 506];
     return {
-      url: profile.origin + '/images/' + photo + '-760.webp',
+      url: profile.origin + '/images/' + photo + '-' + width + '.webp',
       type: 'image/webp',
-      width: 760,
-      height: 506,
+      width,
+      height,
       alt: photos[photo],
     };
+  }
   return {
     url: profile.origin + '/images/social.jpg',
     type: 'image/jpeg',

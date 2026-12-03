@@ -3,6 +3,7 @@ type Section = [string, string];
 export type Article = {
   slug: string;
   name: string;
+  seoTitle?: string;
   description: string;
   photo: Photo;
   category: string;
@@ -14,6 +15,7 @@ export const articles: Article[] = [
   {
     slug: 'choosing-a-numerology-reading',
     name: 'Which numerology reading fits your question?',
+    seoTitle: 'How to choose a numerology reading',
     description:
       'Compare a full reading with a name, mobile or Vedic numerology consultation before you enquire.',
     photo: 'numbers',
@@ -41,6 +43,7 @@ export const articles: Article[] = [
   {
     slug: 'prepare-for-a-vastu-consultation',
     name: 'A simple floor plan for your first Vaastu conversation',
+    seoTitle: 'Preparing a floor plan for Vaastu',
     description:
       'Make a readable sketch of your room and identify the layout questions that matter in everyday use.',
     photo: 'space',
@@ -68,6 +71,7 @@ export const articles: Article[] = [
   {
     slug: 'questions-for-a-tarot-reading',
     name: 'How to bring an open question to a tarot reading',
+    seoTitle: 'Open questions for a tarot reading',
     description:
       'Turn a broad concern into a clear, personal question that leaves room for thought and choice.',
     photo: 'cards',
@@ -157,6 +161,7 @@ export const articles: Article[] = [
   {
     slug: 'vastu-or-house-number-numerology',
     name: 'Vaastu or house number numerology for a Thane flat?',
+    seoTitle: 'Vaastu vs house number numerology',
     description:
       'Decide whether to bring a floor plan, a house-number question or both when you enquire about Vaastu or Numero Vaastu in Thane.',
     photo: 'space',
@@ -181,6 +186,7 @@ export const articles: Article[] = [
   {
     slug: 'name-or-mobile-number-numerology',
     name: 'Name numerology or mobile number numerology?',
+    seoTitle: 'Name vs mobile number numerology',
     description:
       'Compare a reading about spellings with a reading about phone digits, and prepare a shortlist without sharing private data in your first enquiry.',
     photo: 'numbers',

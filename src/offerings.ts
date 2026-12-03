@@ -290,7 +290,7 @@ export const offerings: Offering[] = [
     slug: 'face-reading',
     name: 'Face reading',
     group: 'Readings & practices',
-    photo: 'cards',
+    photo: 'practice',
     summary: 'Explore traditional interpretations of facial features in a personal reading.',
     audience: 'Choose this if you are curious about the tradition and want a reading about yourself.',
     session:

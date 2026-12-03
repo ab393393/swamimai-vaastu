@@ -52,7 +52,7 @@ export function Booking({
           <div className="form-pair">
             <div>
               <label htmlFor="method">Reply by *</label>
-              <select id="method" name="method" defaultValue={values.method || 'email'}>
+              <select id="method" name="method" defaultValue={values.method || 'email'} required>
                 <option value="email">Email</option>
                 <option value="phone">Phone</option>
                 <option value="whatsapp">WhatsApp</option>
@@ -67,9 +67,13 @@ export function Booking({
                 name="contact"
                 type="text"
                 maxLength={180}
+                aria-describedby="appointment-contact-help"
                 required
                 defaultValue={values.contact}
               />
+              <p className="field-help" id="appointment-contact-help">
+                For phone numbers outside India, include the country code.
+              </p>
             </div>
           </div>
           <div className="form-pair schedule">
@@ -127,10 +131,8 @@ export function Booking({
             </p>
           </details>
           <div hidden aria-hidden="true">
-            <label>
-              Website
-              <input name="website" tabIndex={-1} autoComplete="off" />
-            </label>
+            <label htmlFor="appointment-website">Website</label>
+            <input id="appointment-website" name="website" tabIndex={-1} autoComplete="off" />
           </div>
           <input type="hidden" name="requestId" defaultValue={values.requestId || ''} />
           <div id="turnstile" data-turnstile=""></div>
@@ -138,7 +140,13 @@ export function Booking({
             We use your details to reply to this request. <a href="/privacy">Read our privacy policy</a>.
           </p>
           <EnquirySubmit />
-          <p id="appointment-enquiry-status" className="form-status" role="status" tabIndex={-1}>
+          <p
+            id="appointment-enquiry-status"
+            className="form-status"
+            role="status"
+            tabIndex={-1}
+            data-error={error ? '' : undefined}
+          >
             {error}
           </p>
         </form>

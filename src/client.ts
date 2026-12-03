@@ -159,8 +159,13 @@ if (form) {
     contact.inputMode = email ? 'email' : 'tel';
     contact.autocomplete = email ? 'email' : 'tel';
     contact.maxLength = email ? 180 : 22;
-    if (email) contact.removeAttribute('pattern');
-    else contact.pattern = phonePattern;
+    if (email) {
+      contact.removeAttribute('pattern');
+      contact.removeAttribute('title');
+    } else {
+      contact.pattern = phonePattern;
+      contact.title = phoneValidationMessage;
+    }
     contact.spellcheck = false;
     form.querySelector('#contact-label')!.textContent = email
       ? 'Email address *'
@@ -197,6 +202,10 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
   const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
   const status = form.querySelector<HTMLElement>('.form-status')!;
   const id = form.elements.namedItem('requestId') as HTMLInputElement;
+  const showStatus = (message: string, error = false) => {
+    status.toggleAttribute('data-error', error);
+    status.textContent = message;
+  };
   const markInvalid = (control: HTMLElement) => {
     control.setAttribute('aria-invalid', 'true');
     const descriptions = new Set(
@@ -214,7 +223,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
         target.type === 'tel' &&
         target.validity.patternMismatch
       ) {
-        status.textContent = phoneValidationMessage;
+        showStatus(phoneValidationMessage, true);
         markInvalid(target);
       } else {
         target.setAttribute('aria-invalid', 'true');
@@ -222,15 +231,20 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
     },
     true,
   );
-  form.addEventListener('input', ({ target }) => {
-    if (!isFormControl(target) || !target.hasAttribute('aria-invalid')) return;
-    target.removeAttribute('aria-invalid');
-    const descriptions = (target.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+  const clearInvalid = (control: unknown) => {
+    if (!isFormControl(control) || !control.hasAttribute('aria-invalid')) return;
+    control.removeAttribute('aria-invalid');
+    const descriptions = (control.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
     if (!descriptions.includes(status.id)) return;
     const remaining = descriptions.filter((id) => id !== status.id);
-    if (remaining.length) target.setAttribute('aria-describedby', remaining.join(' '));
-    else target.removeAttribute('aria-describedby');
-    status.textContent = '';
+    if (remaining.length) control.setAttribute('aria-describedby', remaining.join(' '));
+    else control.removeAttribute('aria-describedby');
+    if (status.hasAttribute('data-error')) showStatus('');
+  };
+  form.addEventListener('input', ({ target }) => clearInvalid(target));
+  form.addEventListener('change', ({ target }) => {
+    if (target instanceof HTMLSelectElement && target.name === 'method')
+      clearInvalid(form.elements.namedItem('contact'));
   });
   if (!id.value) id.value = crypto.randomUUID();
   form.addEventListener('focusin', () => emit('form_start'), { once: true });
@@ -242,7 +256,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
     const data = Object.fromEntries(new FormData(form));
     submit.disabled = true;
     submit.setAttribute('aria-busy', 'true');
-    status.textContent = 'Sending your enquiry…';
+    showStatus('Sending your enquiry…');
     let feedbackTarget: HTMLElement = status;
     try {
       const r = await fetch(form.action, {
@@ -266,7 +280,7 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
         }
         throw new Error(b.error || 'Your enquiry could not be confirmed. Please try again.');
       }
-      status.textContent = 'Your enquiry was received.';
+      showStatus('Your enquiry was received.');
       const service = String(data.topic);
       if (!b.duplicate && !b.test)
         emit('generate_lead', {
@@ -276,10 +290,12 @@ for (const form of document.querySelectorAll<HTMLFormElement>('#enquiry, #proper
       location.assign('/thank-you');
     } catch (error) {
       const e = error as Error;
-      status.textContent =
+      showStatus(
         e.name === 'TimeoutError' || e.name === 'TypeError'
           ? 'The connection was interrupted. Your details are still here. Retry to check the same request.'
-          : e.message;
+          : e.message,
+        true,
+      );
       const widget = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
       busy = false;
       submit.disabled = false;

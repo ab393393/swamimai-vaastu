@@ -23,6 +23,8 @@ test('the public holding page contains no preview links, analytics or booking fo
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(html, /<h1>Coming soon<\/h1>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/swamimaivaastu\.com\/"\/>/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/swamimaivaastu\.com\/"\/>/);
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /workers\.dev|<script|<form|\/appointment/);
   assert.equal((await visit('/coming-soon.css')).status, 200);

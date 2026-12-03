@@ -171,11 +171,13 @@ export function EnquirySubmit() {
 export function Picture({
   name,
   priority = false,
+  decorative = false,
   className = '',
   sizes = '(max-width: 700px) 96vw, 45vw',
 }: {
   name: Photo;
   priority?: boolean;
+  decorative?: boolean;
   className?: string;
   sizes?: string;
 }) {
@@ -196,7 +198,7 @@ export function Picture({
       sizes={sizes}
       width={name === 'architecture' ? 1120 : 1500}
       height={name === 'architecture' ? 1400 : 1000}
-      alt={photos[name]}
+      alt={decorative ? '' : photos[name]}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"

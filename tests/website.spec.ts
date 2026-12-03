@@ -12,22 +12,29 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
   const targets = new Map<string, Set<string>>(),
     ids = new Map<string, Set<string>>(),
     paths = new Set(pages.map((p) => p.path));
+  const imagePaths = new Set<string>();
   for (const cfg of pages) {
     const r = await page.goto(cfg.path);
     expect(r?.status(), cfg.path).toBe(cfg.path === '/404' ? 404 : 200);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page).toHaveTitle(cfg.title + ' | Swamimai Vaastu');
+    expect((await page.title()).length, cfg.path).toBeLessThan(60);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
       'href',
       'https://swamimaivaastu.com' + cfg.path,
     );
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', cfg.desc);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
+    expect(r?.headers()['x-robots-tag'], cfg.path).toContain('noindex');
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
       'content',
       'https://swamimaivaastu.com' + cfg.path,
     );
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /\S/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /^https:\/\/swamimaivaastu\.com\/images\//,
+    );
     await expect(page.locator('meta[property="og:image:type"]')).toHaveAttribute(
       'content',
       /^image\/(webp|jpeg)$/,
@@ -38,7 +45,32 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
       crumbs: [...window.document.querySelectorAll('nav[aria-label="Breadcrumb"] li')].map(
         (item) => item.textContent,
       ),
-      images: [...window.document.images].map(({ alt, width, height }) => ({ alt, width, height })),
+      copy: window.document.body.textContent,
+      headings: [...window.document.querySelectorAll('main :is(h1, h2, h3, h4, h5, h6)')].map(
+        (heading) => ({ level: Number(heading.tagName[1]), text: heading.textContent?.trim() }),
+      ),
+      images: [...window.document.images].map((image) => ({
+        alt: image.getAttribute('alt'),
+        width: image.width,
+        height: image.height,
+        thumbnail: image.closest('.thumbs button')?.getAttribute('aria-label'),
+        paths: [
+          image.getAttribute('src') ?? '',
+          ...image.srcset
+            .split(',')
+            .filter(Boolean)
+            .map((source) => source.trim().split(/\s+/)[0]),
+        ],
+      })),
+      forms: [...window.document.forms].map((form) => ({
+        action: form.getAttribute('action'),
+        method: form.getAttribute('method'),
+        unlabelled: [...form.querySelectorAll('input:not([type="hidden"]), select, textarea')]
+          .filter(
+            (control) => !control.id || !form.querySelector(`label[for="${CSS.escape(control.id)}"]`),
+          )
+          .map((control) => control.getAttribute('name')),
+      })),
       graph: JSON.parse(
         window.document.querySelector('script[type="application/ld+json"]')!.textContent || '{}',
       ),
@@ -48,9 +80,35 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
     expect(
       nodes.some((entry) => JSON.stringify(entry['@type']) === '["Organization","LocalBusiness"]'),
     ).toBeTruthy();
-    expect(
-      document.images.every((image) => image.alt.trim() && image.width && image.height),
-    ).toBeTruthy();
+    expect(document.copy, cfg.path).not.toMatch(/\bvastu\b|Preview form\./i);
+    expect(document.headings[0]?.level, cfg.path).toBe(1);
+    for (const [index, heading] of document.headings.entries()) {
+      expect(heading.text, cfg.path).toBeTruthy();
+      if (index)
+        expect(heading.level, cfg.path).toBeLessThanOrEqual(document.headings[index - 1].level + 1);
+    }
+    for (const image of document.images) {
+      expect(image.width && image.height, cfg.path).toBeTruthy();
+      if (image.thumbnail) {
+        expect(image.thumbnail).toMatch(/^View /);
+        expect(image.alt).toBe('');
+      } else {
+        expect(image.alt).toMatch(/\S/);
+        expect(image.alt).not.toMatch(/^Editorial illustration/i);
+      }
+      for (const path of image.paths) {
+        expect(path).toMatch(/^\/images\//);
+        imagePaths.add(path);
+      }
+    }
+    const shareImage = await page.locator('meta[property="og:image"]').getAttribute('content');
+    imagePaths.add(new URL(shareImage!).pathname);
+    expect(document.forms).toHaveLength(['/', '/appointment'].includes(cfg.path) ? 1 : 0);
+    for (const form of document.forms) {
+      expect(form.action).toBe('/api/enquiries');
+      expect(form.method).toBe('post');
+      expect(form.unlabelled).toEqual([]);
+    }
     if (cfg.path !== '/') {
       const crumbs = node('BreadcrumbList')?.itemListElement as { name: string; position: number }[];
       expect(crumbs.map(({ name }) => name)).toEqual(document.crumbs);
@@ -86,6 +144,11 @@ test('prerendered routes, internal links, fragments, canonical metadata and secu
       'referrer-policy',
     ])
       expect(r?.headers()[header], header).toBeTruthy();
+  }
+  for (const path of imagePaths) {
+    const image = await request.head(path);
+    expect(image.status(), path).toBe(200);
+    expect(image.headers()['content-type'], path).toMatch(/^image\/(webp|jpeg|png)$/);
   }
   for (const [p, hashes] of targets)
     for (const h of hashes) expect(ids.get(p)?.has(h), p + '#' + h).toBeTruthy();
@@ -212,7 +275,23 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   await page.goto('/appointment?topic=tarot-reading');
   await expect(page.locator('#topic')).toHaveValue('tarot-reading');
   await page.locator('#name').fill('Synthetic QA');
-  await page.locator('#contact').fill('smoke@example.invalid');
+  const method = page.getByLabel('Reply by');
+  const contact = page.locator('#contact');
+  const status = page.locator('.form-status');
+  await expect(method).toHaveAttribute('required');
+  await expect(contact).toHaveAttribute('type', 'email');
+  await method.selectOption('whatsapp');
+  await expect(contact).toHaveAccessibleName('WhatsApp number *');
+  await expect(contact).toHaveAttribute('type', 'tel');
+  await expect(contact).toHaveAttribute('inputmode', 'tel');
+  await contact.fill('1234');
+  await page.locator('[type=submit]').click();
+  await expect(contact).toHaveAttribute('aria-invalid', 'true');
+  await expect(status).toContainText('Enter a valid mobile number');
+  await method.selectOption('email');
+  await expect(contact).not.toHaveAttribute('aria-invalid');
+  await expect(status).toBeEmpty();
+  await contact.fill('smoke@example.invalid');
   await page.locator('#message').fill('[TEST] local interface QA');
   await page.locator('[type=submit]').click();
   await expect(page).toHaveURL(/thank-you/);
@@ -240,10 +319,11 @@ test('AJAX and native forms save, retain validation errors, and show authenticat
   await native.locator('[type=submit]').click();
   await expect(native.locator('.form-status')).toContainText('valid email');
   await expect(native.locator('#contact')).toHaveAttribute('aria-invalid', 'true');
-  await expect(native.locator('#contact')).toHaveAccessibleDescription('Enter a valid email address.');
+  await expect(native.locator('#contact')).toHaveAccessibleDescription(/Enter a valid email address\./);
   await expect(native.locator('#name')).toHaveValue('Synthetic native QA');
   await expect(native.locator('#time')).toHaveValue('1 PM–4 PM');
-  await native.locator('#contact').fill('native@example.invalid');
+  await native.locator('#method').selectOption('phone');
+  await native.locator('#contact').fill('+44 7700 900123');
   await native.locator('#message').fill('[TEST] native form QA');
   await native.locator('[type=submit]').click();
   await expect(native.locator('#receipt-ref')).toContainText(receipt);

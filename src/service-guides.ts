@@ -30,7 +30,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'life path birth date birth number moolank bhagyank full reading',
   },
   'name-numerology': {
-    title: 'Name numerology and spelling consultation in Thane',
+    title: 'Name numerology in Thane West',
     description:
       'Compare personal or business name spellings in a name numerology consultation in Thane West. Learn what to bring and what to consider before changing a name.',
     question: 'What can I compare in a name numerology session?',
@@ -68,7 +68,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'mobile number analysis phone number numerology sim digit shortlist',
   },
   'vedic-numerology': {
-    title: 'Vedic numerology consultation in Thane West',
+    title: 'Vedic numerology in Thane West',
     description:
       'Learn what Vedic numerology says about birth numbers, dates and names. Prepare a question and request a traditional numbers consultation in Thane West.',
     question: 'What is Vedic numerology?',
@@ -106,7 +106,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'vaastu vastu shastra vastu consultant flat apartment home office floor plan rented home',
   },
   'numero-vastu': {
-    title: 'Numero Vaastu and house number numerology in Thane',
+    title: 'Numero Vaastu in Thane West',
     description:
       'Compare Numero Vaastu with layout-focused Vaastu. Prepare a question about your house or flat number and your floor plan for a consultation in Thane West.',
     question: 'How is Numero Vaastu different from a Vaastu consultation?',
@@ -144,7 +144,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'reiki session spiritual practice consent session format',
   },
   'lal-kitab': {
-    title: 'Lal Kitab remedies consultation in Thane West',
+    title: 'Lal Kitab remedies in Thane West',
     description:
       'Discuss the meaning, materials and cost of traditional Lal Kitab remedies in Thane West. Learn what to ask before deciding whether a practice suits you.',
     question: 'What happens in a Lal Kitab remedies consultation?',
@@ -239,7 +239,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'traditional face reading photograph privacy facial features',
   },
   crystals: {
-    title: 'Crystals in Thane West | Availability and enquiries',
+    title: 'Crystals in Thane West',
     description:
       'Looking for crystals in Thane West? Ask Swamimai Vaastu for current photographs, dimensions, material details and prices for the actual pieces available.',
     question: 'How do I enquire about buying a crystal in Thane West?',
@@ -258,7 +258,7 @@ export const serviceGuides: Record<string, ServiceGuide> = {
     search: 'buy crystals crystal shop quartz rough polished stone mineral',
   },
   rudraksha: {
-    title: 'Rudraksha beads in Thane West | Availability and enquiries',
+    title: 'Rudraksha beads in Thane West',
     description:
       'Enquire about Rudraksha beads or strung pieces in Thane West. Ask for photographs of the exact bead, its mukhi markings, dimensions and price.',
     question: 'What should I check before buying a Rudraksha bead?',

@@ -274,13 +274,12 @@ figure {
   gap: 0.8rem 1.2rem;
   flex-wrap: wrap;
 }
-.detail-hero figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+.detail-hero figcaption,
+.story > figure > figcaption {
   margin: 0.65rem 0 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 .first-section {
   border-top: 1px solid var(--line);
@@ -726,11 +725,13 @@ details[open] > summary .plus::after {
 .story .byline {
   margin-top: 1rem;
 }
-.story > img {
+.story > figure {
+  margin-bottom: 2.5rem;
+}
+.story > figure > img {
   width: 100%;
   max-height: 470px;
   object-fit: cover;
-  margin-bottom: 2.5rem;
 }
 .story .prose {
   margin: auto;
@@ -891,6 +892,10 @@ details[open] > summary .plus::after {
   border-left: 3px solid var(--forest);
   padding: 0.5rem 0.7rem;
   margin: 0.8rem 0;
+  color: var(--forest-deep);
+}
+.form-status[data-error]:not(:empty) {
+  border-left-color: var(--error);
   color: var(--error);
 }
 .enquiry-form .button {
@@ -1789,7 +1794,7 @@ a[data-track='whatsapp']:active,
   margin-top: 0;
   max-width: none;
 }
-.story > img {
+.story > figure > img {
   border-radius: 3px 3px clamp(1.5rem, 4vw, 3.5rem) 3px;
 }
 .end-note {

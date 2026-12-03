@@ -3,6 +3,7 @@ import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink, EnquirySubmit } from '
 import { generalFaq } from './information';
 import { articles } from './journal';
 import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
+import { illustrationCaptions } from './profile';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
@@ -24,7 +25,7 @@ export function HomeHero() {
             priority
             sizes="(max-width: 760px) 90vw, (min-width: 1460px) 625px, 44vw"
           />
-          <figcaption>Illustrated interior</figcaption>
+          <figcaption>{illustrationCaptions.architecture}</figcaption>
         </figure>
       </div>
     </section>
@@ -222,7 +223,7 @@ export function Home() {
         <div className="wrap band-content">
           <figure data-reveal="">
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
-            <figcaption>Illustrated product study</figcaption>
+            <figcaption>{illustrationCaptions.beads}</figcaption>
           </figure>
           <div>
             <h2>

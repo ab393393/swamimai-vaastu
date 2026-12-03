@@ -29,6 +29,15 @@ export const photos = {
   beads: 'Textured Rudraksha beads in a clay bowl beside a quartz point',
 } as const;
 export type Photo = keyof typeof photos;
+export const illustrationCaptions: Record<Photo, string> = {
+  architecture: 'Illustrated interior',
+  practice: 'Illustrated practice setting',
+  'still-life': 'Illustrated study of quartz and Rudraksha',
+  numbers: 'Illustrated numerology journal',
+  space: 'Illustrated floor plan study',
+  cards: 'Illustrated tarot spread',
+  beads: 'Illustrated study of Rudraksha',
+};
 export const dateInIndia = (date = new Date()) =>
   new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',

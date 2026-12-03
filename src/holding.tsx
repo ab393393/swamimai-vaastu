@@ -1,7 +1,12 @@
 import React from 'react';
-import { profile } from './profile';
+import { photos, profile } from './profile';
 
 export function HoldingPage() {
+  const title = 'Coming soon | ' + profile.name;
+  const description =
+    'The new Swamimai Vaastu website is coming soon. Visit our Google listing for the Thane West practice.';
+  const url = profile.origin + '/';
+  const image = '/images/still-life-850.webp';
   return (
     <html lang="en-IN">
       <head>
@@ -9,12 +14,15 @@ export function HoldingPage() {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <meta name="robots" content="noindex,nofollow" />
         <meta name="theme-color" content="#faf6ed" />
-        <title>Coming soon | Swamimai Vaastu</title>
-        <meta
-          name="description"
-          content="The new Swamimai Vaastu website is coming soon. Visit our Google listing for the Thane West practice."
-        />
-        <link rel="canonical" href={profile.origin + '/'} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={profile.origin + image} />
+        <meta property="og:image:alt" content={photos['still-life']} />
         <link rel="icon" href="/images/favicon.png" />
         <link rel="stylesheet" href="/coming-soon.css" />
       </head>
@@ -33,12 +41,12 @@ export function HoldingPage() {
           <figure>
             <img
               className="object"
-              src="/images/still-life-850.webp"
+              src={image}
               srcSet="/images/still-life-520.webp 520w, /images/still-life-850.webp 850w"
               sizes="(max-width:680px) 90vw, 45vw"
               width="850"
               height="567"
-              alt="An illustrated still life of quartz, a brass compass and Rudraksha beads"
+              alt={photos['still-life']}
             />
           </figure>
         </main>

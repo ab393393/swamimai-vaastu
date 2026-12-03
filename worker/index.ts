@@ -159,6 +159,7 @@ function secureForm(
   if (message)
     transform.on('.form-status', {
       element(e) {
+        e.setAttribute('data-error', '');
         e.setInnerContent(message);
       },
     });
