@@ -374,7 +374,9 @@ function ConsultationClose() {
       <div className="wrap consultation-close-copy">
         <h2 id="consultation-close-title">Start with a question</h2>
         <p>Bring a question about your space, a name, or a decision you’re weighing.</p>
-        <Button href="/appointment">Request a consultation</Button>
+        <Button href="/appointment" consultation>
+          Request a consultation
+        </Button>
       </div>
       <figure>
         <Picture name="architecture" sizes="100vw" />
@@ -422,7 +424,7 @@ export function Home() {
       <section id="offerings" className="section wrap" aria-labelledby="vastu-title">
         <div className="section-head">
           <h2 id="vastu-title">Vaastu consultations</h2>
-          <Button secondary href="/appointment?topic=vastu">
+          <Button secondary consultation href="/appointment?topic=vastu">
             Request a Vaastu consultation
           </Button>
         </div>

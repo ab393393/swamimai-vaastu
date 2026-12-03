@@ -170,6 +170,9 @@ export function Header({ path }: { path: string }) {
     </>
   );
 }
+function ConsultationBeam() {
+  return <span className="consultation-beam" aria-hidden="true" />;
+}
 export function StudioAction({
   href,
   label,
@@ -181,11 +184,12 @@ export function StudioAction({
 }) {
   return (
     <AstryxButton
-      className={`button studio-action ${className}`}
+      className={`button studio-action consultation-action ${className}`}
       variant="primary"
       href={href}
       label={label}
     >
+      <ConsultationBeam />
       <span className="studio-action-label">
         {label} <Arrow diagonal />
       </span>
@@ -196,13 +200,19 @@ export function Button({
   href,
   children,
   secondary = false,
+  consultation = false,
+  className,
 }: {
   href: string;
   children: React.ReactNode;
   secondary?: boolean;
+  consultation?: boolean;
+  className?: string;
 }) {
+  const classes = [secondary ? 'text-link' : 'button', consultation && 'consultation-action', className];
   return (
-    <a href={href} className={secondary ? 'text-link' : 'button'}>
+    <a href={href} className={classes.filter(Boolean).join(' ')}>
+      {consultation && <ConsultationBeam />}
       {children}
       <Arrow diagonal={!secondary} />
     </a>
@@ -332,11 +342,13 @@ export function EndNote({
   copy = 'Tell us what you would like to explore and when you would prefer to meet.',
   href = '/appointment',
   label = 'Start an enquiry',
+  consultation = true,
 }: {
   heading?: string;
   copy?: string;
   href?: string;
   label?: string;
+  consultation?: boolean;
 }) {
   return (
     <section className="end-note wrap">
@@ -344,7 +356,9 @@ export function EndNote({
         <h2>{heading}</h2>
         <p>{copy}</p>
       </div>
-      <Button href={href}>{label}</Button>
+      <Button href={href} consultation={consultation}>
+        {label}
+      </Button>
     </section>
   );
 }
@@ -380,9 +394,11 @@ export function Footer() {
           </div>
           <div>
             <h2>Visit & enquire</h2>
+            <a href="/about">About the practice</a>
+            <Button href="/appointment" secondary consultation>
+              Request a consultation
+            </Button>
             {[
-              ['About the practice', '/about'],
-              ['Request a consultation', '/appointment'],
               ['How we work', '/#approach'],
               ['Contact', '/contact'],
               ['Frequently asked questions', '/faq'],

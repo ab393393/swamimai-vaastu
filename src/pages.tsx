@@ -151,6 +151,7 @@ function Products() {
         The images are illustrations. Ask for current photos of available pieces.
       </p>
       <EndNote
+        consultation={false}
         heading="Looking for a particular piece?"
         copy="Describe the material, size or use you have in mind."
         label="Enquire about a piece"
@@ -185,7 +186,7 @@ function Detail({ o }: { o: Offering }) {
                 <Icon kind="pin" /> Thane West, Maharashtra
               </a>
             )}
-            <Button href={requestPath(o)}>
+            <Button href={requestPath(o)} consultation={!product}>
               {product ? 'Ask about ' + o.name : 'Request this consultation'}
             </Button>
             {!product && (
@@ -230,9 +231,15 @@ function Detail({ o }: { o: Offering }) {
           {guide.decision && <a href="#examples">Practical examples</a>}
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
-          <a className="editorial-request" href={requestPath(o)}>
-            {product ? 'Ask about this item' : 'Request this consultation'}
-          </a>
+          {product ? (
+            <a className="editorial-request" href={requestPath(o)}>
+              Ask about this item
+            </a>
+          ) : (
+            <Button className="editorial-request" href={requestPath(o)} secondary consultation>
+              Request this consultation
+            </Button>
+          )}
         </nav>
         <div>
           <section className="answer-panel" id="quick-answer">
@@ -324,6 +331,7 @@ function Detail({ o }: { o: Offering }) {
         </div>
       </div>
       <EndNote
+        consultation={!product}
         href={requestPath(o)}
         heading={product ? 'Ask about ' + o.name : 'Request a consultation'}
         copy={
@@ -528,7 +536,9 @@ function Contact() {
             Choose a topic and one way for the practitioner to reply. A preferred date helps start the
             conversation.
           </p>
-          <Button href="/appointment">Open the enquiry form</Button>
+          <Button href="/appointment" consultation>
+            Open the enquiry form
+          </Button>
         </div>
         <div>
           <h2>Visit the practice</h2>

@@ -283,6 +283,7 @@ figure {
   padding: 0.65rem 0.9rem;
 }
 .studio-action {
+  height: auto;
   border-radius: var(--studio-control-radius);
 }
 .studio-action-label {
@@ -291,6 +292,8 @@ figure {
   justify-content: center;
   gap: 0.65rem;
   min-width: 0;
+  max-inline-size: 100%;
+  white-space: normal;
 }
 .studio-action:focus-visible {
   outline: 3px solid var(--focus);
@@ -1184,6 +1187,8 @@ details[open] > summary .plus::after {
   }
   .mast .nav-cta {
     padding-inline: clamp(0.35rem, 2vw, 0.8rem);
+    padding-block: 0.25em;
+    line-height: 1.18;
   }
   .mast .nav-cta svg {
     display: none;
@@ -2148,6 +2153,8 @@ body[data-page='/'] .foot-base {
 .editorial .editorial-request {
   color: var(--forest-deep);
   font-weight: 600;
+}
+.editorial .editorial-request:not(.consultation-action) {
   border-top: 1px solid var(--line);
 }
 .booking-layout {
@@ -2665,5 +2672,98 @@ body[data-page='/'] .foot-base {
     to {
       transform: translate3d(-50%, 0, 0);
     }
+  }
+}
+
+.consultation-action {
+  position: relative;
+  isolation: isolate;
+}
+.consultation-action.text-link {
+  border: 1px solid var(--edge);
+  border-radius: var(--studio-control-radius);
+  padding-inline: 0.75rem;
+}
+.foot .consultation-action {
+  border-color: var(--bronze);
+}
+.consultation-beam {
+  display: none;
+}
+@supports (mask-composite: exclude) {
+  .consultation-beam {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    overflow: hidden;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0.72;
+  }
+  .consultation-beam::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(150%, 8rem);
+    aspect-ratio: 1;
+    content: '';
+    background: conic-gradient(
+      from 48deg,
+      transparent 220deg,
+      var(--bronze) 248deg,
+      var(--bronze-light) 280deg,
+      var(--on-dark) 294deg,
+      var(--bronze) 311deg,
+      transparent 340deg
+    );
+    transform: translate(-50%, -50%);
+  }
+}
+.consultation-action::after {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  content: '';
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at 50% 0,
+    color-mix(in srgb, var(--bronze-light) 19%, transparent),
+    transparent 72%
+  );
+}
+.consultation-action:is(:active, :focus-visible)::after {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .consultation-action:hover .consultation-beam,
+  .consultation-action:hover::after {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .consultation-action::after {
+    transition: opacity 240ms var(--ease-feedback);
+  }
+  .consultation-action:hover .consultation-beam::before {
+    animation: consultation-beam-sweep 1.8s linear;
+  }
+  @keyframes consultation-beam-sweep {
+    to {
+      transform: translate(-50%, -50%) rotate(1turn);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .consultation-beam,
+  .consultation-action::after {
+    display: none;
   }
 }
