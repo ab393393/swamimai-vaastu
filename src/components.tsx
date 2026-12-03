@@ -353,6 +353,7 @@ export function Footer({ path }: { path: string }) {
             <h2>Explore</h2>
             {[
               ['Consultations', '/services'],
+              ['Numerology consultations', '/services#numerology'],
               ['Crystals & Rudraksha', '/products'],
               ['Gallery', '/gallery'],
               ['Journal', '/blog'],

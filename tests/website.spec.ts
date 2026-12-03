@@ -469,10 +469,11 @@ test('hero is static and the calendar displays a static festival message', async
   expect(
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
-  await expect(page).toHaveTitle('Vaastu Consultations in Thane West | Swamimai Vaastu');
+  await expect(page).toHaveTitle('Numerology & Vaastu in Thane West | Swamimai Vaastu');
   await expect(page.locator('h1')).toHaveText('Vaastu for homes and workplaces.');
   for (const name of [
     'Vaastu consultations',
+    'Numerology consultations in Thane West',
     'How we review your space',
     'Advice grounded in how you live and work',
     'Crystals & Rudraksha',
@@ -487,6 +488,18 @@ test('hero is static and the calendar displays a static festival message', async
   await expect(
     page.locator('.practice-hero').getByRole('link', { name: 'Chat on WhatsApp' }),
   ).toHaveAttribute('href', 'https://wa.me/919769590257');
+  await expect(
+    page.locator('.practice-hero').getByRole('link', { name: 'numerology readings' }),
+  ).toHaveAttribute('href', '#numerology');
+  const numerology = page.getByRole('region', { name: 'Numerology consultations in Thane West' });
+  for (const [name, href] of [
+    ['Full numerology reading', '/services/numerology'],
+    ['Name numerology', '/services/name-numerology'],
+    ['Mobile number numerology', '/services/mobile-numerology'],
+    ['Vedic numerology', '/services/vedic-numerology'],
+  ]) {
+    await expect(numerology.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
   await page.clock.setFixedTime(new Date('2026-12-02T12:00:00Z'));
   await page.goto('/appointment');
   await page.getByText('Browse the calendar', { exact: true }).click();

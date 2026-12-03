@@ -244,7 +244,7 @@ export const articles: Article[] = [
     slug: 'moolank-and-bhagyank',
     name: 'Moolank vs Bhagyank in Vedic numerology',
     description:
-      'Learn the difference between Moolank and Bhagyank, see both calculations worked through with one sample date, and prepare for a Vedic numerology reading.',
+      'Learn how to calculate Moolank and Bhagyank from your date of birth, follow a worked example and prepare for a Vedic numerology reading.',
     photo: 'numbers',
     category: 'Numerology',
     related: 'vedic-numerology',

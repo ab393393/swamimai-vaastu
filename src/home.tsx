@@ -20,8 +20,8 @@ export function HomeHero() {
         <div className="practice-hero-copy">
           <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
           <p>
-            Explore how direction, layout and everyday use shape your space with residential and
-            commercial Vaastu consultations in Thane West.
+            Swamimai Vaastu offers residential and commercial Vaastu alongside{' '}
+            <a href="#numerology">numerology readings</a> in Thane West.
           </p>
           <div className="actions" data-primary-enquiry="">
             <StudioAction
@@ -72,6 +72,29 @@ const vastuScopes = [
     'Consider furniture placement and other reversible changes within the limits of your property.',
     'adjust',
     'remedies',
+  ],
+] as const;
+
+const numerologyReadings = [
+  [
+    '/services/numerology',
+    'Full numerology reading',
+    'Discuss your name and date of birth together and ask how the practitioner interprets them.',
+  ],
+  [
+    '/services/name-numerology',
+    'Name numerology',
+    'Compare exact spellings of a personal or business name before deciding which one to use.',
+  ],
+  [
+    '/services/mobile-numerology',
+    'Mobile number numerology',
+    'Ask about the digits in your current number or compare a shortlist from your provider.',
+  ],
+  [
+    '/services/vedic-numerology',
+    'Vedic numerology',
+    'Ask how Moolank and Bhagyank are calculated and what each number means in the practitioner’s method.',
   ],
 ] as const;
 
@@ -187,6 +210,30 @@ export function Home() {
               <p>{description}</p>
             </article>
           ))}
+        </div>
+      </section>
+      <section className="section numerology-home" id="numerology" aria-labelledby="numerology-title">
+        <div className="wrap principles-layout">
+          <div>
+            <h2 id="numerology-title">Numerology consultations in Thane West</h2>
+            <p>
+              Talk to a numerologist in Thane West about your name, birth date or mobile number. Choose
+              the reading that fits your question and keep personal details for the private conversation.
+            </p>
+            <Button secondary href="/services#numerology">
+              Compare numerology services
+            </Button>
+          </div>
+          <ul>
+            {numerologyReadings.map(([href, name, text]) => (
+              <li key={href}>
+                <h3>
+                  <a href={href}>{name}</a>
+                </h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section className="practice-process" id="approach">

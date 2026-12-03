@@ -15,7 +15,8 @@ Reviewed on 2 December 2026. The comparison covers the public landing pages and 
 
 | Destination | Primary query family | Supporting intent and answer |
 | --- | --- | --- |
-| / and /services | numerology and Vastu consultations Thane West | Which reading or consultation fits a question about a name, date, space or decision? |
+| / | numerology in Thane West, local numerologist, Vaastu consultations | Introduce both practice areas and help visitors choose a numerology reading. |
+| /services | consultation services in Thane West | Compare all consultations and go directly to the relevant service. |
 | /services/numerology | full numerology reading Thane | What can a session cover about birth numbers, dates and names? |
 | /services/name-numerology | name numerology, name spelling correction Thane | Compare exact personal or business name spellings. |
 | /services/mobile-numerology | mobile number numerology Thane | Compare current or proposed phone numbers and learn what to share privately. |

@@ -103,8 +103,14 @@ function Services() {
         <p>
           Choose a <a href="/services/numerology">full numerology reading</a> if you want to discuss your
           name and birth date together. If you already have two spellings in mind, start with{' '}
-          <a href="/services/name-numerology">name numerology</a>. For a question about what to expect in
-          a session, see the <a href="/blog/first-tarot-reading">first tarot reading guide</a>.
+          <a href="/services/name-numerology">name numerology</a>. For a shortlist of phone numbers, see{' '}
+          <a href="/services/mobile-numerology">mobile number numerology</a>. To understand birth-number
+          calculations such as Moolank and Bhagyank, see{' '}
+          <a href="/services/vedic-numerology">Vedic numerology</a>.
+        </p>
+        <p>
+          For a question about what to expect in a tarot session, see the{' '}
+          <a href="/blog/first-tarot-reading">first tarot reading guide</a>.
         </p>
         <h2>What to confirm before you book</h2>
         <p>
@@ -458,8 +464,9 @@ function About() {
         <div>
           <h1>About the practice</h1>
           <p>
-            Swamimai Vaastu brings numerology, Vaastu and traditional readings together in Thane West.
-            The practice also welcomes enquiries about crystals and Rudraksha.
+            Swamimai Vaastu brings <a href="/services#numerology">numerology consultations</a>, Vaastu
+            and traditional readings together in Thane West. The practice also welcomes enquiries about
+            crystals and Rudraksha.
           </p>
           <Button href="/services">Find a consultation</Button>
         </div>
@@ -618,17 +625,17 @@ const sp: Page[] = offerings.map((o) => ({
 export const pages: Page[] = [
   {
     path: '/',
-    title: 'Vaastu Consultations in Thane West',
+    title: 'Numerology & Vaastu in Thane West',
     label: 'Home',
     photo: 'architecture',
-    desc: 'Request residential or commercial Vaastu consultations in Thane West. Discuss a floor plan, property selection or practical changes to an occupied space.',
+    desc: 'Explore full, name, mobile and Vedic numerology in Thane West. Enquire about a reading or a residential or commercial Vaastu consultation.',
     body: <Home />,
   },
   {
     path: '/services',
-    title: 'Vaastu & numerology in Thane West',
+    title: 'Consultation services in Thane West',
     label: 'Consultations',
-    desc: 'Compare all twelve consultations, from name numerology to Vaastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
+    desc: 'Compare twelve consultations in Thane West, including full, name, mobile and Vedic numerology, Vaastu, Reiki and tarot. Choose a session and enquire.',
     body: <Services />,
   },
   {

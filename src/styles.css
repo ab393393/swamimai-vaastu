@@ -1706,6 +1706,10 @@ a[data-track='whatsapp']:active,
   max-width: 34ch;
   margin-block: 1.25rem 1.5rem;
 }
+.practice-hero-copy > p a {
+  color: var(--on-dark);
+  text-decoration-color: var(--bronze);
+}
 .practice-hero a:focus-visible {
   outline-color: var(--focus-on-dark);
 }
@@ -1989,6 +1993,30 @@ a[data-track='whatsapp']:active,
 .principles-layout li {
   padding-block: 0.75rem;
   border-bottom: 1px solid var(--line);
+}
+.numerology-home {
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+.numerology-home h2 {
+  text-wrap: balance;
+}
+.numerology-home p {
+  margin-top: 0.5rem;
+  max-width: 46ch;
+}
+.numerology-home .text-link {
+  margin-top: 0.75rem;
+}
+.numerology-home h3 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+}
+.numerology-home h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--forest-deep);
+  text-decoration-color: var(--edge);
 }
 .property-enquiry {
   background: var(--paper2);
