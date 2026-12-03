@@ -1,5 +1,5 @@
 /* Hallmark — editorial redesign. Posture: restrained. Shape: architectural folio. Material: existing wordmark, illustrations and practice guidance. */
-/* Critique — establish the practice in the hero, then make the four main consultation paths immediately scannable. */
+/* Critique — open with a full-width practice study and centred display type, then give the four consultations a ruled index on forest green. */
 /* Hallmark · waive 49b · long source labels take up to two lines on small screens · preserve the Vaastu service names and the existing footer language */
 @import '@astryxdesign/core/astryx.css' layer(studio-library);
 @import 'tailwindcss/theme.css' layer(theme);
@@ -54,7 +54,9 @@
   --section: clamp(3.5rem, 7vw, 6.5rem);
   --max: 1280px;
   --studio-control-radius: 6px;
-  --image-rule: rgba(250, 248, 245, 0.58);
+  --hero-shade: rgb(18 21 15 / 0.77);
+  --hero-edge: rgb(18 21 15 / 0.39);
+  --hero-lift: rgb(18 21 15 / 0.3);
   --rule-on-dark: rgba(250, 248, 245, 0.28);
   --color-accent: var(--forest);
   --color-on-accent: var(--on-dark);
@@ -1634,95 +1636,154 @@ a[data-track='whatsapp']:active,
   border-top: 1px solid var(--line);
 }
 
-/* Editorial consultation layout */
-.practice-hero-layout {
+/* Editorial homepage */
+body[data-page='/'] .mast {
+  background: var(--forest-deep);
+  color: var(--on-dark);
+  border-bottom-color: var(--rule-on-dark);
+}
+body[data-page='/'] .mast .brand img {
+  mix-blend-mode: normal;
+}
+body[data-page='/'] .mast :is(.services-panel, .mobile-menu nav) {
+  color: var(--ink);
+}
+body[data-page='/'] .mast :focus-visible,
+:where(.practice-hero, .consultation-choices) :focus-visible {
+  outline-color: var(--focus-on-dark);
+}
+body[data-page='/'] .mast :is(.services-panel, .mobile-menu nav) :focus-visible {
+  outline-color: var(--focus);
+}
+body[data-page='/'] .mast .nav-cta,
+.practice-hero .hero-cta {
+  background: var(--on-dark);
+  border-color: var(--on-dark);
+  color: var(--forest-deep);
+}
+.practice-hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  column-gap: clamp(1.75rem, 4vw, 4rem);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  padding-block: clamp(1.75rem, 3.5vw, 3.5rem);
+  min-block-size: clamp(35rem, calc(100svh - 73px), 58rem);
+  padding-block: clamp(4rem, 10vh, 7rem);
+  background: var(--forest-deep);
+  color: var(--on-dark);
+  text-align: center;
+}
+.practice-hero-copy {
+  position: relative;
+  z-index: 1;
 }
 .practice-hero h1 {
-  max-width: 12ch;
+  max-width: 17ch;
+  margin-inline: auto;
+  font-size: clamp(2.875rem, 7.5vw, 7rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .practice-hero-copy > p {
-  max-width: 41ch;
+  max-width: 42ch;
   font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
-  line-height: 1.5;
-  margin-block: 1.125rem 1.5rem;
+  line-height: 1.52;
+  margin: 1.3rem auto 1.65rem;
+  color: var(--on-dark);
+  text-wrap: pretty;
 }
 .practice-hero-copy > p a {
-  color: var(--forest-deep);
-  text-decoration-color: var(--bronze);
+  color: inherit;
+  text-decoration-color: var(--bronze-light);
 }
-.practice-hero-figure {
-  position: relative;
-  isolation: isolate;
-  aspect-ratio: 6 / 5;
-  background: var(--paper2);
+.practice-hero .actions {
+  justify-content: center;
 }
-.practice-hero-figure::after {
-  content: '';
-  position: absolute;
-  inset: clamp(0.5rem, 1vw, 0.9rem);
-  border: 1px solid var(--image-rule);
-  pointer-events: none;
+.practice-hero .text-link,
+.consultation-index-heading .text-link {
+  color: var(--on-dark);
+  border-bottom-color: var(--bronze-light);
 }
+.practice-hero .hero-cta {
+  padding-inline: clamp(0.95rem, 3.5vw, 1.5rem);
+  min-height: 50px;
+  white-space: normal;
+}
+.practice-hero-figure,
+.practice-hero-figure::after,
 .practice-hero-figure img {
   position: absolute;
   inset: 0;
+}
+.practice-hero-figure img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 65%;
+  object-position: center 59%;
+}
+.practice-hero-figure::after {
+  content: '';
+  background:
+    radial-gradient(ellipse at 50% 49%, var(--hero-shade) 15%, var(--hero-edge) 78%),
+    linear-gradient(180deg, transparent 30%, var(--hero-lift));
 }
 .practice-hero-figure figcaption {
   position: absolute;
   z-index: 1;
-  inset-block-end: clamp(0.5rem, 1vw, 0.9rem);
-  inset-inline-start: clamp(0.5rem, 1vw, 0.9rem);
-  max-inline-size: calc(100% - 2rem);
+  inset-block-end: 1rem;
+  inset-inline-start: var(--safe-gutter);
+  max-inline-size: calc(100% - 2 * var(--safe-gutter));
   padding: 0.25rem 0.6rem;
   background: var(--forest-deep);
-  color: var(--on-dark);
+  color: var(--light-muted);
   font-size: 0.8rem;
   line-height: 1.4;
 }
 .consultation-choices {
-  border-top: 1px solid var(--line);
-  padding-block-start: clamp(3.5rem, 5vw, 4.5rem);
+  background: var(--forest);
+  color: var(--on-dark);
+  border-top: 1px solid var(--rule-on-dark);
+}
+.consultation-index {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 5.5rem);
+}
+.consultation-index-heading h2 {
+  max-width: 12ch;
+  text-wrap: balance;
+}
+.consultation-index-heading .text-link {
+  margin-block-start: 0.8rem;
 }
 .consultation-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   list-style: none;
   padding: 0;
-  border-top: 1px solid var(--bronze);
+  border-top: 1px solid var(--rule-on-dark);
 }
 .consultation-choice {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr) auto;
   align-items: center;
-  column-gap: 1rem;
-  row-gap: 0.45rem;
+  gap: 0.4rem clamp(0.75rem, 2vw, 1.75rem);
   min-width: 0;
   min-height: 44px;
-  padding: clamp(1.25rem, 2.7vw, 2.5rem);
-  border-bottom: 1px solid var(--line);
-  background: var(--card);
-}
-.consultation-choice:nth-child(odd) {
-  border-inline-end: 1px solid var(--line);
+  padding: clamp(1.1rem, 2vw, 1.55rem) 0.25rem;
+  border-bottom: 1px solid var(--rule-on-dark);
 }
 .consultation-choice p {
-  grid-column: 1 / -1;
-  max-width: 42ch;
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 41ch;
+  color: var(--light-muted);
 }
 .consultation-arrow {
-  color: var(--forest);
+  grid-column: 3;
+  color: var(--bronze-light);
 }
 .consultation-link {
   text-decoration: none;
@@ -1736,15 +1797,25 @@ a[data-track='whatsapp']:active,
   outline: none;
 }
 .consultation-link:focus-visible::after {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--focus-on-dark);
   outline-offset: -4px;
 }
 @media (hover: hover) and (pointer: fine) {
+  body[data-page='/'] .mast .nav-cta:hover,
+  .practice-hero .hero-cta:hover {
+    background: var(--bronze-light);
+    border-color: var(--bronze-light);
+  }
+  .practice-hero :is(.text-link, p a):hover,
+  .consultation-index-heading .text-link:hover {
+    text-decoration-color: currentColor;
+  }
   .consultation-choice:hover {
-    background: var(--paper2);
+    background: var(--forest-deep);
   }
   .consultation-choice:hover .consultation-link {
     text-decoration: underline;
+    text-decoration-color: var(--bronze-light);
     text-underline-offset: 0.18em;
   }
 }
@@ -1907,17 +1978,38 @@ a[data-track='whatsapp']:active,
   }
 }
 @media (max-width: 760px) {
-  .practice-hero-layout,
+  .consultation-index,
   .practice-introduction,
   .process-layout,
   .offering-overview dl {
     grid-template-columns: minmax(0, 1fr);
   }
-  .practice-hero-layout {
-    row-gap: 1.5rem;
+  .practice-hero {
+    min-block-size: clamp(31rem, calc(100svh - 66px), 53rem);
+    padding-block: 4.5rem 5.25rem;
   }
-  .practice-hero-figure {
-    aspect-ratio: 1.32;
+  .practice-hero h1 {
+    max-width: 15ch;
+    font-size: clamp(2.625rem, 11.6vw, 5rem);
+  }
+  .practice-hero-figure img {
+    object-position: 57% center;
+  }
+  .practice-hero-figure::after {
+    background: linear-gradient(180deg, var(--hero-edge), var(--hero-shade) 31% 73%, var(--hero-edge));
+  }
+  .consultation-index-heading h2 {
+    max-width: 19ch;
+  }
+  .consultation-choice {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .consultation-choice p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .consultation-arrow {
+    grid-column: 2;
   }
   .practice-introduction figure {
     order: 1;
@@ -2184,17 +2276,13 @@ a[data-track='whatsapp']:active,
   .mast-inner {
     min-height: 65px;
   }
-  .consultation-grid,
   .principles-layout,
   .property-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .consultation-choice:nth-child(odd) {
-    border-inline-end: 0;
-  }
 }
 @media (max-width: 520px) {
-  :is(.consultation-choices, #offerings) .section-head .text-link {
+  #offerings .section-head .text-link {
     align-self: flex-start;
   }
   .property-fields {

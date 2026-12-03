@@ -554,7 +554,13 @@ test('mobile navigation fits at 320px with enlarged text and dismisses when focu
   await services.focus();
   await page.keyboard.press('Enter');
   await expect(menu.getByRole('link', { name: 'All services' })).toBeVisible();
-  for (const locator of [page.locator('.nav-cta'), navButton, menu.locator('nav')]) {
+  for (const locator of [
+    page.locator('.nav-cta'),
+    navButton,
+    menu.locator('nav'),
+    page.locator('.practice-hero h1'),
+    page.locator('.practice-hero .hero-cta'),
+  ]) {
     const bounds = await locator.boundingBox();
     expect(bounds?.x).toBeGreaterThanOrEqual(0);
     expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(320);

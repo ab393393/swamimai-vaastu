@@ -17,27 +17,21 @@ import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
     <section className="practice-hero" aria-labelledby="consultation-title">
-      <div className="wrap practice-hero-layout">
-        <div className="practice-hero-copy">
-          <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
-          <p>
-            Explore residential and commercial Vaastu alongside{' '}
-            <a href="#numerology">numerology readings</a> in Thane West.
-          </p>
-          <div className="actions">
-            <StudioAction className="hero-cta" href="/appointment" label="Request a consultation" />
-            <WhatsAppLink />
-          </div>
+      <div className="wrap practice-hero-copy">
+        <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
+        <p>
+          Explore residential and commercial Vaastu alongside{' '}
+          <a href="#numerology">numerology readings</a> in Thane West.
+        </p>
+        <div className="actions">
+          <StudioAction className="hero-cta" href="/appointment" label="Request a consultation" />
+          <WhatsAppLink />
         </div>
-        <figure className="practice-hero-figure">
-          <Picture
-            name="architecture"
-            priority
-            sizes="(max-width: 760px) 90vw, (min-width: 1450px) 720px, 49vw"
-          />
-          <figcaption>{illustrationCaptions.architecture}</figcaption>
-        </figure>
       </div>
+      <figure className="practice-hero-figure">
+        <Picture name="practice" priority sizes="100vw" />
+        <figcaption>{illustrationCaptions.practice}</figcaption>
+      </figure>
     </section>
   );
 }
@@ -50,31 +44,33 @@ const featuredConsultations = [
 
 function ConsultationChoices() {
   return (
-    <section className="wrap section consultation-choices" aria-labelledby="consultations-title">
-      <div className="section-head">
-        <h2 id="consultations-title">Choose a consultation</h2>
-        <Button secondary href="/services">
-          All services
-        </Button>
+    <section className="section consultation-choices" aria-labelledby="consultations-title">
+      <div className="wrap consultation-index">
+        <div className="consultation-index-heading">
+          <h2 id="consultations-title">Choose a consultation</h2>
+          <Button secondary href="/services">
+            All services
+          </Button>
+        </div>
+        <ul className="consultation-grid">
+          {featuredConsultations.map(([slug, title]) => {
+            const offering = offerings.find((item) => item.slug === slug)!;
+            return (
+              <li className="consultation-choice" key={slug}>
+                <h3>
+                  <a className="consultation-link" href={servicePath(offering)}>
+                    {title}
+                  </a>
+                </h3>
+                <span className="consultation-arrow">
+                  <Arrow />
+                </span>
+                <p>{offering.summary}</p>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      <ul className="consultation-grid">
-        {featuredConsultations.map(([slug, title]) => {
-          const offering = offerings.find((item) => item.slug === slug)!;
-          return (
-            <li className="consultation-choice" key={slug}>
-              <h3>
-                <a className="consultation-link" href={servicePath(offering)}>
-                  {title}
-                </a>
-              </h3>
-              <span className="consultation-arrow">
-                <Arrow />
-              </span>
-              <p>{offering.summary}</p>
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }
@@ -84,8 +80,11 @@ function PracticeIntroduction() {
     <section className="practice-principles section" aria-labelledby="practice-title">
       <div className="wrap practice-introduction">
         <figure>
-          <Picture name="practice" sizes="(max-width: 760px) 90vw, (min-width: 1450px) 590px, 45vw" />
-          <figcaption>{illustrationCaptions.practice}</figcaption>
+          <Picture
+            name="architecture"
+            sizes="(max-width: 760px) 90vw, (min-width: 1450px) 590px, 45vw"
+          />
+          <figcaption>{illustrationCaptions.architecture}</figcaption>
         </figure>
         <div>
           <h2 id="practice-title">Advice grounded in how you live and work</h2>
