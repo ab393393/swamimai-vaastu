@@ -92,42 +92,14 @@ function enableScrollEffects(signal: AbortSignal) {
     prevent: (element) => element.matches('.gallery-track, select, textarea'),
   });
   const header = document.querySelector('.mast');
-  const steps = document.querySelector('.process-steps');
-  const rail = steps?.querySelector<HTMLElement>('.process-rail');
-  const fill = rail?.querySelector('span');
-  const badges = steps?.querySelectorAll('.process-step-number');
-  let start = 0;
-  let length = 0;
   let frame: number | undefined;
   const render = () => {
     frame = undefined;
-    const progress =
-      steps && length > 0
-        ? (innerHeight * 0.54 - steps.getBoundingClientRect().top - start) / length
-        : 0;
     header?.toggleAttribute('data-scrolled', scrollY > 16);
-    if (fill) fill.style.transform = `scaleY(${Math.min(1, Math.max(0, progress))})`;
   };
   const schedule = () => {
     frame ??= requestAnimationFrame(render);
   };
-  const measure = () => {
-    if (!steps || !rail || !badges?.length) return;
-    const list = steps.getBoundingClientRect();
-    const first = badges[0].getBoundingClientRect();
-    const last = badges[badges.length - 1].getBoundingClientRect();
-    start = first.top + first.height / 2 - list.top;
-    length = Math.max(0, last.top + last.height / 2 - list.top - start);
-    rail.style.insetBlockStart = `${start}px`;
-    rail.style.blockSize = `${length}px`;
-    schedule();
-  };
-  const observer = 'ResizeObserver' in window ? new ResizeObserver(measure) : undefined;
-  if (steps) {
-    observer?.observe(steps);
-    for (const step of steps.querySelectorAll('li')) observer?.observe(step);
-  }
-  window.addEventListener('resize', measure, { passive: true, signal });
   const resetInertia = () => {
     if (lenis.isScrolling === 'smooth') lenis.reset();
   };
@@ -158,15 +130,11 @@ function enableScrollEffects(signal: AbortSignal) {
     },
     { capture: true, signal },
   );
-  measure();
   schedule();
   signal.addEventListener('abort', () => {
     if (frame !== undefined) cancelAnimationFrame(frame);
-    observer?.disconnect();
     lenis.destroy();
     header?.removeAttribute('data-scrolled');
-    rail?.removeAttribute('style');
-    fill?.removeAttribute('style');
   });
 }
 

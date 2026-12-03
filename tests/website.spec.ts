@@ -733,9 +733,10 @@ test('editorial motion follows the scroll and cleans up when reduced motion chan
   await expect(choices).not.toHaveAttribute('data-reveal-pending', '');
   await expect(choices).toHaveCSS('opacity', '1');
 
-  const rail = page.locator('.process-rail span');
+  const rail = page.locator('.process-rail-progress');
+  await expect(rail).toHaveAttribute('d', /C/);
   const progress = () =>
-    rail.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m22);
+    rail.evaluate((element) => 1 - parseFloat(getComputedStyle(element).strokeDashoffset));
   const scrollToTimeline = (ratio: number) =>
     page.locator('.process-rail').evaluate((element, ratio) => {
       const rect = element.getBoundingClientRect();
@@ -745,6 +746,8 @@ test('editorial motion follows the scroll and cleans up when reduced motion chan
   await expect.poll(progress).toBeCloseTo(0.5, 1);
   await scrollToTimeline(1.1);
   await expect.poll(progress).toBeCloseTo(1, 2);
+  await scrollToTimeline(0.25);
+  await expect.poll(progress).toBeCloseTo(0.25, 1);
 
   await page.locator('.brand-ticker').scrollIntoViewIfNeeded();
   const ticker = page.locator('.ticker-track');
@@ -754,9 +757,13 @@ test('editorial motion follows the scroll and cleans up when reduced motion chan
   await page.keyboard.press('Space');
   await expect(pause).toHaveAttribute('aria-pressed', 'true');
   await expect(ticker).toHaveCSS('animation-play-state', 'paused');
+  await scrollToTimeline(0.5);
+  await expect.poll(progress).toBeCloseTo(0.5, 1);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(root).not.toHaveClass(/\blenis\b/);
+  await expect.poll(progress).toBe(1);
+  await expect(rail).toHaveAttribute('d', /C/);
   await expect(pause).toBeHidden();
   await expect(page.locator('[data-reveal-pending]')).toHaveCount(0);
   await expect(ticker).toHaveCSS('animation-name', 'none');
@@ -764,6 +771,10 @@ test('editorial motion follows the scroll and cleans up when reduced motion chan
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(root).toHaveClass(/\blenis\b/);
   await expect(choices).not.toHaveAttribute('data-reveal-pending', '');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(rail).toHaveAttribute('d', /^M[\d.]+ 0 V[\d.]+$/);
+  await scrollToTimeline(0.5);
+  await expect.poll(progress).toBeCloseTo(0.5, 1);
 });
 
 test('editorial hovers, sticky media and the FAQ preserve native interaction', async ({ page }) => {

@@ -309,9 +309,21 @@ function PropertyReview() {
           </p>
         </div>
         <div className="process-steps">
-          <div className="process-rail" aria-hidden="true">
-            <span />
-          </div>
+          <svg
+            className="process-rail"
+            viewBox="0 0 72 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M36 0V100" vectorEffect="non-scaling-stroke" />
+            <path
+              className="process-rail-progress"
+              d="M36 0V100"
+              pathLength={1}
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
           <ol className="process-timeline" role="list">
             {propertyReviewSteps.map(({ title, description, photo }, index) => (
               <li key={title}>
