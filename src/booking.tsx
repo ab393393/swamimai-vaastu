@@ -128,11 +128,16 @@ export function Booking({
           <label htmlFor="message">Anything you’d like to ask?</label>
           <textarea id="message" name="message" rows={3} maxLength={800} defaultValue={values.message} />
           <details className="field-advice">
-            <summary>What should I include?</summary>
-            <p>
-              For a product, include the item name or reference. For a reading, share the question you
-              want to explore. Keep birth details and photos for a private conversation.
-            </p>
+            <summary>
+              What should I include?
+              <span className="plus" aria-hidden="true" />
+            </summary>
+            <div className="disclosure-body">
+              <p>
+                For a product, include the item name or reference. For a reading, share the question you
+                want to explore. Keep birth details and photos for a private conversation.
+              </p>
+            </div>
           </details>
           <div hidden aria-hidden="true">
             <label htmlFor="appointment-website">Website</label>

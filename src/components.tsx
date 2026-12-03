@@ -6,6 +6,7 @@ import { offerings, servicePath, type Offering } from './offerings';
 export function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return (
     <svg
+      className="link-arrow"
       aria-hidden="true"
       width="17"
       height="17"
@@ -75,7 +76,7 @@ function ServicesDropdown({ path }: { path: string }) {
       <summary>
         Services <span className="services-chevron" aria-hidden="true" />
       </summary>
-      <div className="services-panel">
+      <div className="services-panel" data-lenis-prevent="">
         <a
           className="services-overview"
           href="/services"
@@ -146,7 +147,7 @@ export function Header({ path }: { path: string }) {
               <span>Menu</span>
               <Icon kind="menu" />
             </summary>
-            <nav aria-label="Mobile navigation">
+            <nav aria-label="Mobile navigation" data-lenis-prevent="">
               <a href="/">Home</a>
               <ServicesDropdown path={path} />
               <a
@@ -262,7 +263,9 @@ export function Faq({ entries }: { entries: [string, string][] }) {
             {q}
             <span className="plus" aria-hidden="true" />
           </summary>
-          <p>{a}</p>
+          <div className="disclosure-body">
+            <p>{a}</p>
+          </div>
         </details>
       ))}
     </div>

@@ -12,7 +12,7 @@ import {
 import { generalFaq } from './information';
 import { articles } from './journal';
 import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
-import { illustrationCaptions } from './profile';
+import { illustrationCaptions, profile } from './profile';
 import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
@@ -57,11 +57,13 @@ function ConsultationChoices() {
             const offering = offerings.find((item) => item.slug === slug)!;
             return (
               <li className="consultation-choice" key={slug}>
-                <Picture
-                  name={offering.photo}
-                  className="consultation-image"
-                  sizes="(max-width: 540px) 90vw, (max-width: 1040px) 45vw, (min-width: 1440px) 310px, 23vw"
-                />
+                <div className="consultation-media">
+                  <Picture
+                    name={offering.photo}
+                    className="consultation-image"
+                    sizes="(max-width: 540px) 90vw, (max-width: 1040px) 45vw, (min-width: 1440px) 310px, 23vw"
+                  />
+                </div>
                 <div className="consultation-card-copy">
                   <h3>
                     <a className="consultation-link" href={servicePath(offering)}>
@@ -288,26 +290,31 @@ function PropertyReview() {
             contacted. The practice will reply to confirm availability, format and fee.
           </p>
         </div>
-        <ol className="process-timeline" role="list">
-          {propertyReviewSteps.map(({ title, description, photo }, index) => (
-            <li key={title}>
-              <div className="process-step-copy">
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </div>
-              <span className="process-step-number" aria-hidden="true">
-                {index + 1}
-              </span>
-              <figure>
-                <Picture
-                  name={photo}
-                  sizes="(max-width: 760px) min(75vw, 380px), (min-width: 1440px) 430px, 35vw"
-                />
-                <figcaption>{illustrationCaptions[photo]}</figcaption>
-              </figure>
-            </li>
-          ))}
-        </ol>
+        <div className="process-steps">
+          <div className="process-rail" aria-hidden="true">
+            <span />
+          </div>
+          <ol className="process-timeline" role="list">
+            {propertyReviewSteps.map(({ title, description, photo }, index) => (
+              <li key={title}>
+                <div className="process-step-copy">
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </div>
+                <span className="process-step-number" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <figure>
+                  <Picture
+                    name={photo}
+                    sizes="(max-width: 760px) min(75vw, 380px), (min-width: 1440px) 430px, 35vw"
+                  />
+                  <figcaption>{illustrationCaptions[photo]}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
@@ -325,7 +332,9 @@ function ConsultationGuides() {
       <div className="journal-grid">
         {articles.slice(0, 3).map(({ slug, category, name, photo }) => (
           <article className="journal-card" key={slug}>
-            <Picture name={photo} sizes="(max-width: 680px) 90vw, (min-width: 1440px) 410px, 30vw" />
+            <div className="journal-card-media">
+              <Picture name={photo} sizes="(max-width: 680px) 90vw, (min-width: 1440px) 410px, 30vw" />
+            </div>
             <div className="journal-card-caption">
               <p>{category}</p>
               <h3>
@@ -354,6 +363,35 @@ function ConsultationClose() {
         <figcaption>{illustrationCaptions.architecture}</figcaption>
       </figure>
     </section>
+  );
+}
+
+function BrandTicker() {
+  return (
+    <div className="brand-ticker">
+      <div className="ticker-window" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1].map((group) => (
+            <div className="ticker-group" key={group}>
+              {[0, 1, 2].map((item) => (
+                <span key={item}>{profile.name}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <button
+        className="ticker-toggle"
+        type="button"
+        aria-label="Pause banner motion"
+        aria-pressed={false}
+      >
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path className="ticker-pause" d="M6 4h2v12H6zm6 0h2v12h-2z" />
+          <path className="ticker-play" d="M7 4l9 6-9 6z" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
@@ -462,6 +500,7 @@ export function Home() {
       </section>
       <ConsultationGuides />
       <ConsultationClose />
+      <BrandTicker />
     </>
   );
 }

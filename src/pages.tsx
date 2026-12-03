@@ -348,7 +348,10 @@ function Journal() {
               <Picture name={a.photo} />
             </div>
             <p className="meta">{a.category}</p>
-            <h2>{a.name}</h2>
+            <div className="tile-caption">
+              <h2>{a.name}</h2>
+              <Arrow diagonal />
+            </div>
             <p>{a.description}</p>
           </a>
         ))}
@@ -370,7 +373,11 @@ function Story({ a }: { a: Article }) {
         </p>
       </header>
       <figure>
-        <Picture name={a.photo} priority sizes="(min-width: 1500px) 1330px, 89vw" />
+        <Picture
+          name={a.photo}
+          priority
+          sizes="(min-width: 1440px) 500px, (min-width: 1041px) 39vw, 89vw"
+        />
         <figcaption>{illustrationCaptions[a.photo]}</figcaption>
       </figure>
       <div className="prose">

@@ -586,7 +586,11 @@ test('mobile menu reverses from its visible state and reduced motion clears an e
   const menu = page.locator('.mobile-menu');
   const trigger = menu.locator(':scope > summary');
   const panel = menu.locator('nav');
-  if (await page.evaluate(() => CSS.supports('selector(details::details-content)'))) {
+  if (
+    await page.evaluate(() =>
+      CSS.supports('(transition-behavior: allow-discrete) and selector(details::details-content)'),
+    )
+  ) {
     const reversal = await menu.evaluate((element) => {
       const nav = element.querySelector('nav')!;
       const trigger = element.querySelector('summary')!;
@@ -705,4 +709,91 @@ test('services and WhatsApp use pointer feedback while keyboard and reduced moti
   await summary.click();
   await expect(disclosure).toHaveAttribute('open', '');
   expect(await duration()).toBe('0s');
+});
+
+test('editorial motion follows the scroll and cleans up when reduced motion changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/\blenis\b/);
+  const mast = page.locator('.mast');
+  const headerTop = await mast.evaluate((element) => element.getBoundingClientRect().top);
+  const choices = page.locator('.consultation-choices h2');
+  await expect(choices).toHaveAttribute('data-reveal-pending', '');
+  await page.mouse.move(20, 450);
+  await page.mouse.wheel(0, 620);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(600);
+  await expect(mast).toHaveAttribute('data-scrolled', '');
+  expect(await mast.evaluate((element) => element.getBoundingClientRect().top)).toBe(headerTop);
+  await expect(root).not.toHaveClass(/\blenis-smooth\b/);
+  await choices.scrollIntoViewIfNeeded();
+  await expect(choices).not.toHaveAttribute('data-reveal-pending', '');
+  await expect(choices).toHaveCSS('opacity', '1');
+
+  const rail = page.locator('.process-rail span');
+  const progress = () =>
+    rail.evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).m22);
+  const scrollToTimeline = (ratio: number) =>
+    page.locator('.process-rail').evaluate((element, ratio) => {
+      const rect = element.getBoundingClientRect();
+      scrollTo(0, scrollY + rect.top + rect.height * ratio - innerHeight * 0.54);
+    }, ratio);
+  await scrollToTimeline(0.5);
+  await expect.poll(progress).toBeCloseTo(0.5, 1);
+  await scrollToTimeline(1.1);
+  await expect.poll(progress).toBeCloseTo(1, 2);
+
+  await page.locator('.brand-ticker').scrollIntoViewIfNeeded();
+  const ticker = page.locator('.ticker-track');
+  const pause = page.getByRole('button', { name: 'Pause banner motion' });
+  await expect(ticker).toHaveCSS('animation-play-state', 'running');
+  await pause.focus();
+  await page.keyboard.press('Space');
+  await expect(pause).toHaveAttribute('aria-pressed', 'true');
+  await expect(ticker).toHaveCSS('animation-play-state', 'paused');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(root).not.toHaveClass(/\blenis\b/);
+  await expect(pause).toBeHidden();
+  await expect(page.locator('[data-reveal-pending]')).toHaveCount(0);
+  await expect(ticker).toHaveCSS('animation-name', 'none');
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(root).toHaveClass(/\blenis\b/);
+  await expect(choices).not.toHaveAttribute('data-reveal-pending', '');
+});
+
+test('editorial hovers, sticky media and the FAQ preserve native interaction', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const card = page.locator('.journal-card').first();
+  await card.hover();
+  await expect(card.locator('img')).toHaveCSS('transform', 'matrix(1.05, 0, 0, 1.05, 0, 0)');
+  await expect(card.locator('.link-arrow')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 4, 0)');
+  await expect(page.locator('.practice-introduction figure')).toHaveCSS('position', 'sticky');
+
+  const faq = page.locator('.home-faq details').first();
+  const summary = faq.locator('summary');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(faq).toHaveAttribute('open', '');
+  await expect(faq.locator('p')).toBeVisible();
+  if (await page.evaluate(() => CSS.supports('selector(details::details-content)'))) {
+    expect(
+      await faq.evaluate((element) => getComputedStyle(element, '::details-content').transitionProperty),
+    ).toContain('grid-template-rows');
+  }
+  await page.keyboard.press('Enter');
+  await expect(faq).not.toHaveAttribute('open', '');
+  await expect(summary).toBeFocused();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.practice-introduction figure')).toHaveCSS('position', 'static');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.practice-introduction figure')).toHaveCSS('position', 'static');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });

@@ -2,6 +2,11 @@ import { dateInIndia, occasion, validDay } from './profile';
 import { phonePattern, phoneValidationMessage } from './enquiry';
 import { initMetrics, emit } from './metrics';
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const loadEditorialMotion = () => {
+  void import('./editorial-motion').then(({ initEditorialMotion }) => initEditorialMotion(reduce));
+};
+if (reduce.matches) reduce.addEventListener('change', loadEditorialMotion, { once: true });
+else loadEditorialMotion();
 const year = document.querySelector('[data-year]');
 if (year) year.textContent = String(new Date().getFullYear());
 initMetrics();
