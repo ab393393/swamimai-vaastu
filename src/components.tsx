@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
 import { serviceGuides } from './service-guides';
 import { profile, photos, type Photo } from './profile';
 import { offerings, servicePath, type Offering } from './offerings';
@@ -67,6 +68,7 @@ const primaryNav = [
 ];
 const active = (path: string, href: string) => path === href || path.startsWith(href + '/');
 const consultations = offerings.filter((offering) => offering.group !== 'Objects');
+const consultationGroups = ['Numerology', 'Vaastu', 'Readings & practices'] as const;
 
 function ServicesDropdown({ path }: { path: string }) {
   return (
@@ -74,28 +76,43 @@ function ServicesDropdown({ path }: { path: string }) {
       <summary>
         Services <span className="services-chevron" aria-hidden="true" />
       </summary>
-      <ul>
-        <li>
-          <a href="/services" aria-current={path === '/services' ? 'page' : undefined}>
-            All services
-          </a>
-        </li>
-        {consultations.map((offering) => {
-          const href = servicePath(offering);
-          return (
-            <li key={href}>
-              <a href={href} aria-current={path === href ? 'page' : undefined}>
-                {offering.name}
-              </a>
-            </li>
-          );
-        })}
-        <li>
-          <a href="/products" aria-current={path === '/products' ? 'page' : undefined}>
-            Crystals &amp; Rudraksha
-          </a>
-        </li>
-      </ul>
+      <div className="services-panel">
+        <a
+          className="services-overview"
+          href="/services"
+          aria-current={path === '/services' ? 'page' : undefined}
+        >
+          All services <Arrow />
+        </a>
+        <div className="services-groups">
+          {consultationGroups.map((group) => (
+            <div key={group} className="services-group">
+              <p>{group}</p>
+              <ul aria-label={group}>
+                {consultations
+                  .filter((offering) => offering.group === group)
+                  .map((offering) => {
+                    const href = servicePath(offering);
+                    return (
+                      <li key={href}>
+                        <a href={href} aria-current={path === href ? 'page' : undefined}>
+                          {offering.name}
+                        </a>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <a
+          className="services-collection"
+          href="/products"
+          aria-current={path === '/products' ? 'page' : undefined}
+        >
+          Crystals &amp; Rudraksha
+        </a>
+      </div>
     </details>
   );
 }
@@ -110,6 +127,13 @@ export function Header({ path }: { path: string }) {
         <div className="wrap mast-inner">
           <Brand />
           <nav className="wide-nav" aria-label="Main navigation">
+            <a
+              className="nav-collection"
+              href="/products"
+              aria-current={active(path, '/products') ? 'page' : undefined}
+            >
+              Crystals &amp; Rudraksha
+            </a>
             <ServicesDropdown path={path} />
             {primaryNav.map(([n, h]) => (
               <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
@@ -117,9 +141,7 @@ export function Header({ path }: { path: string }) {
               </a>
             ))}
           </nav>
-          <a className="button nav-cta" href="/appointment">
-            Book a Consultation <Arrow diagonal />
-          </a>
+          <StudioAction className="nav-cta" href="/appointment" label="Book a Consultation" />
           <details className="mobile-menu">
             <summary aria-label="Navigation menu">
               <span>Menu</span>
@@ -127,6 +149,13 @@ export function Header({ path }: { path: string }) {
             </summary>
             <nav aria-label="Mobile navigation">
               <a href="/">Home</a>
+              <a
+                className="nav-collection"
+                href="/products"
+                aria-current={active(path, '/products') ? 'page' : undefined}
+              >
+                Crystals &amp; Rudraksha <Arrow />
+              </a>
               <ServicesDropdown path={path} />
               {primaryNav.map(([n, h]) => (
                 <a key={h} href={h} aria-current={active(path, h) ? 'page' : undefined}>
@@ -142,6 +171,28 @@ export function Header({ path }: { path: string }) {
         </div>
       </header>
     </>
+  );
+}
+export function StudioAction({
+  href,
+  label,
+  className,
+}: {
+  href: string;
+  label: string;
+  className: string;
+}) {
+  return (
+    <AstryxButton
+      className={`button studio-action ${className}`}
+      variant="primary"
+      href={href}
+      label={label}
+    >
+      <span className="studio-action-label">
+        {label} <Arrow diagonal />
+      </span>
+    </AstryxButton>
   );
 }
 export function Button({

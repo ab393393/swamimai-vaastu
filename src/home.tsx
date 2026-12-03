@@ -1,5 +1,14 @@
 import React from 'react';
-import { Arrow, Button, Picture, Faq, Icon, WhatsAppLink, EnquirySubmit } from './components';
+import {
+  Arrow,
+  Button,
+  Picture,
+  Faq,
+  Icon,
+  WhatsAppLink,
+  EnquirySubmit,
+  StudioAction,
+} from './components';
 import { generalFaq } from './information';
 import { articles } from './journal';
 import { phonePattern, phoneValidationMessage, propertyTypes } from './enquiry';
@@ -15,7 +24,11 @@ export function HomeHero() {
             commercial Vaastu consultations in Thane West.
           </p>
           <div className="actions" data-primary-enquiry="">
-            <Button href="/appointment?topic=vastu">Schedule Consultation</Button>
+            <StudioAction
+              className="hero-cta"
+              href="/appointment?topic=vastu"
+              label="Schedule Consultation"
+            />
             <WhatsAppLink />
           </div>
         </div>
@@ -23,7 +36,7 @@ export function HomeHero() {
           <Picture
             name="architecture"
             priority
-            sizes="(max-width: 760px) 90vw, (min-width: 1460px) 625px, 44vw"
+            sizes="(max-width: 760px) 100vw, (min-width: 1460px) 770px, 54vw"
           />
           <figcaption>{illustrationCaptions.architecture}</figcaption>
         </figure>
@@ -221,7 +234,7 @@ export function Home() {
       </section>
       <section className="objects-band">
         <div className="wrap band-content">
-          <figure data-reveal="">
+          <figure data-reveal="folio">
             <Picture name="beads" sizes="(max-width: 700px) 92vw, 43vw" />
             <figcaption>{illustrationCaptions.beads}</figcaption>
           </figure>
@@ -246,7 +259,7 @@ export function Home() {
         </div>
         <div className="journal-list">
           {articles.slice(0, 3).map((a) => (
-            <a key={a.slug} href={'/blog/' + a.slug}>
+            <a key={a.slug} href={'/blog/' + a.slug} data-reveal="folio">
               <span>{a.category}</span>
               <h3>{a.name}</h3>
               <Arrow diagonal />
