@@ -16,7 +16,7 @@ import { illustrationCaptions } from './profile';
 import { offerings, servicePath } from './offerings';
 export function HomeHero() {
   return (
-    <section className="wrap practice-hero" aria-labelledby="consultation-title">
+    <section className="practice-hero" aria-labelledby="consultation-title">
       <div className="practice-hero-copy">
         <h1 id="consultation-title">Vaastu for homes and workplaces.</h1>
         <p>
@@ -29,7 +29,7 @@ export function HomeHero() {
         </div>
       </div>
       <figure className="practice-hero-figure">
-        <Picture name="practice" priority sizes="(min-width: 1440px) 1280px, 91vw" />
+        <Picture name="practice" priority sizes="100vw" />
         <figcaption>{illustrationCaptions.practice}</figcaption>
       </figure>
     </section>

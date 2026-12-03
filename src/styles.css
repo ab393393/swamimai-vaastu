@@ -1,5 +1,5 @@
 /* Hallmark — editorial redesign. Posture: restrained. Shape: architectural folio. Material: existing wordmark, illustrations and practice guidance. */
-/* Critique — keep the practice study in natural light, lift the reading surface to ivory, and give each consultation its own photographic plate. */
+/* Critique — give the practice study the full viewport, with clear type on the image and an ivory navigation bar above it. */
 /* Hallmark · waive 49b · long source labels take up to two lines on small screens · preserve the Vaastu service names and the existing footer language */
 @import '@astryxdesign/core/astryx.css' layer(studio-library);
 @import 'tailwindcss/theme.css' layer(theme);
@@ -58,7 +58,10 @@
   --landing-soft: #f0f3e9;
   --landing-line: #c5cebc;
   --landing-olive: #43563a;
-  --hero-panel: rgb(250 251 244 / 0.96);
+  --hero-nav: rgb(250 251 244 / 0.96);
+  --hero-veil: rgb(250 251 244 / 0.74);
+  --hero-veil-soft: rgb(250 251 244 / 0.67);
+  --hero-veil-edge: rgb(250 251 244 / 0.22);
   --rule-on-dark: rgba(250, 248, 245, 0.28);
   --color-accent: var(--forest);
   --color-on-accent: var(--on-dark);
@@ -1627,12 +1630,30 @@ a[data-track='whatsapp']:active,
 }
 
 /* Editorial homepage */
+html:has(> body[data-page='/']) {
+  --header-clearance: max(6rem, 100px);
+}
 body[data-page='/'] {
   --paper: var(--landing-paper);
   --paper2: var(--landing-soft);
   --line: var(--landing-line);
   --forest: var(--landing-olive);
   --focus-on-dark: var(--focus);
+}
+body[data-page='/'] .mast {
+  block-size: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+body[data-page='/'] .mast-inner {
+  position: relative;
+  inset-block-start: clamp(10px, 2vw, 22px);
+  padding-inline: clamp(0.5rem, 2vw, 1.5rem);
+  background: var(--hero-nav);
+  border: 1px solid var(--landing-line);
+  border-radius: 10px;
+  pointer-events: auto;
 }
 body[data-page='/'] .foot {
   background: var(--landing-sage);
@@ -1653,20 +1674,16 @@ body[data-page='/'] .foot-base {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  min-block-size: clamp(34rem, 76svh, 47rem);
-  margin-block: clamp(0.85rem, 2vw, 1.65rem);
-  padding: clamp(2.75rem, 7vw, 5.4rem) clamp(1.25rem, 4vw, 4rem);
+  min-block-size: 100svh;
+  padding-block: clamp(7rem, 15svh, 10rem) clamp(5rem, 11svh, 8rem);
+  padding-inline: var(--safe-gutter);
   background: var(--landing-sage);
-  border-radius: 12px;
   text-align: center;
 }
 .practice-hero-copy {
   position: relative;
   z-index: 1;
-  width: min(100%, 45rem);
-  padding: clamp(1.65rem, 4vw, 3.25rem);
-  background: var(--hero-panel);
-  border-radius: 8px;
+  width: min(100%, 51rem);
 }
 .practice-hero h1 {
   max-width: 16ch;
@@ -1680,6 +1697,7 @@ body[data-page='/'] .foot-base {
   max-width: 43ch;
   margin: 1rem auto 1.4rem;
   font-size: clamp(1.0625rem, 1.45vw, 1.2rem);
+  color: var(--ink);
   line-height: 1.52;
   text-wrap: pretty;
 }
@@ -1690,16 +1708,30 @@ body[data-page='/'] .foot-base {
 .practice-hero .actions {
   justify-content: center;
 }
+.practice-hero .text-link {
+  color: var(--forest-deep);
+  border-bottom-color: currentColor;
+}
 .practice-hero .hero-cta {
   padding-inline: clamp(0.95rem, 3.5vw, 1.5rem);
   min-height: 50px;
   white-space: normal;
 }
 .practice-hero-figure,
-.practice-hero-figure img {
+.practice-hero-figure img,
+.practice-hero-figure::after {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+}
+.practice-hero-figure::after {
+  content: '';
+  background: radial-gradient(
+    ellipse 55% 63% at 50% 52%,
+    var(--hero-veil) 0 31%,
+    var(--hero-veil-soft) 53%,
+    var(--hero-veil-edge) 82%,
+    transparent
+  );
 }
 .practice-hero-figure img {
   width: 100%;
@@ -1709,8 +1741,9 @@ body[data-page='/'] .foot-base {
 }
 .practice-hero-figure figcaption {
   position: absolute;
-  inset-block-end: 0.8rem;
-  inset-inline-end: 0.8rem;
+  z-index: 1;
+  inset-block-end: max(0.8rem, env(safe-area-inset-bottom));
+  inset-inline-end: var(--safe-gutter);
   max-inline-size: calc(100% - 1.6rem);
   padding: 0.25rem 0.6rem;
   background: var(--landing-paper);
@@ -1965,26 +1998,23 @@ body[data-page='/'] .foot-base {
     grid-template-columns: minmax(0, 1fr);
   }
   .practice-hero {
-    min-block-size: auto;
-    padding: 0;
-    background: transparent;
-  }
-  .practice-hero-copy {
-    width: 100%;
-    padding: 1.6rem 0 1.75rem;
-    background: transparent;
+    padding-block: max(7rem, 20svh) clamp(4.25rem, 12svh, 6rem);
   }
   .practice-hero h1 {
     max-width: 15ch;
     font-size: clamp(2.625rem, 10.4vw, 5rem);
   }
-  .practice-hero-figure {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1.35;
-  }
   .practice-hero-figure img {
-    object-position: center 61%;
+    object-position: 56% 61%;
+  }
+  .practice-hero-figure::after {
+    background: radial-gradient(
+      ellipse 110% 61% at 50% 51%,
+      var(--hero-veil) 0 32%,
+      var(--hero-veil-soft) 57%,
+      var(--hero-veil-edge) 83%,
+      transparent
+    );
   }
   .practice-introduction figure {
     order: 1;

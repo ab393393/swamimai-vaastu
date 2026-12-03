@@ -457,6 +457,13 @@ test('hero is static and the calendar displays a static festival message', async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
+  const photoBounds = await page.locator('.practice-hero-figure img').boundingBox();
+  const navBounds = (await page.locator('.mast-inner').boundingBox())!;
+  expect(photoBounds).toMatchObject({ x: 0, y: 0, width: 390 });
+  expect(photoBounds?.height).toBeGreaterThanOrEqual(844);
+  expect(navBounds.x).toBeGreaterThan(0);
+  expect(navBounds.y).toBeGreaterThan(0);
+  expect(navBounds.y + navBounds.height).toBeLessThan(844);
   expect(
     await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
   ).toBe('none');
