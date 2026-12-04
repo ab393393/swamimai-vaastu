@@ -455,7 +455,9 @@ export function Home() {
       <PracticeIntroduction />
       <section id="offerings" className="section wrap" aria-labelledby="vastu-title">
         <div className="section-head">
-          <h2 id="vastu-title">Vaastu consultations</h2>
+          <h2 id="vastu-title">
+            <span className="keyword-underline">Vaastu</span> consultations
+          </h2>
           <Button secondary consultation href="/appointment?topic=vastu">
             Request a Vaastu consultation
           </Button>
@@ -497,7 +499,9 @@ export function Home() {
       <section className="section numerology-home" id="numerology" aria-labelledby="numerology-title">
         <div className="wrap principles-layout">
           <div>
-            <h2 id="numerology-title">Numerology consultations in Thane West</h2>
+            <h2 id="numerology-title">
+              <span className="keyword-underline">Numerology</span> consultations in Thane West
+            </h2>
             <p>
               Talk to a numerologist in Thane West about your name, birth date or mobile number. Choose
               the reading that fits your question and keep personal details for the private conversation.

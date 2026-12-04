@@ -906,3 +906,36 @@ test('the consultation gallery pins on a short desktop and remains browsable wit
     200,
   );
 });
+
+test('the homepage keyword underline draws once and stays visible with reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const animation = (word: ReturnType<typeof page.locator>) =>
+    word.evaluate((element) => getComputedStyle(element, '::after').animationName);
+
+  for (const [id, text] of [
+    ['vastu-title', 'Vaastu'],
+    ['numerology-title', 'Numerology'],
+  ]) {
+    const heading = page.locator('#' + id);
+    const word = heading.locator('.keyword-underline');
+    await expect(word).toHaveText(text);
+    await expect(heading).toHaveAttribute('data-reveal-pending', '');
+    await heading.scrollIntoViewIfNeeded();
+    await expect.poll(() => animation(word)).toBe('draw-keyword-underline');
+    await expect.poll(() => animation(word)).toBe('none');
+  }
+
+  const first = page.locator('#vastu-title .keyword-underline');
+  await page.locator('#vastu-title').scrollIntoViewIfNeeded();
+  expect(await animation(first)).toBe('none');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.locator('#vastu-title').scrollIntoViewIfNeeded();
+  expect(await animation(first)).toBe('none');
+  const stroke = await first.evaluate((element) => getComputedStyle(element, '::after').clipPath);
+  expect(stroke).toMatch(/^polygon/);
+});

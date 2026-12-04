@@ -2568,6 +2568,41 @@ body[data-page='/'] .foot-base {
   }
 }
 
+.keyword-underline {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.keyword-underline::after {
+  position: absolute;
+  inset-inline: -0.025em;
+  inset-block-end: 0.045em;
+  z-index: -1;
+  block-size: 0.17em;
+  background: color-mix(in srgb, var(--bronze) 76%, transparent);
+  clip-path: polygon(
+    0 77%,
+    4% 52%,
+    16% 43%,
+    29% 49%,
+    48% 30%,
+    63% 34%,
+    81% 18%,
+    94% 12%,
+    100% 34%,
+    97% 65%,
+    69% 81%,
+    49% 74%,
+    28% 94%,
+    9% 84%
+  );
+  transform-origin: left;
+  pointer-events: none;
+  content: '';
+}
+
 /* Editorial motion layers enhance the prerendered page after it is usable. */
 @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   body:not([data-page='/']) .mast,
@@ -2588,6 +2623,17 @@ body[data-page='/'] .foot-base {
   }
   [data-reveal-entering]:not(:focus-within, :target) {
     animation: editorial-reveal 700ms var(--ease-editorial);
+  }
+  [data-reveal-entering]:not(:focus-within, :target) .keyword-underline::after {
+    animation: draw-keyword-underline 590ms var(--ease-editorial) 90ms both;
+  }
+  @keyframes draw-keyword-underline {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
   @keyframes editorial-reveal {
     from {
