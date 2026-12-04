@@ -28,6 +28,7 @@ test('the public holding page contains no preview links, analytics or booking fo
   assert.match(html, /noindex,nofollow/);
   assert.doesNotMatch(html, /workers\.dev|<script|<form|\/appointment/);
   assert.equal((await visit('/coming-soon.css')).status, 200);
+  assert.equal((await visit('/colours.css')).status, 200);
   assert.equal(await (await visit('/', 'HEAD')).text(), '');
 });
 test('while held, service URLs lead to the holding page and intake stays closed', async () => {

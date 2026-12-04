@@ -7,6 +7,7 @@ const publicAssets = new Set([
   '/images/still-life-520.webp',
   '/images/still-life-850.webp',
   '/coming-soon.css',
+  '/colours.css',
 ]);
 
 export function closedCrawlResponse(path: '/robots.txt' | '/sitemap.xml'): Response {

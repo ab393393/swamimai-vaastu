@@ -9,6 +9,10 @@ const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'));
 const script = '/' + manifest['src/client.ts'].file;
 const styleEntry = manifest['src/styles.css'];
 const style = '/' + styleEntry.file;
+const themeColor = readFileSync('public/colours.css', 'utf8').match(
+  /^\s*--ivory: (#[\da-f]{6});/im,
+)?.[1];
+if (!themeColor) throw new Error('The colour palette is missing its ivory theme colour.');
 const headingFont = (styleEntry.assets as string[] | undefined)?.find((asset) =>
   asset.includes('cormorant-garamond-latin-500-normal'),
 );
@@ -31,7 +35,7 @@ function document(p: Page) {
           <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
           <title>{title}</title>
           <meta name="description" content={p.desc} />
-          <meta name="theme-color" content="#faf8f5" />
+          <meta name="theme-color" content={themeColor} />
           <meta name="robots" content={p.noindex ? 'noindex,nofollow' : 'index,follow'} />
           <link rel="canonical" href={url} />
           <link rel="icon" type="image/png" href="/images/favicon.png" />
@@ -110,11 +114,14 @@ write(
     short_name: profile.name,
     start_url: '/',
     display: 'browser',
-    background_color: '#faf8f5',
-    theme_color: '#faf8f5',
+    background_color: themeColor,
+    theme_color: themeColor,
     icons: [{ src: '/images/favicon.png', sizes: '128x128', type: 'image/png' }],
   }),
 );
-write('coming-soon.html', '<!doctype html>' + renderToStaticMarkup(<HoldingPage />));
+write(
+  'coming-soon.html',
+  '<!doctype html>' + renderToStaticMarkup(<HoldingPage themeColor={themeColor} />),
+);
 rmSync('dist/.vite', { recursive: true });
 console.log('Rendered ' + pages.length + ' routes with crawlable HTML.');

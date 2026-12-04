@@ -1,7 +1,7 @@
 import React from 'react';
 import { photos, profile } from './profile';
 
-export function HoldingPage() {
+export function HoldingPage({ themeColor }: { themeColor?: string }) {
   const title = 'Coming soon | ' + profile.name;
   const description =
     'The new Swamimai Vaastu website is coming soon. Visit our Google listing for the Thane West practice.';
@@ -13,7 +13,7 @@ export function HoldingPage() {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <meta name="robots" content="noindex,nofollow" />
-        <meta name="theme-color" content="#faf6ed" />
+        {themeColor && <meta name="theme-color" content={themeColor} />}
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={url} />

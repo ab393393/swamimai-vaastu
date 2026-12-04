@@ -1,10 +1,11 @@
+@import url('/colours.css');
+
 * {
   box-sizing: border-box;
 }
 html {
-  color-scheme: light;
-  background: #faf6ed;
-  color: #392d23;
+  background: var(--surface-page);
+  color: var(--text-primary);
 }
 body {
   margin: 0;
@@ -42,7 +43,7 @@ h1 {
 }
 p {
   max-width: 30rem;
-  color: #615448;
+  color: var(--text-secondary);
   margin: 0 0 1.5rem;
   font-size: clamp(1rem, 1.4vw, 1.16rem);
 }
@@ -51,18 +52,18 @@ p {
   align-items: center;
   gap: 0.5rem;
   min-height: 44px;
-  color: #7c3e27;
+  color: var(--text-link);
   font-weight: 600;
   text-underline-offset: 0.3em;
 }
 .maps:focus-visible,
 .logo:focus-visible {
-  outline: 3px solid #315b54;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 4px;
 }
 figure {
   margin: 0;
-  border: 1px solid #b39258;
+  border: 1px solid var(--accent-gold);
   padding: 0.45rem;
   border-radius: 52% 52% 0.25rem 0.25rem / 37% 37% 0.25rem 0.25rem;
 }
