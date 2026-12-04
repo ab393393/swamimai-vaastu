@@ -9,7 +9,7 @@ export function initConsultationGallery(section: HTMLElement) {
   const cards = [...viewport.querySelectorAll<HTMLElement>('.consultation-choice')];
   const header = document.querySelector('.mast-inner');
   const desktop = matchMedia(
-    '(min-width: 1041px) and (min-height: 540px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    '(min-width: 621px) and (min-height: 480px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
   );
   const travel = () => Math.max(0, viewport.scrollWidth - viewport.clientWidth);
   const topInset = () => Math.max(12, (header?.getBoundingClientRect().bottom ?? 0) + 16);
@@ -24,12 +24,12 @@ export function initConsultationGallery(section: HTMLElement) {
     previous.setAttribute('aria-disabled', String(viewport.scrollLeft <= 1));
     next.setAttribute('aria-disabled', String(viewport.scrollLeft >= travel() - 1));
   };
-  const seek = (left: number) => {
+  const seek = (left: number, syncPin = true) => {
     const distance = travel();
     if (!distance) return;
     const target = Math.min(distance, Math.max(0, left));
     viewport.scrollLeft = target;
-    if (trigger?.isActive)
+    if (syncPin && trigger?.isActive)
       trigger.scroll(trigger.start + ((trigger.end - trigger.start) * target) / distance);
     updateControls();
   };
@@ -48,10 +48,13 @@ export function initConsultationGallery(section: HTMLElement) {
     if (!(link instanceof HTMLElement) || !link.matches(':focus-visible')) return;
     const card = link.closest('.consultation-choice');
     if (!card) return;
-    const visible = viewport.getBoundingClientRect();
-    const tile = card.getBoundingClientRect();
-    if (tile.left < visible.left - 1 || tile.right > visible.right + 1)
-      seek(viewport.scrollLeft + tile.left - visible.left);
+    requestAnimationFrame(() => {
+      if (document.activeElement !== link) return;
+      const visible = viewport.getBoundingClientRect();
+      const tile = card.getBoundingClientRect();
+      if (tile.left < visible.left - 1 || tile.right > visible.right + 1)
+        seek(viewport.scrollLeft + tile.left - visible.left, false);
+    });
   });
   controls.hidden = false;
   section.setAttribute('data-gallery-ready', '');

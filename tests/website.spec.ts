@@ -812,7 +812,7 @@ test('editorial hovers, sticky media and the FAQ preserve native interaction', a
 test('the consultation gallery pins on a short desktop and remains browsable without pinning', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1563, height: 647 });
+  await page.setViewportSize({ width: 828, height: 548 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#choose-a-consultation');
 
@@ -834,18 +834,40 @@ test('the consultation gallery pins on a short desktop and remains browsable wit
     page.evaluate((offset) => scrollTo(0, offset), start + distance * ratio);
   const offset = () => gallery.evaluate((element, width) => element.scrollLeft / width, distance);
 
-  await move(0.5);
+  await move(0.15);
   await expect(panel).toHaveCSS('position', 'fixed');
-  await expect.poll(offset).toBeCloseTo(0.5, 1);
-  await move(0.2);
-  await expect.poll(offset).toBeCloseTo(0.2, 1);
-  await move(1.15);
-  await expect(panel).not.toHaveCSS('position', 'fixed');
-  await expect.poll(offset).toBeCloseTo(1, 2);
-
-  await move(0.2);
+  await expect.poll(offset).toBeCloseTo(0.15, 1);
+  const top = await panel.evaluate((element) => element.getBoundingClientRect().top);
+  await page.mouse.move(400, 250);
+  let previousOffset = await offset();
+  const byWheel = Math.round(distance * 0.12);
+  for (const amount of [byWheel, byWheel, -byWheel]) {
+    const target = previousOffset + amount / distance;
+    await page.mouse.wheel(0, amount);
+    await expect.poll(offset).toBeCloseTo(target, 1);
+    await expect(page.locator('html')).not.toHaveClass(/\blenis-smooth\b/);
+    const current = await offset();
+    expect(Math.sign(current - previousOffset)).toBe(Math.sign(amount));
+    expect(await panel.evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(top, 0);
+    previousOffset = current;
+  }
   const reiki = section.getByRole('link', { name: 'Reiki', exact: true });
-  await reiki.focus();
+  const allServices = section.getByRole('link', { name: 'All services', exact: true });
+  await allServices.focus();
+  await expect(allServices).toBeFocused();
+  for (const name of [
+    'Previous consultation',
+    'Next consultation',
+    'Numerology',
+    'Vaastu',
+    'Tarot reading',
+    'Reiki',
+  ]) {
+    await page.keyboard.press('Tab');
+    await expect(
+      section.getByRole(/consultation$/.test(name) ? 'button' : 'link', { name, exact: true }),
+    ).toBeFocused();
+  }
   await expect(reiki).toBeFocused();
   await expect
     .poll(() =>
@@ -856,6 +878,12 @@ test('the consultation gallery pins on a short desktop and remains browsable wit
       }),
     )
     .toBe(true);
+
+  await move(0.2);
+  await expect.poll(offset).toBeCloseTo(0.2, 1);
+  await move(1.15);
+  await expect(panel).not.toHaveCSS('position', 'fixed');
+  await expect.poll(offset).toBeCloseTo(1, 2);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(section).not.toHaveAttribute('data-scroll-gallery', '');
