@@ -1,7 +1,7 @@
 import React from 'react';
 import { profile } from './profile';
 
-export function HoldingPage() {
+export function HoldingPage({ script }: { script?: string }) {
   return (
     <html lang="en-IN">
       <head>
@@ -17,6 +17,7 @@ export function HoldingPage() {
         <link rel="canonical" href={profile.origin + '/'} />
         <link rel="icon" href="/images/favicon.png" />
         <link rel="stylesheet" href="/coming-soon.css" />
+        {script && <script type="module" src={script} />}
       </head>
       <body>
         <main className="holding">
@@ -29,6 +30,18 @@ export function HoldingPage() {
             <a className="maps" href={profile.map}>
               Find us in Thane West <span aria-hidden="true">↗</span>
             </a>
+            <details data-choice-tools="" hidden>
+              <summary>Analytics preferences</summary>
+              <p id="privacy-state" role="status">
+                Optional measurement is off by default.
+              </p>
+              <button type="button" data-consent="yes">
+                Allow optional analytics
+              </button>{' '}
+              <button type="button" data-consent="no">
+                Keep analytics off
+              </button>
+            </details>
           </div>
           <figure>
             <img

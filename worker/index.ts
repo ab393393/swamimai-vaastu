@@ -242,6 +242,7 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
 }
 async function handle(request: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(request.url);
+  const gtmId = 'GTM-KN3W3FT5';
   const path = url.pathname,
     canonical = url.hostname === origin.hostname,
     preview = env.SITE_ENV === 'staging' || !canonical;
@@ -254,7 +255,14 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
     return Response.redirect(url.href, 301);
   }
   if (canonical && (env.PUBLIC_LAUNCH !== 'live' || env.SITE_ENV !== 'production')) {
-    return common(await holdingResponse(request, env), false);
+    const response = await holdingResponse(request, env);
+    if (path !== '/' || !response.body || !response.ok || preview) return common(response, false);
+    const html = new HTMLRewriter().on('body', {
+      element(e) {
+        e.setAttribute('data-gtm', gtmId);
+      },
+    });
+    return common(html.transform(response), false);
   }
   if (path === '/api/enquiries')
     return common(await submit(request, env, ctx), false, url.protocol === 'https:');
@@ -292,10 +300,11 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
           e.setAttribute('content', 'noindex,nofollow');
         },
       });
-    if (canonical && !preview && env.GA4_ID && /^G-[A-Z0-9]+$/.test(env.GA4_ID))
+    if (!preview)
       trans.on('body', {
         element(e) {
-          e.setAttribute('data-ga', env.GA4_ID!);
+          e.setAttribute('data-gtm', gtmId);
+          if (env.GA4_ID && /^G-[A-Z0-9]+$/.test(env.GA4_ID)) e.setAttribute('data-ga', env.GA4_ID);
         },
       });
     if (path === '/appointment') {
