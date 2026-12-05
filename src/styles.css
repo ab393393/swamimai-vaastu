@@ -1623,7 +1623,25 @@ body[data-page='/'] .mast-inner {
   pointer-events: auto;
 }
 .practice-hero {
-  --focus-ring: var(--accent-ink);
+  --aura-plum: #2b1831;
+  --aura-centre: #3a2342;
+  --aura-text: #f8ede7;
+  --aura-muted: #d8c2cc;
+  --aura-symbol: #c89aae;
+  --aura-glow: #f3b7c9;
+  --aura-spark: #ffd6e2;
+  --aura-rose: #d7a6b6;
+  --focus-ring: var(--aura-spark);
+  --text-link: var(--aura-text);
+  --text-primary: var(--aura-muted);
+  --hero-text-link: var(--aura-text);
+  --hero-whatsapp-ink: var(--aura-text);
+  --action-primary: var(--aura-rose);
+  --action-hover: var(--aura-glow);
+  --action-active: var(--aura-muted);
+  --text-on-dark: var(--aura-plum);
+  color: var(--aura-text);
+  overflow: clip;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -1632,7 +1650,7 @@ body[data-page='/'] .mast-inner {
   min-block-size: 100svh;
   padding-block: clamp(7rem, 15svh, 10rem) clamp(5rem, 11svh, 8rem);
   padding-inline: var(--safe-gutter);
-  background: var(--surface-page);
+  background: radial-gradient(ellipse at 55% 44%, var(--aura-centre), var(--aura-plum) 77%);
   text-align: center;
 }
 .practice-hero-copy {
@@ -1673,27 +1691,6 @@ body[data-page='/'] .mast-inner {
   padding-inline: clamp(0.95rem, 3.5vw, 1.5rem);
   min-height: 50px;
   white-space: normal;
-}
-.practice-hero-figure,
-.practice-hero-figure img,
-.practice-hero-figure::after {
-  position: absolute;
-  inset: 0;
-}
-.practice-hero-figure::after {
-  content: '';
-  background: radial-gradient(
-    ellipse 57% 65% at 50% 52%,
-    var(--hero-scrim) 0 35%,
-    var(--hero-scrim-soft) 62%,
-    transparent
-  );
-}
-.practice-hero-figure img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 61%;
 }
 .consultation-choices {
   padding-block-start: clamp(3rem, 6vw, 5rem);
@@ -2281,17 +2278,6 @@ body[data-page='/'] .mast-inner {
   .practice-hero h1 {
     max-width: 15ch;
     font-size: clamp(2.625rem, 10.4vw, 5rem);
-  }
-  .practice-hero-figure img {
-    object-position: center 58%;
-  }
-  .practice-hero-figure::after {
-    background: radial-gradient(
-      ellipse 110% 63% at 50% 51%,
-      var(--hero-scrim) 0 35%,
-      var(--hero-scrim-soft) 60%,
-      transparent 90%
-    );
   }
   .practice-introduction figure {
     order: 1;
@@ -2890,4 +2876,101 @@ body[data-page='/'] .mast-inner {
   .consultation-action::after {
     display: none;
   }
+}
+
+.cosmic-aura,
+.aura-orbits,
+.cosmic-aura canvas,
+.aura-glyphs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.aura-orbits {
+  color: var(--aura-rose);
+  opacity: 0.21;
+}
+.aura-glyphs i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  font: 500 22px/1 var(--serif);
+  color: var(--aura-symbol);
+  opacity: 0.38;
+}
+.aura-glyphs [data-depth='1'] {
+  font-size: 32px;
+  opacity: 0.5;
+}
+.aura-glyphs [data-depth='2'] {
+  font-size: 46px;
+  opacity: 0.64;
+}
+.cosmic-aura[data-drawing] .aura-glyphs {
+  visibility: hidden;
+}
+.practice-hero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: min(8vh, 76px);
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--surface-page));
+}
+.practice-hero-copy {
+  isolation: isolate;
+}
+.practice-hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: -1rem -3%;
+  z-index: -1;
+  background: radial-gradient(ellipse, var(--aura-centre) 25%, transparent 72%);
+  pointer-events: none;
+}
+.practice-hero-copy a:not(.button) {
+  text-decoration-color: currentColor;
+}
+.aura-toggle {
+  position: absolute;
+  z-index: 2;
+  right: var(--safe-gutter);
+  bottom: max(8vh, 28px);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--aura-symbol);
+  border-radius: 50%;
+  color: var(--aura-text);
+  background: var(--aura-plum);
+  font: 600 14px var(--sans);
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .aura-glyphs i {
+    left: var(--mx);
+    top: var(--my);
+  }
+  .aura-glyphs [data-depth='2'] {
+    font-size: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura-toggle {
+    display: none;
+  }
+}
+
+.aura-toggle svg {
+  display: block;
+  margin: auto;
+}
+.aura-play,
+.aura-toggle[data-paused] .aura-pause {
+  display: none;
+}
+.aura-toggle[data-paused] .aura-play {
+  display: block;
 }

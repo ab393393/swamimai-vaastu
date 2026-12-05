@@ -453,25 +453,25 @@ test('answer-first copy and visible FAQ details match structured data', async ({
   });
 });
 
-test('hero is static and the calendar displays a static festival message', async ({ page }) => {
+test('Cosmic Aura supports motion preferences and the calendar displays a static festival message', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const photoBounds = await page.locator('.practice-hero-figure img').boundingBox();
-  const navBounds = (await page.locator('.mast-inner').boundingBox())!;
-  expect(photoBounds).toMatchObject({ x: 0, y: 0, width: 390 });
-  expect(photoBounds?.height).toBeGreaterThanOrEqual(844);
-  expect(navBounds.x).toBeGreaterThan(0);
-  expect(navBounds.y).toBeGreaterThan(0);
-  expect(navBounds.y + navBounds.height).toBeLessThan(844);
-  expect(
-    await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
-  ).toBe('none');
+  const aura = page.locator('.cosmic-aura');
+  await expect(aura).toHaveAttribute('aria-hidden', 'true');
+  await expect(aura).toHaveAttribute('data-drawing', '');
+  expect((await aura.locator('i').allTextContents()).sort()).toEqual(
+    ['E', 'W', 'N', 'S', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].sort(),
+  );
+  await page.getByRole('button', { name: 'Pause background motion' }).click();
+  await expect(aura).not.toHaveAttribute('data-drawing', '');
+  await page.getByRole('button', { name: 'Resume background motion' }).click();
+  await expect(aura).toHaveAttribute('data-drawing', '');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.reload();
-  expect(
-    await page.locator('.practice-hero-figure img').evaluate((e) => getComputedStyle(e).animationName),
-  ).toBe('none');
+  await expect(aura).not.toHaveAttribute('data-drawing', '');
+  await expect(aura.locator('i').first()).toBeVisible();
   await expect(page).toHaveTitle('Numerology & Vaastu in Thane West | Swamimai Vaastu');
   await expect(page.locator('h1')).toHaveText('Vaastu for homes and workplaces.');
   for (const name of [

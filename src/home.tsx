@@ -1,4 +1,5 @@
 import React from 'react';
+import { CosmicAura } from './cosmic-aura';
 import {
   Arrow,
   Button,
@@ -29,27 +30,7 @@ export function HomeHero() {
           <WhatsAppLink />
         </div>
       </div>
-      <figure className="practice-hero-figure">
-        <picture>
-          <source
-            media="(max-width: 760px)"
-            srcSet="/images/calm-interior-mobile-384.webp 384w, /images/calm-interior-mobile-576.webp 576w"
-            sizes="100vw"
-            width={576}
-            height={1024}
-          />
-          <img
-            src="/images/calm-interior-1536.webp"
-            srcSet="/images/calm-interior-768.webp 768w, /images/calm-interior-1152.webp 1152w, /images/calm-interior-1536.webp 1536w"
-            sizes="100vw"
-            width={1536}
-            height={1024}
-            alt="Illustration of a softly sunlit room with limewashed walls, linen curtains and a teak bench"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
-      </figure>
+      <CosmicAura />
     </section>
   );
 }

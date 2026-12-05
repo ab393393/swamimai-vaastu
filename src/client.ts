@@ -2,6 +2,8 @@ import { dateInIndia, occasion, validDay } from './profile';
 import { phonePattern, phoneValidationMessage } from './enquiry';
 import { initMetrics, emit } from './metrics';
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const aura = document.querySelector<HTMLElement>('.cosmic-aura');
+if (aura) void import('./cosmic-aura-motion').then(({ mountCosmicAura }) => mountCosmicAura(aura));
 const timeline = document.querySelector<HTMLElement>('.process-steps');
 if (timeline) {
   void import('./process-timeline').then(({ initProcessTimeline }) =>
