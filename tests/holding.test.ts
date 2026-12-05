@@ -11,20 +11,23 @@ const env = {
     fetch: async (req: Request) =>
       new Response(
         new URL(req.url).pathname === '/coming-soon.html'
-          ? renderToStaticMarkup(createElement(HoldingPage))
+          ? renderToStaticMarkup(createElement(HoldingPage, { script: '/assets/site-build123.js' }))
           : 'brand asset',
       ),
   },
 } as unknown as Env;
 const visit = (p: string, method = 'GET') => holdingResponse(new Request(domain + p, { method }), env);
-test('the public holding page contains no preview links, analytics or booking form', async () => {
+test('the public holding page offers an analytics choice without embedding a third-party script or booking form', async () => {
   const r = await visit('/');
   const html = await r.text();
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(html, /<h1>Coming soon<\/h1>/);
   assert.match(html, /noindex,nofollow/);
-  assert.doesNotMatch(html, /workers\.dev|<script|<form|\/appointment/);
+  assert.doesNotMatch(html, /workers\.dev|googletagmanager\.com|<form|\/appointment/);
+  assert.match(html, /data-consent="yes"/);
+  assert.match(html, /src="\/assets\/site-build123\.js"/);
+  assert.equal((await visit('/assets/site-build123.js')).status, 200);
   assert.equal((await visit('/coming-soon.css')).status, 200);
   assert.equal(await (await visit('/', 'HEAD')).text(), '');
 });

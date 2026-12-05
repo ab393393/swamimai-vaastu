@@ -14,11 +14,12 @@ const read = (k: string) => {
 const canonical = () =>
   document.querySelector<HTMLLinkElement>('link[rel=canonical]')?.href.split('?')[0];
 const id = document.body.dataset.ga || '';
-const enabled = () =>
-  /^G-[A-Z0-9]+$/.test(id) &&
-  location.hostname === 'swamimaivaastu.com' &&
-  !gpc() &&
-  read(key) === 'yes';
+const gaEnabled = /^G-[A-Z0-9]+$/.test(id);
+const gtmId = document.body.dataset.gtm || '';
+const gtmEnabled = /^GTM-[A-Z0-9]+$/.test(gtmId);
+const available = () =>
+  (gaEnabled || gtmEnabled) && location.hostname === 'swamimaivaastu.com' && !gpc();
+const enabled = () => available() && read(key) === 'yes';
 const taxonomy: Record<string, string[]> = {
   utm_source: ['google', 'gbp', 'bing', 'instagram', 'newsletter'],
   utm_medium: ['organic', 'cpc', 'referral', 'social', 'email'],
@@ -38,15 +39,21 @@ function start() {
   if (!enabled() || started) return;
   started = true;
   w.dataLayer = w.dataLayer || [];
-  w.gtag = (...args) => {
-    w.dataLayer!.push(args);
-  }; // GA reads the arguments object from its queue.
+  w.gtag = function () {
+    // eslint-disable-next-line prefer-rest-params -- Google consumes the arguments object.
+    w.dataLayer!.push(arguments);
+  };
   w.gtag('consent', 'default', {
     analytics_storage: 'granted',
     ad_storage: 'denied',
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   });
+  if (gtmEnabled) {
+    w.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    loadScript('gtm.js', gtmId);
+  }
+  if (!gaEnabled) return;
   w.gtag('js', new Date());
   w.gtag('config', id, {
     send_page_view: false,
@@ -55,23 +62,25 @@ function start() {
     page_location: canonical(),
     page_referrer: '',
   });
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
-  document.head.appendChild(s);
+  loadScript('gtag/js', id);
   emit('page_view', { page_title: document.title, ...safeCampaign() });
   if (location.pathname.startsWith('/services/'))
     emit('view_service', { service: location.pathname.split('/').pop() || '' });
 }
+function loadScript(path: string, tagId: string) {
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/' + path + '?id=' + tagId;
+  document.head.appendChild(script);
+}
 export function emit(name: string, props: Record<string, string> = {}) {
-  if (enabled() && started)
+  if (gaEnabled && enabled() && started)
     w.gtag?.('event', name, { page_location: canonical(), page_referrer: '', ...props });
 }
 export function initMetrics() {
   const container = document.querySelector<HTMLElement>('[data-choice-tools]');
   const msg = document.querySelector('#privacy-state');
-  if (container && /^G-[A-Z0-9]+$/.test(id) && location.hostname === 'swamimaivaastu.com' && !gpc())
-    container.hidden = false;
+  if (container && available()) container.hidden = false;
   const update = () => {
     if (msg)
       msg.textContent = gpc()
