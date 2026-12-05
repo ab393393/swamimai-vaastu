@@ -29,7 +29,7 @@ export async function holdingResponse(request: Request, env: Env): Promise<Respo
       '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>',
       { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
     );
-  else if (path === '/' || publicAssets.has(path) || /^\/assets\/site-[\w-]+\.js$/.test(path)) {
+  else if (path === '/' || publicAssets.has(path)) {
     const asset = await env.ASSETS.fetch(
       new Request(new URL(path === '/' ? '/coming-soon.html' : path, url), { method: 'GET' }),
     );

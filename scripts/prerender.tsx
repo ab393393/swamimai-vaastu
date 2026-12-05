@@ -95,6 +95,6 @@ write(
     icons: [{ src: '/images/favicon.png', sizes: '128x128', type: 'image/png' }],
   }),
 );
-write('coming-soon.html', '<!doctype html>' + renderToStaticMarkup(<HoldingPage script={script} />));
+write('coming-soon.html', '<!doctype html>' + renderToStaticMarkup(<HoldingPage />));
 rmSync('dist/.vite', { recursive: true });
 console.log('Rendered ' + pages.length + ' routes with crawlable HTML.');
