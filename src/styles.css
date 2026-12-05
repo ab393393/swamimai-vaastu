@@ -2879,7 +2879,7 @@ body[data-page='/'] .mast-inner {
 }
 
 .cosmic-aura,
-.aura-orbits,
+.aura-photo,
 .cosmic-aura canvas,
 .aura-glyphs {
   position: absolute;
@@ -2888,29 +2888,39 @@ body[data-page='/'] .mast-inner {
   height: 100%;
   pointer-events: none;
 }
-.aura-orbits {
-  color: var(--aura-rose);
-  opacity: 0.21;
+.aura-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% center;
+}
+.aura-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 48% 48%, rgb(31 13 38 / 78%) 0%, transparent 59%),
+    linear-gradient(105deg, rgb(40 17 45 / 65%), rgb(39 19 45 / 43%) 61%, rgb(43 20 44 / 27%));
 }
 .aura-glyphs i {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  transform: translate(-50%, -50%) rotate(var(--tilt));
-  font: 500 22px/1 var(--serif);
-  color: var(--aura-symbol);
-  opacity: 0.38;
+  translate: -50% -50%;
+  rotate: var(--tilt);
+  font: 600 25px/1 var(--serif);
+  font-variant-numeric: lining-nums;
+  color: #f4c4ce;
+  opacity: 0.66;
 }
 .aura-glyphs [data-depth='1'] {
-  font-size: 32px;
-  opacity: 0.5;
+  font-size: clamp(30px, 3.2vw, 48px);
+  opacity: 0.8;
 }
 .aura-glyphs [data-depth='2'] {
-  font-size: 46px;
-  opacity: 0.64;
-}
-.cosmic-aura[data-drawing] .aura-glyphs {
-  visibility: hidden;
+  font-size: clamp(36px, 4.3vw, 66px);
+  color: #ffdbd4;
+  opacity: 0.91;
 }
 .practice-hero::after {
   content: '';
@@ -2928,7 +2938,7 @@ body[data-page='/'] .mast-inner {
   position: absolute;
   inset: -1rem -3%;
   z-index: -1;
-  background: radial-gradient(ellipse, var(--aura-centre) 25%, transparent 72%);
+  background: radial-gradient(ellipse, rgb(35 15 40 / 76%) 12%, transparent 72%);
   pointer-events: none;
 }
 .practice-hero-copy a:not(.button) {
@@ -2949,6 +2959,15 @@ body[data-page='/'] .mast-inner {
   cursor: pointer;
 }
 @media (max-width: 760px) {
+  .aura-photo::after {
+    background: linear-gradient(
+      180deg,
+      rgb(43 19 47 / 53%),
+      rgb(32 14 38 / 80%) 45%,
+      rgb(32 14 38 / 64%) 64%,
+      rgb(43 19 47 / 30%)
+    );
+  }
   .aura-glyphs i {
     left: var(--mx);
     top: var(--my);

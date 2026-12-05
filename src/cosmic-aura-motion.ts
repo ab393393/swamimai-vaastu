@@ -1,24 +1,20 @@
 // Palette defaults come from the hero's scoped CSS tokens. Sizes and distances are CSS pixels.
 export const auraSettings = {
   palette: {
-    symbol: '--aura-symbol',
-    glow: '--aura-glow',
     sparkle: '--aura-spark',
     rose: '--aura-rose',
   },
-  symbolSize: [18, 46],
-  floatSpeed: 0.29,
-  rotation: 0.085,
+  floatSpeed: 0.53,
+  rotation: 11,
   radius: 165,
   attraction: 9,
-  glow: 0.75,
-  particleDensity: 36,
-  sparkleDensity: 0.12,
-  lifetimeMs: [400, 900],
-  emissionRate: 25,
+  particleDensity: 60,
+  sparkleDensity: 0.19,
+  lifetimeMs: [370, 790],
+  emissionRate: 65,
   layers: [0.3, 0.65, 1],
-  dpr: 1.75,
-  mobile: { breakpoint: 760, dpr: 1.35, particleDensity: 20, radius: 124, sizeScale: 0.75 },
+  dpr: 2,
+  mobile: { breakpoint: 760, dpr: 2, particleDensity: 36, radius: 118 },
 };
 
 export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
@@ -34,20 +30,16 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
   const colour = (value: string) =>
     value.startsWith('--') ? styles.getPropertyValue(value).trim() : value;
   const palette = {
-    symbol: colour(settings.palette.symbol),
-    glow: colour(settings.palette.glow),
     sparkle: colour(settings.palette.sparkle),
     rose: colour(settings.palette.rose),
   };
   const symbols = Array.from(root.querySelectorAll<HTMLElement>('.aura-glyphs i'), (node, i) => ({
     node,
-    text: node.textContent!,
     depth: settings.layers[Number(node.dataset.depth)],
     phase: i * 2.39996,
     speed: 0.73 + ((i * 31) % 43) / 55,
     x: 0,
     y: 0,
-    size: 0,
     heat: 0,
     dx: 0,
     dy: 0,
@@ -62,6 +54,7 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
     size: 0,
     star: false,
     bright: 0,
+    angle: 0,
   }));
   let width = 0,
     height = 0,
@@ -102,9 +95,6 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
     for (const s of symbols) {
       s.x = s.node.offsetLeft;
       s.y = s.node.offsetTop;
-      s.size =
-        (settings.symbolSize[0] + (settings.symbolSize[1] - settings.symbolSize[0]) * s.depth) *
-        (small ? settings.mobile.sizeScale : 1);
     }
     place();
   }
@@ -125,7 +115,7 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
     );
     lastEmission = now;
     pathLength += Math.min(distance, 80);
-    const count = Math.min(Math.floor(tokens), Math.floor(pathLength / 8));
+    const count = Math.min(Math.floor(tokens), Math.floor(pathLength / 5));
     for (let i = 0; i < count; i++) {
       const limit = Math.min(pool.length, small ? settings.mobile.particleDensity : pool.length);
       const p = pool[next++ % limit];
@@ -136,14 +126,16 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
       p.life =
         (settings.lifetimeMs[0] + Math.random() * (settings.lifetimeMs[1] - settings.lifetimeMs[0])) /
         1000;
-      p.vx = (Math.random() - 0.5) * 9;
-      p.vy = -3 - Math.random() * 7;
+      p.vx = (Math.random() - 0.5) * 17;
+      p.vy = 4 + Math.random() * 12;
+      p.angle = Math.random() * 0.8 - 0.4;
       p.star = Math.random() < settings.sparkleDensity;
-      p.size = p.star ? 2.5 + Math.random() * 1.5 : 0.65 + Math.random() * 1.2;
-      p.bright = 0.4 + Math.random() * 0.5;
+      p.size = p.star ? 3 + Math.random() * 2.6 : 0.7 + Math.random() * 1.15;
+      p.bright = 0.72 + Math.random() * 0.28;
     }
     tokens -= count;
-    pathLength %= 8;
+    pathLength -= count * 5;
+    pathLength = Math.min(pathLength, 5);
     active = true;
     px = x;
     py = y;
@@ -162,36 +154,24 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
     time += dt * settings.floatSpeed;
     const c = ctx!;
     c.clearRect(0, 0, width, height);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
     const ease = 1 - Math.exp(-dt * 7);
     const fade = 1 - 0.65 * Math.min(1, Math.max(0, -top / height));
     for (const s of symbols) {
       const a = time * s.speed + s.phase;
-      const x = s.x + (Math.sin(a) * 8 + Math.sin(0.63 * a + s.phase) * 4) * s.depth;
-      const y = s.y + (Math.cos(0.79 * a) * 9 + Math.sin(0.51 * a) * 5) * s.depth;
+      const travel = (small ? 0.62 : 1) * (0.5 + s.depth);
+      const x = s.x + (Math.sin(a) * 17 + Math.sin(0.63 * a + s.phase) * 7) * travel;
+      const y = s.y + (Math.cos(0.79 * a) * 13 + Math.sin(1.17 * a + s.phase) * 8) * travel;
       const radius = small ? settings.mobile.radius : settings.radius;
       const influence = active ? Math.max(0, 1 - Math.hypot(px - x, py - y) / radius) ** 2 : 0;
       s.heat += (influence - s.heat) * ease;
       s.dx += (((px - x) / radius) * influence * settings.attraction * 3 * s.depth - s.dx) * ease;
       s.dy += (((py - y) / radius) * influence * settings.attraction * 3 * s.depth - s.dy) * ease;
-      c.save();
-      c.translate(x + s.dx, y + s.dy);
-      c.rotate(settings.rotation * (Math.sin(a * 0.61) + Math.cos(s.phase)));
-      const scale = 1 + 0.018 * Math.sin(a * 0.73) + s.heat * 0.08;
-      c.scale(scale, scale);
-      c.font = '500 ' + s.size + 'px "Cormorant Garamond", Georgia, serif';
-      c.globalAlpha = (0.22 + 0.41 * s.depth) * fade;
-      c.fillStyle = palette.symbol;
-      c.fillText(s.text, 0, 0);
-      if (s.heat > 0.008) {
-        c.globalAlpha = s.heat * fade;
-        c.fillStyle = palette.glow;
-        c.shadowColor = palette.glow;
-        c.shadowBlur = 12 * s.heat * settings.glow;
-        c.fillText(s.text, 0, 0);
-      }
-      c.restore();
+      // Keep the letterforms in native text at display resolution. Only dust is rasterised.
+      const tilt = settings.rotation * Math.sin(a * 0.61 + s.phase);
+      s.node.style.transform = `translate(${(x - s.x + s.dx).toFixed(2)}px, ${(y - s.y + s.dy).toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`;
+      s.node.style.opacity = String(Math.min(1, 0.54 + 0.37 * s.depth + 0.38 * s.heat) * fade);
+      s.node.style.color = s.heat > 0.08 ? '#ffe4dc' : '';
+      s.node.style.textShadow = s.heat > 0.05 ? `0 0 8px rgb(255 186 202 / ${s.heat * 0.58})` : '';
     }
     for (const p of pool) {
       if (p.age >= p.life) continue;
@@ -205,7 +185,7 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
       c.beginPath();
       if (p.star) {
         for (let i = 0; i < 8; i++) {
-          const angle = (i * Math.PI) / 4,
+          const angle = (i * Math.PI) / 4 + p.angle + p.age * 0.35,
             radius = i % 2 ? r * 0.25 : r;
           c.lineTo(p.x + Math.cos(angle) * radius, p.y + Math.sin(angle) * radius);
         }
@@ -231,6 +211,8 @@ export function mountCosmicAura(root: HTMLElement, settings = auraSettings) {
     ctx!.clearRect(0, 0, width, height);
     for (const p of pool) p.age = p.life;
     for (const s of symbols) {
+      for (const prop of ['transform', 'opacity', 'color', 'text-shadow'])
+        s.node.style.removeProperty(prop);
       s.heat = 0;
       s.dx = 0;
       s.dy = 0;

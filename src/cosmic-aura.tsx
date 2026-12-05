@@ -23,13 +23,18 @@ export function CosmicAura() {
   return (
     <>
       <div className="cosmic-aura" aria-hidden="true">
-        <svg className="aura-orbits" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-          <g fill="none" stroke="currentColor" strokeWidth=".75" transform="rotate(-21 720 450)">
-            <ellipse cx="720" cy="450" rx="825" ry="365" />
-            <ellipse cx="720" cy="450" rx="841" ry="373" strokeDasharray="1 13" />
-            <path d="M-72 533 Q 284 894 881 760 T 1537 274" />
-          </g>
-        </svg>
+        <picture className="aura-photo">
+          <source media="(max-width: 760px)" srcSet="/images/vastu-desk-mobile.webp" />
+          <img
+            src="/images/vastu-desk-1600.webp"
+            srcSet="/images/vastu-desk-960.webp 960w, /images/vastu-desk-1600.webp 1600w"
+            sizes="100vw"
+            width="1600"
+            height="900"
+            fetchPriority="high"
+            alt=""
+          />
+        </picture>
         <div className="aura-glyphs">
           {composition.map(([symbol, x, y, mx, my, depth], i) => (
             <i
