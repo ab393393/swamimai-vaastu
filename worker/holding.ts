@@ -34,6 +34,16 @@ export async function holdingResponse(request: Request, env: Env): Promise<Respo
     result = new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   else if (path === '/robots.txt' || path === '/sitemap.xml') result = closedCrawlResponse(path);
   else if (path === '/' || publicAssets.has(path)) {
+  else if (path === '/robots.txt')
+    result = new Response('User-agent: *\nDisallow: /\n', {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    });
+  else if (path === '/sitemap.xml')
+    result = new Response(
+      '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>',
+      { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
+    );
+  else if (path === '/' || publicAssets.has(path) || /^\/assets\/site-[\w-]+\.js$/.test(path)) {
     const asset = await env.ASSETS.fetch(
       new Request(new URL(path === '/' ? '/coming-soon.html' : path, url), { method: 'GET' }),
     );
