@@ -1,8 +1,8 @@
 import { profile, dateInIndia } from '../src/profile';
 import { offerings } from '../src/offerings';
-import { reference, validId, validate, type Enquiry } from '../src/enquiry';
+import { EnquiryFieldError, reference, validId, validate, type Enquiry } from '../src/enquiry';
 import type { Env } from './types';
-import { holdingResponse } from './holding';
+import { closedCrawlResponse, holdingResponse } from './holding';
 export { EnquiryRegister } from './register';
 const aliases: Record<string, string> = {
   '/home': '/',
@@ -13,6 +13,9 @@ const aliases: Record<string, string> = {
   '/contact-us': '/contact',
   '/privacy-policy': '/privacy',
   '/refund-policy': '/cancellation-refunds',
+  '/terms-of-service': '/terms',
+  '/cancellation-and-refund-policy': '/cancellation-refunds',
+  '/cancellation-refund-policy': '/cancellation-refunds',
   '/crystals': '/products/crystals',
   '/rudraksha': '/products/rudraksha',
 };
@@ -31,8 +34,14 @@ const loopback = (host: string) => ['localhost', '127.0.0.1', '[::1]'].includes(
 function receiptName(url: URL) {
   return url.protocol === 'http:' && loopback(url.hostname) ? 'sv-local-receipt' : '__Host-sv-receipt';
 }
-function production(host: string) {
-  return [origin.hostname, profile.workerHost].includes(host);
+function permitsEnquiryForm(env: Env, host: string) {
+  const accountSuffix = profile.workerHost.slice(profile.workerHost.indexOf('.'));
+  return (
+    host === origin.hostname ||
+    host === profile.workerHost ||
+    loopback(host) ||
+    (env.SITE_ENV === 'staging' && host.endsWith(accountSuffix))
+  );
 }
 function common(r: Response, indexable: boolean, https = true) {
   const resp = new Response(r.body, r);
@@ -97,16 +106,33 @@ async function tokenCheck(secret: string, token: unknown, id: string, host: stri
   const x = (await r.json()) as { success: boolean; hostname: string; action: string };
   return x.success && x.hostname === host && x.action === 'enquiry';
 }
-function secureForm(response: Response, env: Env, data: Record<string, unknown> = {}, message = '') {
+function secureForm(
+  response: Response,
+  env: Env,
+  data: Record<string, unknown> = {},
+  message = '',
+  invalidField?: string,
+) {
   const transform = new HTMLRewriter();
   const now = Date.now();
   const defaults: Record<string, string> = { requestId: crypto.randomUUID() };
-  for (const k of ['requestId', 'name', 'contact', 'date', 'topic', 'method', 'time', 'message']) {
+  for (const k of [
+    'requestId',
+    'name',
+    'contact',
+    'date',
+    'topic',
+    'method',
+    'time',
+    'message',
+    'propertyType',
+    'locality',
+  ]) {
     const v = data[k];
     if (typeof v === 'string' && v.length <= 800) defaults[k] = v;
   }
   if (!validId(defaults.requestId)) defaults.requestId = crypto.randomUUID();
-  for (const k of ['requestId', 'name', 'date', 'contact'])
+  for (const k of ['requestId', 'name', 'date', 'contact', 'locality'])
     transform.on('input[name="' + k + '"]', {
       element(e) {
         if (defaults[k]) e.setAttribute('value', defaults[k]);
@@ -116,7 +142,7 @@ function secureForm(response: Response, env: Env, data: Record<string, unknown> 
         }
       },
     });
-  for (const k of ['topic', 'method', 'time'])
+  for (const k of ['topic', 'method', 'time', 'propertyType'])
     if (defaults[k])
       transform.on('select[name="' + k + '"] option', {
         element(e) {
@@ -133,9 +159,23 @@ function secureForm(response: Response, env: Env, data: Record<string, unknown> 
   if (message)
     transform.on('.form-status', {
       element(e) {
+        e.setAttribute('data-error', '');
         e.setInnerContent(message);
       },
     });
+  if (invalidField) {
+    const statusId =
+      data.source === 'property' ? 'property-enquiry-status' : 'appointment-enquiry-status';
+    transform.on('.enquiry-form [name="' + invalidField + '"]', {
+      element(e) {
+        if (e.getAttribute('type') === 'hidden') return;
+        e.setAttribute('aria-invalid', 'true');
+        e.setAttribute('autofocus', '');
+        const descriptions = e.getAttribute('aria-describedby');
+        e.setAttribute('aria-describedby', descriptions ? descriptions + ' ' + statusId : statusId);
+      },
+    });
+  }
   if (env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET && /^[\w-]+$/.test(env.TURNSTILE_SITE_KEY)) {
     transform
       .on('#turnstile', {
@@ -163,20 +203,25 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   const url = new URL(request.url),
     html = !request.headers.get('accept')?.includes('application/json');
   let fields: Record<string, unknown> = {};
-  async function fail(code: number, reason = errors[code]) {
+  async function fail(code: number, reason = errors[code], field?: string) {
     if (html && ![403, 405, 413, 415].includes(code)) {
       const page = secureForm(
-        await pageAsset(request, env, '/appointment/index.html'),
+        await pageAsset(
+          request,
+          env,
+          fields.source === 'property' ? '/index.html' : '/appointment/index.html',
+        ),
         env,
         fields,
         reason,
+        field,
       );
       const r = new Response(page.body, { status: code, headers: page.headers });
       r.headers.set('Cache-Control', 'no-store');
       return r;
     }
     return Response.json(
-      { accepted: false, error: reason },
+      { accepted: false, error: reason, field },
       {
         status: code,
         headers: {
@@ -189,8 +234,8 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   }
   if (request.method !== 'POST') return fail(405);
   if (request.headers.get('origin') !== url.origin) return fail(403);
-  if (!production(url.hostname) && !loopback(url.hostname))
-    return fail(503, 'Enquiries are disabled on this preview. Use the live practice website.');
+  if (!permitsEnquiryForm(env, url.hostname))
+    return fail(503, 'This preview has a read-only enquiry form.');
   try {
     fields = await readInput(request);
   } catch (e) {
@@ -201,7 +246,7 @@ async function submit(request: Request, env: Env, ctx: ExecutionContext) {
   try {
     data = validate(fields);
   } catch (e) {
-    return fail(400, (e as Error).message);
+    return fail(400, (e as Error).message, e instanceof EnquiryFieldError ? e.field : undefined);
   }
   try {
     if (Boolean(env.TURNSTILE_SITE_KEY) !== Boolean(env.TURNSTILE_SECRET)) return fail(503);
@@ -271,21 +316,22 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
       new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }),
       false,
     );
-  if (path === '/robots.txt' && preview)
-    return common(
-      new Response('User-agent: *\nDisallow: /\n', {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
-      }),
-      false,
-    );
-  if (aliases[path]) return redirect(url, aliases[path]);
-  if (path.endsWith('/index.html')) return redirect(url, path.slice(0, -11) || '/');
-  if (path.includes('//')) return redirect(url, path.replace(/\/{2,}/g, '/'));
-  if (path.length > 1 && path.endsWith('/')) return redirect(url, path.slice(0, -1));
+  if (preview && (path === '/robots.txt' || path === '/sitemap.xml')) {
+    const response = common(closedCrawlResponse(path), false, url.protocol === 'https:');
+    return request.method === 'HEAD' ? new Response(null, response) : response;
+  }
+  const cleanPath =
+    path
+      .replace(/\/{2,}/g, '/')
+      .replace(/\/$/, '')
+      .replace(/\/index\.html$/, '') || '/';
+  const destination = Object.hasOwn(aliases, cleanPath) ? aliases[cleanPath] : cleanPath;
+  if (destination !== path)
+    return common(redirect(url, destination), !preview, url.protocol === 'https:');
   const isAsset = /\.[a-z\d]{1,8}$/i.test(path);
   const blocked = /(?:^|\/)\./.test(path) || /\.(?:map|env|ts|tsx|lock|gs|toml|jsonc)$/i.test(path);
   let r =
-    blocked || path === '/404' || path === '/404.html'
+    blocked || path === '/404' || path === '/404.html' || path === '/coming-soon.html'
       ? new Response(null, { status: 404 })
       : await pageAsset(request, env, isAsset ? path : (path === '/' ? '' : path) + '/index.html');
   if (r.status === 404) {
@@ -307,18 +353,13 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
           if (env.GA4_ID && /^G-[A-Z0-9]+$/.test(env.GA4_ID)) e.setAttribute('data-ga', env.GA4_ID);
         },
       });
-    if (path === '/appointment') {
-      if (!acceptsLiveEnquiries(env, url.hostname))
-        trans.on('#enquiry h2', {
-          element(e) {
-            e.after(
-              '<p class="preview-note">Preview form. Use sample contact details. Test requests stay separate from the practice’s enquiries.</p>',
-              { html: true },
-            );
-          },
-        });
+    if (path === '/appointment' || path === '/') {
       const topic = url.searchParams.get('topic') || '';
-      r = secureForm(r, env, offerings.some((o) => o.slug === topic) ? { topic } : {});
+      r = secureForm(
+        r,
+        env,
+        path === '/appointment' && offerings.some((o) => o.slug === topic) ? { topic } : {},
+      );
     }
     if (path === '/thank-you') {
       const prefix = receiptName(url) + '=';
@@ -351,7 +392,7 @@ async function handle(request: Request, env: Env, ctx: ExecutionContext) {
     canonical && !preview && r.ok && !['/appointment', '/thank-you', '/404'].includes(path),
     url.protocol === 'https:',
   );
-  if (path === '/appointment' || path === '/thank-you')
+  if (path === '/' || path === '/appointment' || path === '/thank-you')
     response.headers.set('Cache-Control', 'private, no-store');
   else if (path.startsWith('/assets/'))
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');

@@ -1,6 +1,24 @@
 import { offerings } from './offerings';
 import { validDay } from './profile';
+export const propertyTypes = [
+  'Home or flat',
+  'Office or commercial space',
+  'Plot or proposed build',
+  'Other property',
+];
 export const timeSlots = ['11 AM–1 PM', '1 PM–4 PM', '4 PM–7 PM', '7 PM–10 PM'];
+export const phonePattern = String.raw`(?=(?:\D*\d){7,15}\D*$)(?:\+(?=[1-9]))?[\d\s\(\)\-]+`;
+export const phoneValidationMessage =
+  'Enter a valid mobile number with 7 to 15 digits. Include the country code for numbers outside India.';
+const phoneNumber = new RegExp('^(?:' + phonePattern + ')$', 'u');
+export class EnquiryFieldError extends Error {
+  constructor(
+    readonly field: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
 export type Enquiry = {
   requestId: string;
   name: string;
@@ -21,9 +39,9 @@ export function validate(input: Record<string, unknown>, now = new Date()): Enqu
   const field = (k: string, max: number, required = false) => {
     const v = input[k] ?? '';
     if (typeof v !== 'string' || v.length > max || controlCharacters.test(v))
-      throw Error('Check the ' + k + ' field.');
+      throw new EnquiryFieldError(k, 'Check the ' + k + ' field.');
     const s = v.trim();
-    if (required && !s) throw Error('Complete the ' + k + ' field.');
+    if (required && !s) throw new EnquiryFieldError(k, 'Complete the ' + k + ' field.');
     return s;
   };
   const requestId = field('requestId', 36, true),
@@ -36,21 +54,31 @@ export function validate(input: Record<string, unknown>, now = new Date()): Enqu
     message = field('message', 800);
   if (!validId(requestId)) throw Error('Reload the form to start a fresh request.');
   if (!offerings.some((o) => o.slug === topic))
-    throw Error('Choose one of the listed services or products.');
-  if (!['email', 'phone', 'whatsapp'].includes(method)) throw Error('Choose a reply method.');
+    throw new EnquiryFieldError('topic', 'Choose one of the listed services or products.');
+  if (!['email', 'phone', 'whatsapp'].includes(method))
+    throw new EnquiryFieldError('method', 'Choose a reply method.');
   if (
     method === 'email'
       ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)
-      : !/^\+?[\d\s()-]{7,22}$/.test(contact) || !/^\d{7,15}$/.test(contact.replace(/\D/g, ''))
+      : contact.length > 22 || !phoneNumber.test(contact)
   )
-    throw Error(
-      method === 'email'
-        ? 'Enter a valid email address.'
-        : 'Enter a valid mobile number including your country code if needed.',
+    throw new EnquiryFieldError(
+      'contact',
+      method === 'email' ? 'Enter a valid email address.' : phoneValidationMessage,
     );
   if (date && !validDay(date, now))
-    throw Error('Choose an available preferred date within the next year.');
-  if (time && !timeSlots.includes(time)) throw Error('Choose one of the listed time windows.');
+    throw new EnquiryFieldError('date', 'Choose an available preferred date within the next year.');
+  if (time && !timeSlots.includes(time))
+    throw new EnquiryFieldError('time', 'Choose one of the listed time windows.');
+  let storedMessage = message;
+  if (input.source === 'property') {
+    const propertyType = field('propertyType', 50, true);
+    const locality = field('locality', 100, true);
+    if (topic !== 'vastu') throw Error('Choose the Vaastu consultation for a property enquiry.');
+    if (!propertyTypes.includes(propertyType))
+      throw new EnquiryFieldError('propertyType', 'Choose one of the listed property types.');
+    storedMessage = 'Property type: ' + propertyType + '\nCity or locality: ' + locality;
+  }
   return {
     requestId,
     name,
@@ -59,7 +87,7 @@ export function validate(input: Record<string, unknown>, now = new Date()): Enqu
     topic,
     date,
     time,
-    message,
+    message: storedMessage,
     test: /^\[TEST\](?:\s|$)/i.test(message),
   };
 }

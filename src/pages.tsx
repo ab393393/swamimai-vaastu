@@ -1,9 +1,10 @@
 import React from 'react';
-import { profile, type Photo } from './profile';
+import { photos, profile, type Photo } from './profile';
 import { offerings, servicePath, findOffering, type Offering } from './offerings';
 import { articles, type Article } from './journal';
 import { generalFaq, policies } from './information';
 import { Home } from './home';
+import { serviceGuides } from './service-guides';
 import { Booking } from './booking';
 import {
   Arrow,
@@ -15,6 +16,7 @@ import {
   Footer,
   Header,
   Icon,
+  IllustrationCaption,
   OfferingList,
   PageTop,
   Picture,
@@ -24,10 +26,12 @@ export type Page = {
   path: string;
   title: string;
   desc: string;
+  photo?: Photo;
   label: string;
   body: React.ReactNode;
   parents?: [string, string][];
   schema?: Record<string, unknown>;
+  collection?: boolean;
   faq?: [string, string][];
   noindex?: boolean;
 };
@@ -39,7 +43,7 @@ export const org = {
   url: profile.origin,
   logo: profile.origin + '/images/wordmark.webp',
   image: profile.origin + '/images/social.jpg',
-  description: 'Numerology, Vastu and traditional consultations, crystals and Rudraksha in Thane West.',
+  description: 'Numerology, Vaastu and traditional consultations, crystals and Rudraksha in Thane West.',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Thane West',
@@ -59,17 +63,17 @@ export const org = {
 };
 const finderGroups = [
   ['Numerology', 'numerology'],
-  ['Vastu', 'vastu'],
+  ['Vaastu', 'vastu'],
   ['Readings & practices', 'practices'],
 ];
 function Services() {
   return (
     <>
       <PageTop
-        title="Consultations"
-        intro="Start with the question you want to explore. Each reading explains its focus, what to prepare and how to ask about a session."
+        title="Consultations in Thane West"
+        intro="Compare full, name, mobile and Vedic numerology, Vaastu Shastra for your space, and personal readings including tarot and Reiki. Choose the page that answers your question."
       />
-      <div className="wrap finder" data-finder="">
+      <div className="wrap finder practice-directory" data-finder="">
         <nav className="topic-nav" aria-label="Browse consultations">
           {finderGroups.map(([g, k]) => (
             <a key={k} href={'#' + k}>
@@ -77,7 +81,7 @@ function Services() {
             </a>
           ))}
         </nav>
-        <div className="search-box" hidden data-search-box="">
+        <div className="search-box directory-search" hidden data-search-box="">
           <label htmlFor="search-services">Find a consultation</label>
           <input type="search" id="search-services" autoComplete="off" />
         </div>
@@ -89,6 +93,33 @@ function Services() {
           </section>
         ))}
       </div>
+      <section className="wrap prose">
+        <h2>How to choose a consultation in Thane West</h2>
+        <p>
+          Bring the decision or question you want to discuss. For a leased flat, read our{' '}
+          <a href="/blog/vastu-for-rented-flats">Vaastu guide for renters</a> and note what your landlord
+          lets you change. For a question about a flat number as well as its layout, explore{' '}
+          <a href="/services/numero-vastu">Numero Vaastu</a>.
+        </p>
+        <p>
+          Choose a <a href="/services/numerology">full numerology reading</a> if you want to discuss your
+          name and birth date together. If you already have two spellings in mind, start with{' '}
+          <a href="/services/name-numerology">name numerology</a>. For a shortlist of phone numbers, see{' '}
+          <a href="/services/mobile-numerology">mobile number numerology</a>. To understand birth-number
+          calculations such as Moolank and Bhagyank, see{' '}
+          <a href="/services/vedic-numerology">Vedic numerology</a>.
+        </p>
+        <p>
+          For a question about what to expect in a tarot session, see the{' '}
+          <a href="/blog/first-tarot-reading">first tarot reading guide</a>.
+        </p>
+        <h2>What to confirm before you book</h2>
+        <p>
+          Tell the practice which service you are considering, what you want to discuss and when you
+          would prefer to meet. Swamimai Vaastu confirms the fee, available format and date directly.
+          Keep birth dates, floor plans and photographs for a private follow-up when requested.
+        </p>
+      </section>
       <EndNote />
     </>
   );
@@ -97,8 +128,8 @@ function Products() {
   return (
     <>
       <PageTop
-        title="Crystals & Rudraksha"
-        intro="Explore two kinds of objects for your personal practice. Ask about the actual piece, its measurements, availability and price."
+        title="Crystals & Rudraksha in Thane West"
+        intro="Ask Swamimai Vaastu about current crystal and Rudraksha availability. Compare a crystal’s size and finish, or request clear photographs of a bead’s mukhi markings before you decide."
       />
       <div className="wrap collection-grid">
         {offerings
@@ -117,9 +148,10 @@ function Products() {
           ))}
       </div>
       <p className="wrap image-note">
-        Editorial illustrations. Current pieces and photographs are available by enquiry.
+        The images are illustrations. Ask for current photos of available pieces.
       </p>
       <EndNote
+        consultation={false}
         heading="Looking for a particular piece?"
         copy="Describe the material, size or use you have in mind."
         label="Enquire about a piece"
@@ -127,37 +159,126 @@ function Products() {
     </>
   );
 }
+function offeringFaq(o: Offering): [string, string][] {
+  const existing = ['face-reading', 'healing-codes'].includes(o.slug) ? o.faq.slice(0, 1) : o.faq;
+  const { faq, decision } = serviceGuides[o.slug];
+  return decision ? [...existing, faq, decision.faq] : [...existing, faq];
+}
 function Detail({ o }: { o: Offering }) {
   const product = o.group === 'Objects';
+  const guide = serviceGuides[o.slug];
+  const relatedArticles = articles.filter((a) => a.slug === guide.guide || a.related === o.slug);
+  const title = product ? o.name + ' in Thane West' : o.name;
   return (
     <>
-      <section className="wrap detail-hero">
-        <div>
-          <p className="meta">
-            <a href={product ? '/products' : '/services'}>
-              {product ? 'Crystals & Rudraksha' : o.group}
-            </a>
-          </p>
-          <h1>{o.name}</h1>
-          <p>{o.summary}</p>
-          <Button href={requestPath(o)}>
-            {product ? 'Ask about ' + o.name : 'Enquire about this session'}
-          </Button>
+      <section className="detail-hero-band">
+        <div className="wrap detail-hero">
+          <div>
+            <p className="meta">
+              <a href={product ? '/products' : '/services'}>
+                {product ? 'Crystals & Rudraksha' : o.group}
+              </a>
+            </p>
+            <h1>{title}</h1>
+            <p>{o.summary}</p>
+            {!product && (
+              <a className="detail-location" href="/contact">
+                <Icon kind="pin" /> Thane West, Maharashtra
+              </a>
+            )}
+            <Button href={requestPath(o)} consultation={!product}>
+              {product ? 'Ask about ' + o.name : 'Request this consultation'}
+            </Button>
+            {!product && (
+              <p className="detail-booking-note">
+                We’ll confirm the fee, format and availability with you.
+              </p>
+            )}
+          </div>
+          <figure>
+            <Picture name={o.photo} priority />
+            <IllustrationCaption name={o.photo} />
+          </figure>
         </div>
-        <figure>
-          <Picture name={o.photo} priority />
-          <figcaption>Illustrative still life</figcaption>
-        </figure>
       </section>
+      <aside className="wrap offering-overview" aria-label="At a glance">
+        <h2>At a glance</h2>
+        <dl>
+          <div>
+            <dt>{product ? 'What to ask about' : 'What we’ll discuss'}</dt>
+            <dd>{o.prompts[0]}</dd>
+          </div>
+          <div>
+            <dt>Before you enquire</dt>
+            <dd>{guide.checklist[0]}</dd>
+          </div>
+          <div>
+            <dt>What we confirm</dt>
+            <dd>
+              {product
+                ? 'Availability, current photos and the price for the piece.'
+                : 'Availability, format and fee for your consultation.'}
+            </dd>
+          </div>
+        </dl>
+      </aside>
       <div className="wrap editorial">
-        <aside>
+        <nav className="editorial-index" aria-label="On this page">
           <h2>On this page</h2>
+          <a href="#quick-answer">Quick answer</a>
           <a href="#fit">{product ? 'Choosing a piece' : 'Who it suits'}</a>
           <a href="#expect">{product ? 'What to ask' : 'What to expect'}</a>
+          {guide.decision && <a href="#examples">Practical examples</a>}
           <a href="#prepare">Before you enquire</a>
           <a href="#questions">Questions</a>
-        </aside>
+          {product ? (
+            <a className="editorial-request" href={requestPath(o)}>
+              Ask about this item
+            </a>
+          ) : (
+            <Button className="editorial-request" href={requestPath(o)} secondary consultation>
+              Request this consultation
+            </Button>
+          )}
+        </nav>
         <div>
+          <section className="answer-panel" id="quick-answer">
+            <h2>{guide.question}</h2>
+            <p>{guide.answer}</p>
+          </section>
+          {o.slug === 'vastu' && (
+            <section aria-labelledby="scope-heading" className="detail-scopes">
+              <h2 id="scope-heading">Vaastu for different spaces</h2>
+              <div id="residential">
+                <h3>Residential Vaastu</h3>
+                <p>
+                  Bring a plan showing the entrance and rooms you use most. Describe what your household
+                  needs from the space and which fittings need to stay.
+                </p>
+              </div>
+              <div id="commercial">
+                <h3>Commercial and office Vaastu</h3>
+                <p>
+                  Mark customer entrances, work areas and circulation routes. Note the operating hours
+                  and which parts of the layout can change.
+                </p>
+              </div>
+              <div id="plans">
+                <h3>Plot selection and floor plan review</h3>
+                <p>
+                  Bring the plans you want to compare, with north marked where known. Check dimensions,
+                  approvals and structural details separately with a qualified professional.
+                </p>
+              </div>
+              <div id="remedies">
+                <h3>Remedial Vaastu without demolition</h3>
+                <p>
+                  Tell the practice which changes your lease or budget allows. Bring alternatives for
+                  movable furniture and describe the everyday problem you want to solve.
+                </p>
+              </div>
+            </section>
+          )}
           <section id="fit">
             <h2>{product ? 'Choosing a piece' : 'Who it suits'}</h2>
             <p>{o.audience}</p>
@@ -171,13 +292,37 @@ function Detail({ o }: { o: Offering }) {
               ))}
             </ul>
           </section>
+          {guide.decision && (
+            <section id="examples">
+              <h2>{guide.decision.question}</h2>
+              <p>{guide.decision.answer}</p>
+              <dl className="decision-examples">
+                {guide.decision.examples.map(({ title, text, href }) => (
+                  <div key={title}>
+                    <dt>{href ? <a href={href}>{title}</a> : title}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
           <section id="prepare">
             <h2>Before you enquire</h2>
             <p>{o.prepare}</p>
+            <ul className="prep-list">
+              {guide.checklist.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            {relatedArticles.map((article) => (
+              <p className="guide-link" key={article.slug}>
+                <a href={'/blog/' + article.slug}>{article.name}</a>
+              </p>
+            ))}
           </section>
           <section id="questions">
             <h2>Common questions</h2>
-            <Faq entries={o.faq} />
+            <Faq entries={offeringFaq(o)} />
           </section>
           <section>
             <h2>Explore related offerings</h2>
@@ -186,8 +331,9 @@ function Detail({ o }: { o: Offering }) {
         </div>
       </div>
       <EndNote
+        consultation={!product}
         href={requestPath(o)}
-        heading={product ? 'Ask about ' + o.name : 'Request a ' + o.name.toLowerCase() + ' session'}
+        heading={product ? 'Ask about ' + o.name : 'Request a consultation'}
         copy={
           product
             ? 'Ask for current photographs and the details of the piece you are considering.'
@@ -211,7 +357,10 @@ function Journal() {
               <Picture name={a.photo} />
             </div>
             <p className="meta">{a.category}</p>
-            <h2>{a.name}</h2>
+            <div className="tile-caption">
+              <h2>{a.name}</h2>
+              <Arrow diagonal />
+            </div>
             <p>{a.description}</p>
           </a>
         ))}
@@ -220,15 +369,26 @@ function Journal() {
   );
 }
 function Story({ a }: { a: Article }) {
+  const related = findOffering(a.related)!;
+  const compare = a.compare ? findOffering(a.compare) : undefined;
   return (
     <article className="wrap story">
       <header>
         <p className="meta">{a.category}</p>
         <h1>{a.name}</h1>
         <p>{a.description}</p>
-        <p className="byline">Swamimai Vaastu / 2 December 2026</p>
+        <p className="byline">
+          Swamimai Vaastu / <time dateTime="2026-12-02">2 December 2026</time>
+        </p>
       </header>
-      <Picture name={a.photo} priority />
+      <figure>
+        <Picture
+          name={a.photo}
+          priority
+          sizes="(min-width: 1440px) 500px, (min-width: 1041px) 39vw, 89vw"
+        />
+        <IllustrationCaption name={a.photo} />
+      </figure>
       <div className="prose">
         {a.sections.map(([h, p]) => (
           <section key={h}>
@@ -236,9 +396,14 @@ function Story({ a }: { a: Article }) {
             <p>{p}</p>
           </section>
         ))}
-        <Button href={servicePath(findOffering(a.related)!)}>
-          Explore {findOffering(a.related)!.name.toLowerCase()}
-        </Button>
+        <div className="actions">
+          <Button href={servicePath(related)}>Explore {related.name}</Button>
+          {compare && (
+            <Button secondary href={servicePath(compare)}>
+              {compare.name}
+            </Button>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -286,7 +451,7 @@ function Gallery() {
         <div className="thumbs" hidden>
           {galleryItems.map(([img, n], i) => (
             <button type="button" key={img} data-pick={i} aria-label={'View ' + n}>
-              <Picture name={img} sizes="54px" />
+              <Picture name={img} sizes="54px" decorative />
             </button>
           ))}
         </div>
@@ -315,14 +480,15 @@ function About() {
         <div>
           <h1>About the practice</h1>
           <p>
-            Swamimai Vaastu brings numerology, Vastu and traditional readings together in Thane West. The
-            practice also welcomes enquiries about crystals and Rudraksha.
+            Swamimai Vaastu brings <a href="/services#numerology">numerology consultations</a>, Vaastu
+            and traditional readings together in Thane West. The practice also welcomes enquiries about
+            crystals and Rudraksha.
           </p>
           <Button href="/services">Find a consultation</Button>
         </div>
         <figure>
           <Picture name="space" priority />
-          <figcaption>Illustrated study of a space</figcaption>
+          <IllustrationCaption name="space" />
         </figure>
       </section>
       <div className="wrap prose">
@@ -370,7 +536,9 @@ function Contact() {
             Choose a topic and one way for the practitioner to reply. A preferred date helps start the
             conversation.
           </p>
-          <Button href="/appointment">Open the enquiry form</Button>
+          <Button href="/appointment" consultation>
+            Open the enquiry form
+          </Button>
         </div>
         <div>
           <h2>Visit the practice</h2>
@@ -447,44 +615,51 @@ function Policy({ id }: { id: string }) {
 }
 const sp: Page[] = offerings.map((o) => ({
   path: servicePath(o),
-  title:
-    o.group === 'Objects' ? o.name + ' enquiries in Thane West' : o.name + ' consultation in Thane West',
-  desc: o.summary,
+  title: serviceGuides[o.slug].title,
+  desc: serviceGuides[o.slug].description,
+  photo: o.photo,
   label: o.name,
   parents: [
     o.group === 'Objects' ? ['Crystals & Rudraksha', '/products'] : ['Consultations', '/services'],
   ],
   body: <Detail o={o} />,
-  faq: o.faq,
+  faq: offeringFaq(o),
+  collection: o.group === 'Objects',
   schema:
     o.group === 'Objects'
-      ? { '@type': 'CollectionPage', name: o.name, description: o.summary }
+      ? undefined
       : {
           '@type': 'Service',
           name: o.name,
-          serviceType: o.group,
-          description: o.summary,
+          serviceType: o.name,
+          description: serviceGuides[o.slug].description,
+          availableChannel: {
+            '@type': 'ServiceChannel',
+            serviceUrl: profile.origin + requestPath(o),
+          },
           provider: { '@id': bizId },
         },
 }));
 export const pages: Page[] = [
   {
     path: '/',
-    title: 'Numerology & Vastu consultations in Thane West',
+    title: 'Numerology & Vaastu in Thane West',
     label: 'Home',
-    desc: 'Explore numerology, Vastu, tarot and traditional consultations at Swamimai Vaastu in Thane West. Enquire about a session, crystals or Rudraksha.',
+    photo: 'architecture',
+    desc: 'Explore full, name, mobile and Vedic numerology in Thane West. Enquire about a reading or a residential or commercial Vaastu consultation.',
     body: <Home />,
   },
   {
     path: '/services',
-    title: 'Consultations and traditional readings',
+    title: 'Consultation services in Thane West',
     label: 'Consultations',
-    desc: 'Compare all twelve consultations, from name numerology to Vastu, Reiki and tarot. Find the focus of each session and prepare your enquiry.',
+    desc: 'Compare twelve consultations in Thane West, including full, name, mobile and Vedic numerology, Vaastu, Reiki and tarot. Choose a session and enquire.',
     body: <Services />,
   },
   {
     path: '/products',
-    title: 'Crystals & Rudraksha collections',
+    collection: true,
+    title: 'Crystals & Rudraksha in Thane West',
     label: 'Crystals & Rudraksha',
     desc: 'Browse crystal and Rudraksha categories, see what to ask about and request current availability directly from Swamimai Vaastu.',
     body: <Products />,
@@ -494,19 +669,19 @@ export const pages: Page[] = [
     path: '/gallery',
     title: 'Gallery of readings, spaces and objects',
     label: 'Gallery',
-    desc: 'Explore illustrative studies of numerology, Vastu, tarot, crystals and Rudraksha with an optional interactive crystal model.',
+    desc: 'Explore illustrative studies of numerology, Vaastu, tarot, crystals and Rudraksha with an optional interactive crystal model.',
     body: <Gallery />,
   },
   {
     path: '/about',
     title: 'About the Swamimai Vaastu practice',
     label: 'About',
-    desc: 'Meet the focus of this independent Thane West practice, discover its approach and learn what to ask before arranging a consultation.',
+    desc: 'Learn how Swamimai Vaastu approaches numerology, Vaastu and traditional readings, and what to ask before arranging a visit in Thane West.',
     body: <About />,
   },
   {
     path: '/contact',
-    title: 'Contact and visiting information',
+    title: 'Contact and directions in Thane West',
     label: 'Contact',
     desc: 'Find the Thane West practice, check published hours and contact Swamimai Vaastu about a consultation, crystal or Rudraksha bead.',
     body: <Contact />,
@@ -520,7 +695,7 @@ export const pages: Page[] = [
   },
   {
     path: '/faq',
-    title: 'Frequently asked questions about readings and enquiries',
+    title: 'Consultation and enquiry FAQs',
     label: 'Common questions',
     desc: 'Find answers about choosing a consultation, requesting an appointment and asking about crystals or Rudraksha.',
     faq: generalFaq,
@@ -541,6 +716,7 @@ export const pages: Page[] = [
     path: '/appointment',
     title: 'Request a consultation or product enquiry',
     label: 'Request a session',
+    noindex: true,
     desc: 'Send a private enquiry about a consultation or piece, share your preferred time and choose how Swamimai Vaastu can reply.',
     body: <Booking />,
   },
@@ -548,14 +724,15 @@ export const pages: Page[] = [
     path: '/blog',
     title: 'Journal and consultation guides',
     label: 'Journal',
-    desc: 'Original guides to choosing a numerology reading, sketching a room for Vastu, framing a tarot question and comparing crystals and beads.',
+    desc: 'Read practical guides to Vaastu for flats, Vedic numerology calculations, first tarot readings, crystals and Rudraksha beads.',
     body: <Journal />,
   },
   ...articles.map((a) => ({
     path: '/blog/' + a.slug,
-    title: a.name,
+    title: a.seoTitle ?? a.name,
     label: a.name,
     desc: a.description,
+    photo: a.photo,
     parents: [['Journal', '/blog']] as [string, string][],
     body: <Story a={a} />,
     schema: {
@@ -564,7 +741,7 @@ export const pages: Page[] = [
       description: a.description,
       datePublished: '2026-12-02',
       author: { '@id': bizId },
-      image: profile.origin + '/images/social.jpg',
+      image: socialImage(a.photo).url,
     },
   })),
   ...Object.entries(policies).map(([id, p]) => ({
@@ -604,15 +781,18 @@ export const pages: Page[] = [
     ),
   },
 ];
+function breadcrumbItems(p: Page): [string, string][] {
+  return [['Home', '/'], ...(p.parents || []), [p.label, p.path]];
+}
+
 export function content(p: Page, override?: React.ReactNode) {
-  const crumbs: [string, string][] = [['Home', '/'], ...(p.parents || []), [p.label, p.path]];
   return (
     <>
       <Header path={p.path} />
       <main id="main" tabIndex={-1}>
-        {p.path !== '/' && <Crumbs items={crumbs} />} {override ?? p.body}
+        {p.path !== '/' && <Crumbs items={breadcrumbItems(p)} />} {override ?? p.body}
       </main>
-      <Footer path={p.path} />
+      <Footer />
     </>
   );
 }
@@ -628,25 +808,30 @@ export function graph(p: Page) {
       publisher: { '@id': bizId },
     },
     {
-      '@type': 'WebPage',
+      '@type': p.collection ? 'CollectionPage' : 'WebPage',
       '@id': url + '#page',
       url,
       name: p.title,
       description: p.desc,
+      inLanguage: 'en-IN',
       isPartOf: { '@id': profile.origin + '/#website' },
+      ...(p.path === '/' ? {} : { breadcrumb: { '@id': url + '#breadcrumb' } }),
+      ...(p.schema ? { mainEntity: { '@id': url + '#content' } } : {}),
     },
   ];
   if (p.path !== '/')
     list.push({
       '@type': 'BreadcrumbList',
-      itemListElement: [['Home', '/'], ...(p.parents || []), [p.label, p.path]].map(([n, h], i) => ({
+      '@id': url + '#breadcrumb',
+      itemListElement: breadcrumbItems(p).map(([n, h], i) => ({
         '@type': 'ListItem',
         position: i + 1,
         name: n,
         item: profile.origin + h,
       })),
     });
-  if (p.schema) list.push({ ...p.schema, url });
+  if (p.schema)
+    list.push({ ...p.schema, '@id': url + '#content', url, mainEntityOfPage: { '@id': url + '#page' } });
   if (p.faq)
     list.push({
       '@type': 'FAQPage',
@@ -657,4 +842,33 @@ export function graph(p: Page) {
       })),
     });
   return { '@context': 'https://schema.org', '@graph': list };
+}
+
+export function socialImage(photo?: Photo) {
+  if (photo === 'architecture')
+    return {
+      url: profile.origin + '/images/architecture-social.webp',
+      type: 'image/webp',
+      width: 1200,
+      height: 630,
+      alt: photos.architecture,
+    };
+
+  if (photo && photo !== 'still-life') {
+    const [width, height] = photo === 'practice' ? [850, 567] : [760, 506];
+    return {
+      url: profile.origin + '/images/' + photo + '-' + width + '.webp',
+      type: 'image/webp',
+      width,
+      height,
+      alt: photos[photo],
+    };
+  }
+  return {
+    url: profile.origin + '/images/social.jpg',
+    type: 'image/jpeg',
+    width: 1200,
+    height: 630,
+    alt: photos['still-life'],
+  };
 }

@@ -3,16 +3,19 @@ type Section = [string, string];
 export type Article = {
   slug: string;
   name: string;
+  seoTitle?: string;
   description: string;
   photo: Photo;
   category: string;
   sections: Section[];
   related: string;
+  compare?: string;
 };
 export const articles: Article[] = [
   {
     slug: 'choosing-a-numerology-reading',
     name: 'Which numerology reading fits your question?',
+    seoTitle: 'How to choose a numerology reading',
     description:
       'Compare a full reading with a name, mobile or Vedic numerology consultation before you enquire.',
     photo: 'numbers',
@@ -39,11 +42,12 @@ export const articles: Article[] = [
   },
   {
     slug: 'prepare-for-a-vastu-consultation',
-    name: 'A simple floor plan for your first Vastu conversation',
+    name: 'A simple floor plan for your first Vaastu conversation',
+    seoTitle: 'Preparing a floor plan for Vaastu',
     description:
       'Make a readable sketch of your room and identify the layout questions that matter in everyday use.',
     photo: 'space',
-    category: 'Vastu',
+    category: 'Vaastu',
     related: 'vastu',
     sections: [
       [
@@ -67,6 +71,7 @@ export const articles: Article[] = [
   {
     slug: 'questions-for-a-tarot-reading',
     name: 'How to bring an open question to a tarot reading',
+    seoTitle: 'Open questions for a tarot reading',
     description:
       'Turn a broad concern into a clear, personal question that leaves room for thought and choice.',
     photo: 'cards',
@@ -120,9 +125,9 @@ export const articles: Article[] = [
   },
   {
     slug: 'choosing-rudraksha-beads',
-    name: 'A closer look at a Rudraksha bead',
+    name: 'How to check a Rudraksha bead’s mukhi',
     description:
-      'Compare bead size, markings and stringing, and ask for the details of a specific piece.',
+      'Learn what mukhi means on a Rudraksha bead, how to follow its grooves in photos and what to ask about a specific piece before buying.',
     photo: 'beads',
     category: 'Rudraksha',
     related: 'rudraksha',
@@ -136,12 +141,165 @@ export const articles: Article[] = [
         'Ask for the bead’s diameter and a clear photograph from more than one side. Natural grooves can be difficult to see in a single image. If the description refers to a particular number of faces, ask the seller to identify the relevant markings on the specific bead.',
       ],
       [
+        'What does mukhi mean on a Rudraksha bead?',
+        'Mukhi refers to the number of faces described on the bead. The grooves that run between the ends separate those faces. A five-mukhi bead is described as having five faces. Ask for photographs of both ends and enough side views to follow each groove, especially when a line disappears into the texture.',
+      ],
+      [
+        'What can a photograph tell you about a bead?',
+        'Clear photographs can help you inspect the markings and check that the bead matches its description. Ask how the mukhi count was checked and what any available documentation refers to. For example, if a report describes a batch, ask how the seller connects it to the individual bead you would receive.',
+      ],
+      [
         'Check the string and finish',
         'For a strung piece, confirm the length, closure and material of the thread or fittings. Ask whether it can be adjusted and what care the piece needs. For a single bead, check whether it is already drilled and what its listed price includes.',
       ],
       [
         'Keep the purchase identifiable',
         'Save the description and photo you agreed on with the final price. Ask how availability is confirmed and what happens if the piece is damaged in transit. These are ordinary questions about an object you plan to keep. Its personal or traditional significance is a separate conversation.',
+      ],
+    ],
+  },
+  {
+    slug: 'vastu-or-house-number-numerology',
+    name: 'Vaastu or house number numerology for a Thane flat?',
+    seoTitle: 'Vaastu vs house number numerology',
+    description:
+      'Decide whether to bring a floor plan, a house-number question or both when you enquire about Vaastu or Numero Vaastu in Thane.',
+    photo: 'space',
+    category: 'Vaastu',
+    related: 'vastu',
+    compare: 'numero-vastu',
+    sections: [
+      [
+        'Start with the type of question',
+        'If you want to talk about where rooms sit, how the entrance is oriented or how furniture affects daily use, start with Vaastu. If your question also concerns the traditional interpretation of your flat or house number, ask about Numero Vaastu. You can choose the scope before deciding whether to arrange a session.',
+      ],
+      [
+        'Before committing to a flat',
+        'If you are looking at several flats, label each plan with a neutral letter and note which direction is confirmed. Check that you are comparing plans on the same basis. A brochure and the layout you see at possession may differ. Ask your builder or architect about measurements, specifications and building approvals.',
+      ],
+      [
+        'For a rented or occupied home',
+        'Start with a room you use often and note what your lease or furniture layout lets you change. Put practical issues such as light, safety, storage and walking routes on the sketch alongside your traditional questions. Keep exact addresses and documents out of the online enquiry.',
+      ],
+    ],
+  },
+  {
+    slug: 'name-or-mobile-number-numerology',
+    name: 'Name numerology or mobile number numerology?',
+    seoTitle: 'Name vs mobile number numerology',
+    description:
+      'Compare a reading about spellings with a reading about phone digits, and prepare a shortlist without sharing private data in your first enquiry.',
+    photo: 'numbers',
+    category: 'Numerology',
+    related: 'name-numerology',
+    compare: 'mobile-numerology',
+    sections: [
+      [
+        'Use the question to choose the reading',
+        'Name numerology focuses on spelling. It suits a comparison between versions of a personal name or the names on a small business shortlist. Mobile numerology focuses on phone digits. It suits a question about a current number or several candidates you are considering.',
+      ],
+      [
+        'Ask what the method compares',
+        'Ask how the practitioner arrives at an interpretation and whether they discuss a total, the patterns in a sequence or both. Methods can vary. If the answer depends on an exact spelling or on how a mobile number is written, ask how the practitioner handles those details before the session.',
+      ],
+      [
+        'Think through a change before you make it',
+        'Business names may already be in use. A new number may affect logins and contacts. List the practical steps first, confirm availability independently, and use the consultation to discuss the interpretation. Enter only your reply contact into the enquiry form. Keep candidate numbers and any identity details for private discussion.',
+      ],
+    ],
+  },
+  {
+    slug: 'vastu-for-rented-flats',
+    name: 'Vaastu for a rented flat in Thane',
+    description:
+      'Prepare for a Vaastu consultation in a rented flat. Learn what to mark on your plan and how to discuss changes without renovation.',
+    photo: 'space',
+    category: 'Vaastu',
+    related: 'vastu',
+    compare: 'numero-vastu',
+    sections: [
+      [
+        'Can you discuss Vaastu without demolition?',
+        'Yes. Tell the practitioner you rent and want to focus on changes you can reverse. A Vaastu discussion can cover the way you use a room and the placement of movable furniture. For example, bring the position of a freestanding desk and mark a built-in wardrobe as fixed.',
+      ],
+      [
+        'What should go on the plan?',
+        'Draw the flat entrance, relevant rooms and the windows or doors that affect the layout. Mark north if you know it and write how you checked it. If a brochure shows several flats, circle yours on a copy and remove the flat number and address before sharing it.',
+      ],
+      [
+        'How do you describe a constraint?',
+        'Name the specific thing you cannot change and what it means in practice. “The bed can move, but the socket and wardrobe are fixed” gives the practitioner a clearer starting point than “the bedroom feels wrong.” Identify space you need for a door to swing or for someone to pass.',
+      ],
+      [
+        'What can you ask the practitioner to compare?',
+        'Bring two arrangements that could work in the same room. For a living room desk, you might compare facing a window with sitting perpendicular to it. Ask how the practitioner interprets each arrangement and then check which one gives you usable light, adequate space and access to power.',
+      ],
+      [
+        'When should you involve the landlord?',
+        'Check the lease and contact the landlord before any permanent alteration. For example, a suggestion to shift a light fitting may require permission and a qualified electrician. You can ask for a discussion limited to room use and reversible changes when you send your Vaastu enquiry.',
+      ],
+    ],
+  },
+  {
+    slug: 'moolank-and-bhagyank',
+    name: 'Moolank vs Bhagyank in Vedic numerology',
+    description:
+      'Learn how to calculate Moolank and Bhagyank from your date of birth, follow a worked example and prepare for a Vedic numerology reading.',
+    photo: 'numbers',
+    category: 'Numerology',
+    related: 'vedic-numerology',
+    compare: 'numerology',
+    sections: [
+      [
+        'What is the difference between Moolank and Bhagyank?',
+        'In one common Vedic numerology method, Moolank is calculated from the day of birth and Bhagyank from the full date of birth. Both sums are reduced to a single digit in the examples below. Someone born on 24 March and someone born on 24 August share the same Moolank in this method.',
+      ],
+      [
+        'How do you calculate Moolank?',
+        'Add the digits of the day of the month. In the sample date 24 March 1996, the day is 24, so 2 + 4 = 6. The Moolank is 6. A day that already has one digit, such as 7 March, gives a Moolank of 7 directly.',
+      ],
+      [
+        'How do you calculate Bhagyank?',
+        'Add every digit in the day, month and year, then add the digits of that sum until one digit remains. For 24 March 1996, written 24/03/1996, the sum is 2 + 4 + 0 + 3 + 1 + 9 + 9 + 6 = 34. Adding 3 + 4 gives a Bhagyank of 7 in this method.',
+      ],
+      [
+        'Why might another calculation look different?',
+        'Some numerology systems retain values such as 33 or use different names for the numbers. Ask which convention your practitioner uses and whether they discuss an intermediate total. If an example uses a date such as 06/07, write the month in words to make the date unambiguous.',
+      ],
+      [
+        'What can you ask in a Vedic numerology reading?',
+        'Think of a question about the method, such as “How do you discuss the two numbers together?” Ask for an explanation of the interpretation as well as the calculation. You can describe the question in your enquiry and keep your full date of birth for a private conversation.',
+      ],
+    ],
+  },
+  {
+    slug: 'first-tarot-reading',
+    name: 'What to expect at a first tarot reading',
+    description:
+      'Find out what to ask before a first tarot card reading, how a card spread can guide the conversation, and how to set the scope of your session.',
+    photo: 'cards',
+    category: 'Tarot',
+    related: 'tarot-reading',
+    sections: [
+      [
+        'What happens during a tarot card reading?',
+        'A tarot reading uses the images on a set of cards to discuss a question or situation. The practitioner may explain how a particular image relates to the question and invite your response. For example, a card can prompt you to talk through what has made a decision difficult.',
+      ],
+      [
+        'What is a tarot spread?',
+        'A spread is an arrangement in which card positions represent different parts of the discussion. Three positions could prompt a conversation about the situation, what is complicating it and what you want to consider next. Ask how the practitioner chooses a spread and whether they explain each position before starting.',
+      ],
+      [
+        'How much personal detail should you share?',
+        'Start with the context you are comfortable discussing. “I’m weighing a change to my routine” can be enough to begin. You can agree on a topic with the practitioner and say when you want to skip a line of discussion. Names and private details about other people can stay out of the enquiry.',
+      ],
+      [
+        'What if an interpretation feels unclear?',
+        'Ask what the practitioner sees in the specific card and how they connect it to your question. If a card is described as suggesting a change, ask which part of the situation the interpretation refers to. You can use the reading as a prompt for reflection and make decisions using your own judgement.',
+      ],
+      [
+        'What should you confirm before requesting a session?',
+        'Ask about the format, duration and fee. If you want to discuss one question in depth, say so in the enquiry and ask whether the session format fits. For a reading in Thane West, confirm the meeting time and location with Swamimai Vaastu before travelling.',
       ],
     ],
   },

@@ -33,12 +33,16 @@ test('enquiries have bounded text, recognised choices and one valid reply method
   assert.equal(validate(base).test, false);
   assert.equal(validate({ ...base, message: '[TEST] smoke', time: timeSlots[0] }).test, true);
   assert.ok(validate({ ...base, method: 'whatsapp', contact: '+91 (999) 000 1234' }));
+  assert.ok(validate({ ...base, method: 'phone', contact: '9990001234' }));
+  assert.ok(validate({ ...base, method: 'phone', contact: '+44 7700 900123' }));
   for (const patch of [
     { requestId: 'new' },
     { name: ' ' },
     { name: 'a'.repeat(81) },
     { contact: 'invalid' },
     { method: 'whatsapp', contact: '()-  --' },
+    { method: 'phone', contact: '+0 12345678' },
+    { method: 'phone', contact: '+1 2345 6789 0123456' },
     { topic: 'unknown' },
     { method: 'other' },
     { message: 'a'.repeat(801) },

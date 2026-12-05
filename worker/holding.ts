@@ -7,7 +7,19 @@ const publicAssets = new Set([
   '/images/still-life-520.webp',
   '/images/still-life-850.webp',
   '/coming-soon.css',
+  '/colours.css',
 ]);
+
+export function closedCrawlResponse(path: '/robots.txt' | '/sitemap.xml'): Response {
+  return path === '/robots.txt'
+    ? new Response('User-agent: *\nDisallow: /\n', {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      })
+    : new Response(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>\n',
+        { headers: { 'Content-Type': 'application/xml; charset=utf-8' } },
+      );
+}
 
 export async function holdingResponse(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url),
@@ -20,6 +32,8 @@ export async function holdingResponse(request: Request, env: Env): Promise<Respo
     );
   else if (!['GET', 'HEAD'].includes(request.method))
     result = new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  else if (path === '/robots.txt' || path === '/sitemap.xml') result = closedCrawlResponse(path);
+  else if (path === '/' || publicAssets.has(path)) {
   else if (path === '/robots.txt')
     result = new Response('User-agent: *\nDisallow: /\n', {
       headers: { 'Content-Type': 'text/plain; charset=utf-8' },
